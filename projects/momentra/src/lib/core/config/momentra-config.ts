@@ -1,6 +1,6 @@
 import { makeEnvironmentProviders, type EnvironmentProviders, type Provider, type Type } from '@angular/core';
 import type { DateAdapter } from '../adapters/date-adapter';
-import type { MomentraLocale, MomentraValidationMessages } from '../../localization/locale';
+import type { MomentraLocale, MomentraUiStrings, MomentraValidationMessages } from '../../localization/locale';
 import { MOMENTRA_CONFIG, MOMENTRA_DATE_ADAPTER, MOMENTRA_LOCALES } from '../tokens/tokens';
 
 export type MomentraTheme = 'light' | 'dark' | 'auto';
@@ -39,6 +39,18 @@ export interface MomentraConfig {
    * `['d MMM yyyy', 'yyyyMMdd']`). ISO input and `/`, `-`, `.` as date separators are always accepted.
    */
   parseFormats?: readonly string[];
+  /**
+   * UI strings (labels and validation messages) for languages Momentra does not bundle, or
+   * corrections to bundled ones. Keyed by language (`ja`, for every `ja-*` locale) or by full code
+   * (`pt-PT`), the full code winning. Partial entries are completed from the bundled pack for that
+   * language, else English. Applies to the built-in and `Intl`-derived locales, not to locale objects
+   * registered in `locales`.
+   *
+   * ```ts
+   * provideMomentra({ uiStrings: { ja: { labels: JA_LABELS, validationMessages: JA_MESSAGES } } })
+   * ```
+   */
+  uiStrings?: Readonly<Record<string, MomentraUiStrings>>;
 }
 
 export const DEFAULT_MOMENTRA_CONFIG: Readonly<MomentraConfig> = Object.freeze({

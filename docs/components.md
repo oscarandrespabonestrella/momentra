@@ -143,6 +143,7 @@ Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter,
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | |
 | `placeholder` | `string` | pattern | Placeholder for text inputs. |
 | `parseFormats` | `string[]` | – | Extra patterns accepted by all text inputs, after the display format. |
+| `uiStrings` | `Record<string, MomentraUiStrings>` | – | Labels and validation messages to add a language or correct a bundled one, keyed by language (`ja`) or full code (`pt-PT`); partial entries allowed. See [Localization](localization.md#adding-or-correcting-languages). |
 | `dateAdapter` | `Type<DateAdapter<unknown>>` | `NativeDateAdapter` | |
 | `showTodayButton` | `boolean` | `true` | |
 | `showClearButton` | `boolean` | `true` | |

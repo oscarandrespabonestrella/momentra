@@ -17,7 +17,43 @@ A locale code is resolved in this order: locales registered with `provideMomentr
 
 ### What `Intl`-derived locales provide
 
-`createLocale('de-DE')` builds, from the platform's `Intl` implementation: month names (long/short), weekday names (long/short/narrow), the meridiem labels, the first day of the week, a numeric **date pattern** (`dd.MM.yyyy`) and whether the locale uses a 12- or 24-hour clock (`HH:mm` / `hh:mm a`). UI labels and validation messages are **English** unless you supply translations. Because this relies on the runtime's `Intl`, names can differ slightly between engines; use a fixed locale object where you need exact output (the built-in `en-US` is static for that reason).
+`createLocale('de-DE')` builds, from the platform's `Intl` implementation: month names (long/short), weekday names (long/short/narrow), the meridiem labels, the first day of the week, a numeric **date pattern** (`dd.MM.yyyy`), whether the locale uses a 12- or 24-hour clock (`HH:mm` / `hh:mm a`), and the **word order of long dates and calendar titles** (`longDateFormat` / `monthYearFormat`, e.g. `EEEE, d. MMMM yyyy` in German, `yyyy年M月` in Japanese), so screen-reader day labels and headings read naturally.
+
+### Bundled UI strings
+
+Labels ("Today", "Previous month", …) and validation messages ship for **English, Spanish, French, German, Italian and Portuguese** (`EN_*`, `ES_*`, `FR_*`, `DE_*`, `IT_*`, `PT_*` `_LABELS` / `_VALIDATION_MESSAGES`). They are picked by language, so `fr-CA` gets French and `pt-BR` and `pt-PT` share one Portuguese pack. `hasUiStrings(code)` tells you whether a code is covered. The French, German, Italian and Portuguese strings are first drafts pending native-speaker review; corrections are welcome.
+
+Other languages fall back to English, and in dev mode a one-time console warning names the locale.
+
+### Adding or correcting languages
+
+Supply UI strings with `provideMomentra({ uiStrings })`, keyed by **language** (applies to every region: `ja` covers `ja-JP`, `ja`, …) or by **full code** (one region only):
+
+```ts
+import { type MomentraLabels, type MomentraValidationMessages } from '@momentra/angular';
+
+const JA_LABELS: MomentraLabels = { today: '今日', previousMonth: '前の月', /* … every label */ };
+const JA_MESSAGES: MomentraValidationMessages = { required: '必須項目です。', /* … every message */ };
+
+provideMomentra({
+  uiStrings: {
+    ja: { labels: JA_LABELS, validationMessages: JA_MESSAGES }, // add a language
+    fr: { labels: { today: 'Auj.' } },                           // correct one bundled string
+    'pt-PT': { labels: { nextMonth: 'Mês seguinte' } },          // one region only
+  },
+});
+```
+
+- Entries are layered: the bundled pack for the language (or English), then the language entry, then the full-code entry, so partial entries are fine.
+- They apply to `Intl`-derived locales and to the built-in `en-US` and `es-ES`. Locale objects you register in `locales` are used as they are.
+- Type the full sets as `MomentraLabels` / `MomentraValidationMessages` so the compiler tells you when a string is missing. In dev mode, a language you supply only partly gets a one-time warning listing the strings still shown in English.
+- Message templates keep the `{min}`, `{max}` and `{n}` placeholders of the English strings.
+
+You can still register a complete locale object for one code (`provideMomentra({ locales: [createLocale('ja-JP', { labels, validationMessages })] })`) when you also need custom formats or names.
+
+Limitation: languages that inflect the month name inside a date (Russian, Polish, Czech, Catalan, Greek…) get the standalone month name in long dates, e.g. Russian `28 ноябрь 2026` instead of `28 ноября 2026`. Override `longDateFormat`/`monthNames` with a custom locale where that matters.
+
+Because derived locales rely on the runtime's `Intl`, names and word order can differ slightly between engines; use a fixed locale object where you need exact output (the built-in `en-US` is static for that reason).
 
 ## Defining a locale
 

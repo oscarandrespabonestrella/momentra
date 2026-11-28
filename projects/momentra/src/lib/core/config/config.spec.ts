@@ -167,8 +167,9 @@ describe('configuration reaching components', () => {
 });
 
 describe('locales', () => {
-  it('provides English UI strings by default for derived locales and Spanish for the built-in es-ES', () => {
-    expect(createLocale('de-DE').labels.today).toBe('Today');
+  it('provides bundled UI strings for derived locales (English fallback) and Spanish for the built-in es-ES', () => {
+    expect(createLocale('de-DE').labels.today).toBe('Heute');
+    expect(createLocale('ja-JP').labels.today).toBe('Today');
     expect(ES_ES_LOCALE.labels.today).toBe('Hoy');
     expect(ES_ES_LOCALE.validationMessages.mtrMinDate).toContain('{min}');
   });
