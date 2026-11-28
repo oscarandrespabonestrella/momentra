@@ -28,7 +28,8 @@ import { createDisabledPredicate, type DisabledDates } from '../../core/utils/di
 import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/range-utils';
 import { validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
-import { POPUP_POSITIONS } from '../../inputs/shared/popup-control';
+import { directionOf } from '../../core/utils/direction';
+import { POPUP_POSITIONS, POPUP_POSITIONS_RTL } from '../../inputs/shared/popup-control';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
 type Edge = 'start' | 'end';
@@ -122,7 +123,9 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly startLabelledby = computed(() => [...this.authorLabelIds(), this.startLabelId].join(' '));
   protected readonly endLabelledby = computed(() => [...this.authorLabelIds(), this.endLabelId].join(' '));
   protected readonly errorsId = `${this.uid}-errors`;
-  protected readonly positions = POPUP_POSITIONS;
+  /** Direction of the popup, copied from the field when it opens (the overlay lives outside the field's DOM). */
+  protected readonly popupDir = signal<'ltr' | 'rtl'>('ltr');
+  protected readonly positions = computed(() => (this.popupDir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS));
 
   protected override readonly localeOverrides = computed<LocaleOverrides>(() => ({ dateFormat: this.format() }));
   protected readonly pattern = computed(() => this.effectiveLocale().dateFormat);
@@ -374,6 +377,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     }
     this.commitText();
     const { start, end } = this.value();
+    this.popupDir.set(directionOf(this.shell().element));
     this.popupAnchor.set(start ?? end ?? this.initialDate() ?? null);
     this.open.set(true);
     this.opened.emit();

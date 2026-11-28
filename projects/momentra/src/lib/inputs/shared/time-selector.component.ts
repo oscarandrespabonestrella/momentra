@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import type { MomentraTheme } from '../../core/config/momentra-config';
 import { MomentraSettings } from '../../core/services/momentra-settings';
+import { isRtl, logicalArrowKey } from '../../core/utils/direction';
 import type { MomentraLocale } from '../../localization/locale';
 import {
   applyTimeChoice,
@@ -172,7 +173,9 @@ export class MtrTimeSelector<TDate = Date> {
     const focusedValue = Number(target.dataset['value']);
     const index = enabled.findIndex((o) => o.value === focusedValue);
     let next: TimeOption | undefined;
-    switch (event.key) {
+    // In RTL the lists run right to left, so ArrowLeft moves to the next list.
+    const key = logicalArrowKey(event.key, isRtl(target));
+    switch (key) {
       case 'ArrowDown':
         next = enabled[Math.min(index + 1, enabled.length - 1)];
         break;
@@ -188,7 +191,7 @@ export class MtrTimeSelector<TDate = Date> {
       case 'ArrowLeft':
       case 'ArrowRight':
         event.preventDefault();
-        this.focusSibling(column.id, event.key === 'ArrowRight' ? 1 : -1);
+        this.focusSibling(column.id, key === 'ArrowRight' ? 1 : -1);
         return;
       case 'Enter':
       case ' ': {

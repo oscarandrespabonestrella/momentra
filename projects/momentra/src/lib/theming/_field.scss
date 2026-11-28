@@ -106,9 +106,9 @@
       cursor: not-allowed;
     }
 
-    // Ghost text action pinned left (Now / Today).
+    // Ghost text action pinned to the start (Now / Today).
     &.mtr-btn-ghost {
-      margin-right: auto;
+      margin-inline-end: auto;
       padding: 0 10px;
       border-color: transparent;
       border-radius: var(--_mtr-radius-sm);
@@ -148,7 +148,7 @@
     flex: none;
     align-self: stretch;
     width: var(--mtr-spinner-width, 26px);
-    border-left: 1px solid var(--_mtr-border);
+    border-inline-start: 1px solid var(--_mtr-border);
   }
 
   .mtr-spin {

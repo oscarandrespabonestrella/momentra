@@ -14,6 +14,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
+- **Right-to-left support.** Components follow `dir="rtl"` on the page, a container or the component. `←`/`→` are mirrored in the calendar, multiview and infinite calendars and between time lists. Popups copy their field's direction and anchor to its start edge. Layout uses CSS logical properties, and the previous/next chevrons flip.
 - `mtr-calendar` `selectedRange` input (committed range used for the announced selection state).
 - Day buttons of `mtr-calendar` carry `aria-pressed` mirroring the selection, so the state is exposed on the focused element.
 

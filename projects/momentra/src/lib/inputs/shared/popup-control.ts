@@ -1,5 +1,6 @@
-import { Directive, booleanAttribute, input, model, output, viewChild } from '@angular/core';
+import { Directive, booleanAttribute, computed, input, model, output, signal, viewChild } from '@angular/core';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
+import { directionOf, mirrorPositions } from '../../core/utils/direction';
 import { MomentraTextControl } from './text-control';
 import { MtrFieldShell } from './field-shell.component';
 
@@ -10,6 +11,9 @@ export const POPUP_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
   { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
 ];
+
+/** {@link POPUP_POSITIONS} for a right-to-left field: aligned to its right (start) edge first. */
+export const POPUP_POSITIONS_RTL: ConnectedPosition[] = mirrorPositions(POPUP_POSITIONS);
 
 /**
  * Adds an overlay popup to a text control: open/close state, outside-click and Escape handling,
@@ -32,7 +36,12 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
 
   protected readonly shell = viewChild.required(MtrFieldShell);
   protected readonly popupId = `${this.uid}-popup`;
-  protected readonly positions = POPUP_POSITIONS;
+  /**
+   * Direction of the popup. It is rendered in the overlay container, outside the field's DOM, so it
+   * copies the field's direction (read when it opens) instead of inheriting it.
+   */
+  protected readonly popupDir = signal<'ltr' | 'rtl'>('ltr');
+  protected readonly positions = computed(() => (this.popupDir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS));
 
   protected get shouldCloseOnSelect(): boolean {
     return this.closeOnSelect() ?? this.settings.config.closeOnSelect;
@@ -42,6 +51,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     if (!this.isInteractive() || this.open()) {
       return;
     }
+    this.popupDir.set(directionOf(this.shell().element));
     this.commitText();
     this.open.set(true);
     this.opened.emit();
