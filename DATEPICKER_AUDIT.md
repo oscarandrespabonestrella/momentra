@@ -113,7 +113,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | Focus after an outside click | PARTIAL | Deliberately not restored, so focus falls to `<body>` when it was inside the popup. | Partial |
 | Tab inside the popup / Escape | FULL | `cdkTrapFocus` (`date-picker.component.html:65`); Escape handled on the input and the overlay. | [V-test] |
 | Several pickers on one page | FULL [V-code] | Module-counter ids; an outside click closes the other picker. | – |
-| **Δ** Focus across the two range months | PARTIAL | Arrow keys leaving the left month page both calendars instead of moving focus into the right one (documented by upstream, `date-range-picker.component.ts:452`). | – |
+| **Δ** Focus across the two range months | **FULL** (fixed on `fix/range-month-focus`) | Arrow/Page keys leaving one month move focus into the other calendar (`focusElsewhere` hook on `mtr-calendar`); only leaving both months pages them. Also fixed the right month losing a day at month ends. [V-test] `range-month-focus.spec.ts`; Chromium. |
 
 ### B. Keyboard navigation
 
@@ -296,7 +296,7 @@ Sources:
 | P1 | `open` model routed through the guarded methods | ✅ fixed on `fix/open-model` | – |
 | P1 | Translated, Intl-ordered strings for derived locales | ✅ fixed on `feat/locale-packs` (fr/de/it/pt pending native review) | – |
 | P1 | `allowDisabledInRange` | ✅ fixed on `feat/no-disabled-in-range` | – |
-| P2 | Focus handover between the two range months | Keyboard UX | M |
+| P2 | Focus handover between the two range months | ✅ fixed on `fix/range-month-focus` | – |
 | P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
 | P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | Data integrity | S–M |
@@ -351,22 +351,22 @@ Still missing:
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
 2. Unify the grid implementations so accessibility fixes land once (P2).
-3. Keyboard focus handover between the two range months (P2).
-4. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
-5. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
-6. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
-7. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
-8. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
-9. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
-10. A configurable two-digit-year cutoff and the remaining P3 polish (header/footer templates, `panelClass`, Ctrl+↓).
+3. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+4. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
+5. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
+6. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
+7. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
+8. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
+9. A configurable two-digit-year cutoff and the remaining P3 polish (header/footer templates, `panelClass`, Ctrl+↓).
+10. `allowDisabledInRange` for the multiview calendar's range mode (P2).
 
 ## Top 5 UX problems
 
-1. In the range popup, keyboard focus can't move from the left month into the right; it pages both months instead.
-2. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
-3. Picking a range with the keyboard: `Enter` on a day always starts or completes from the start date; there is no way to adjust only the end (P2).
-4. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them with `provideMomentra({ uiStrings })`.
-5. Typed partial input can briefly commit an earlier date (e.g. `2026-11-2` while typing `2026-11-28`), which form listeners see as value changes.
+1. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
+2. Picking a range with the keyboard: `Enter` on a day always starts or completes from the start date; there is no way to adjust only the end (P2).
+3. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them with `provideMomentra({ uiStrings })`.
+4. Typed partial input can briefly commit an earlier date (e.g. `2026-11-2` while typing `2026-11-28`), which form listeners see as value changes.
+5. The month, year and decade pickers have no popup form: picking a card expiry month or a birth year needs a custom input + calendar.
 
 ## Top 5 technical risks
 

@@ -18,6 +18,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { CalendarComponent, type MtrCellContext } from '../../calendar/calendar/calendar.component';
@@ -117,6 +118,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   protected readonly shell = viewChild.required(MtrFieldShell);
   private readonly calendar = viewChild(CalendarComponent);
+  private readonly calendars = viewChildren(CalendarComponent);
+  private readonly calendarElements = viewChildren(CalendarComponent, { read: ElementRef });
 
   protected readonly popupId = `${this.uid}-popup`;
 
@@ -131,6 +134,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.commitText();
       const { start, end } = this.value();
       this.popupAnchor.set(start ?? end ?? this.initialDate() ?? null);
+      this.rightAnchor.set(null);
     },
     afterClose: () => {
       this.hoverDate.set(null);
@@ -235,8 +239,12 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   /** The month the left calendar shows; set when the popup opens, so picking an end date never jumps the view. */
   protected readonly popupAnchor = signal<TDate | null>(null);
+  /** The date the right calendar shows, when it was moved on its own; otherwise the month after the left one. */
+  private readonly rightAnchor = signal<TDate | null>(null);
   protected readonly leftMonth = computed(() => this.popupAnchor() ?? this.adapter.today());
-  protected readonly rightMonth = computed(() => this.adapter.addMonths(this.leftMonth(), 1));
+  protected readonly rightMonth = computed(
+    () => this.rightAnchor() ?? this.adapter.addMonths(this.adapter.startOfMonth(this.leftMonth()), 1),
+  );
 
   /** "Nov 18 – Dec 3, 2026 · 16 days" once both ends are picked. */
   protected readonly summary = computed(() => {
@@ -469,13 +477,43 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   /**
-   * Keeps the two calendars consecutive: when either one pages or keyboard focus leaves its month,
+   * Keeps the two calendars consecutive: when either one pages, or keyboard focus leaves both visible months,
    * the other follows.
-   * ponytail: crossing from the left month into the right one pages both by a month instead of
-   * handing focus over; teach mtr-calendar an external focus API if that matters.
    */
   protected onMonthChange(date: TDate, panel: 0 | 1): void {
-    this.popupAnchor.set(panel === 0 ? date : this.adapter.addMonths(date, -1));
+    // The calendar that moved keeps its exact date; the other one moves to the adjacent month only
+    // when that month changes (month arithmetic on the date itself would clamp 31 Dec to 30 Dec).
+    const a = this.adapter;
+    if (panel === 0) {
+      this.popupAnchor.set(date);
+      const next = a.addMonths(a.startOfMonth(date), 1);
+      if (!a.isSameMonth(next, this.rightMonth())) {
+        this.rightAnchor.set(next);
+      }
+    } else {
+      this.rightAnchor.set(date);
+      const previous = a.addMonths(a.startOfMonth(date), -1);
+      if (!a.isSameMonth(previous, this.leftMonth())) {
+        this.popupAnchor.set(previous);
+      }
+    }
+  }
+
+  /** Keyboard focus leaving the left month for the right one (and back) moves to the other calendar. */
+  protected readonly focusIntoRight = (date: TDate): boolean => this.handFocusTo(1, date);
+  protected readonly focusIntoLeft = (date: TDate): boolean => this.handFocusTo(0, date);
+
+  private handFocusTo(panel: 0 | 1, date: TDate): boolean {
+    const month = panel === 1 ? this.rightMonth() : this.leftMonth();
+    const calendar = this.calendars()[panel];
+    const element = this.calendarElements()[panel]?.nativeElement as HTMLElement | undefined;
+    // On narrow screens the second month is hidden; then the visible calendar pages as usual.
+    const visible = !!element && element.ownerDocument.defaultView?.getComputedStyle(element).display !== 'none';
+    if (!calendar || !visible || !this.adapter.isSameMonth(date, month)) {
+      return false;
+    }
+    calendar.moveFocusTo(date);
+    return true;
   }
 
   protected onHover(date: TDate | null): void {

@@ -93,6 +93,7 @@ Picking a day keeps the current time; changing the time keeps the day. The popup
 | `min`, `max` | `TDate` | Bounds; navigation arrows disable at the edges. |
 | `disabledDates` | `(date) => boolean \| TDate[]` | Unselectable days. |
 | `range` | `{ start: TDate \| null; end: TDate \| null }` | Highlighted range (partial ranges allowed). |
+| `focusElsewhere` | `(date) => boolean` | Called before keyboard focus moves to `date` in the day view; return `true` when another component took focus there (used by the two-month range popup). |
 | `selectedRange` | `{ start: TDate \| null; end: TDate \| null }` | The committed range announced to assistive technology (`aria-selected`/`aria-pressed`, "Start date"/"End date" in day names). When set, it replaces `value` as the selected state in the day view; `range` may additionally show a preview. |
 | `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | Context: `$implicit: CalendarCell`, `view`. |
 | `initialDate` | `TDate` | Date shown when there is no value. |
