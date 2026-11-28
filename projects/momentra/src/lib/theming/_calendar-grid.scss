@@ -38,6 +38,11 @@
       stroke-width: 1.5;
       stroke-linecap: round;
       stroke-linejoin: round;
+
+      // "Previous" points to the start edge, which is on the right in RTL.
+      &:dir(rtl) {
+        transform: scaleX(-1);
+      }
     }
 
     &:hover:not(:disabled) {

@@ -51,7 +51,7 @@
   box-sizing: border-box;
   padding: 10px 8px;
   background: var(--_mtr-surface-alt);
-  border-right: 1px solid var(--_mtr-border);
+  border-inline-end: 1px solid var(--_mtr-border);
 }
 
 .mtr-presets-head {
@@ -69,7 +69,7 @@
   padding: 0 10px;
   border-radius: var(--_mtr-radius-sm);
   font-size: 13px;
-  text-align: left;
+  text-align: start;
 
   &:hover:not(:disabled) {
     background: var(--_mtr-surface-hover);
@@ -142,7 +142,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     width: auto;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--_mtr-border);
   }
 }

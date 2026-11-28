@@ -50,7 +50,7 @@
   cdkConnectedOverlay
   [cdkConnectedOverlayOrigin]="shell().element"
   [cdkConnectedOverlayOpen]="open()"
-  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayPositions]="positions()"
   [cdkConnectedOverlayPush]="true"
   [cdkConnectedOverlayViewportMargin]="8"
   (overlayOutsideClick)="onOutsideClick($event)"
@@ -60,6 +60,7 @@
 >
   <div
     class="mtr-popup"
+    [attr.dir]="popupDir()"
     role="dialog"
     aria-modal="true"
     cdkTrapFocus

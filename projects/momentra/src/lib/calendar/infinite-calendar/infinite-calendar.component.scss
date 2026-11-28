@@ -28,7 +28,7 @@
   justify-content: center;
   width: var(--mtr-infinite-rail-width, 76px);
   background: var(--_mtr-surface-alt);
-  border-right: 1px solid var(--_mtr-border);
+  border-inline-end: 1px solid var(--_mtr-border);
   mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
 }
 

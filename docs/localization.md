@@ -62,6 +62,15 @@ Precedence (highest first): component input (`format`, `dateFormat`, `timeFormat
 
 Parsing is **pattern-based and locale-aware**: month/weekday names are matched case-insensitively in the locale's language, numeric fields are range-checked, and the text must match the whole pattern. It does not try several formats or understand free text. To accept more than one format, listen to the text yourself or normalise before writing the value.
 
+## Right-to-left
+
+Components follow the text direction of the page: set `dir="rtl"` on `<html>`, on a container, or on the component itself (the CDK `Dir` directive works too, since it sets the same attribute). Direction is read from the nearest `dir` attribute, falling back to the computed CSS `direction`.
+
+- Layout uses CSS logical properties, so fields, popups, presets and the two-month range popup mirror; the previous/next chevrons flip to point at the start/end edge.
+- In calendars and time lists, `←`/`→` follow the visual direction: in RTL, `←` moves to the next day (or the next list) and `→` to the previous one. `↑`/`↓`, `Home`/`End` and `PageUp`/`PageDown` are unchanged.
+- Popups are rendered in the overlay container, outside your page's DOM, so each popup copies its field's direction when it opens and is anchored to the field's start edge (its right edge in RTL).
+- The direction is read when the popup opens; switching `dir` while a popup is open applies the next time it opens.
+
 ## Not covered
 
-Right-to-left layout, non-Gregorian calendars, and non-Latin numerals in typed input (digits must be ASCII `0–9`; patterns derived from `Intl` use `latn` numerals).
+Non-Gregorian calendars, and non-Latin numerals in typed input (digits must be ASCII `0–9`; patterns derived from `Intl` use `latn` numerals).

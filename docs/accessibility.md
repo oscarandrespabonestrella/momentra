@@ -41,9 +41,9 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 | Where | Keys |
 | --- | --- |
 | Field | `Alt+↓` opens the popup · `Esc` closes it · `↑`/`↓` step the value · `Enter` normalizes the text · `Tab` moves on |
-| Calendar | `←` `→` previous/next day · `↑` `↓` previous/next week · `PageUp`/`PageDown` previous/next month (`Shift`: year) · `Home`/`End` start/end of the week · `Enter`/`Space` select · `Ctrl+↑` coarser view |
+| Calendar | `←` `→` previous/next day (mirrored in RTL: `←` is the next day) · `↑` `↓` previous/next week · `PageUp`/`PageDown` previous/next month (`Shift`: year) · `Home`/`End` start/end of the week · `Enter`/`Space` select · `Ctrl+↑` coarser view |
 | Month / year / decade views | arrows move by 1 and by a row, `PageUp`/`PageDown` by the next unit, `Home`/`End` start/end of the period |
-| Time lists | `↑` `↓` change and select · `Home`/`End` first/last · `←` `→` between lists · `Tab` leaves the lists |
+| Time lists | `↑` `↓` change and select · `Home`/`End` first/last · `←` `→` between lists (mirrored in RTL) · `Tab` leaves the lists |
 | Popup | `Esc` closes and returns focus to the input; `Tab`/`Shift+Tab` cycle inside |
 
 ## Focus management
@@ -56,4 +56,4 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 
 ## Known gaps
 
-No screen-reader testing (the selection and range semantics above follow the ARIA spec but have not been confirmed with NVDA, JAWS or VoiceOver); rendered contrast not verified; no right-to-left support; the AM/PM and hour lists are `listbox`es whose selection follows focus, which some screen readers announce verbosely.
+No screen-reader testing (the selection and range semantics above follow the ARIA spec but have not been confirmed with NVDA, JAWS or VoiceOver); rendered contrast not verified; right-to-left support is verified in jsdom and Chromium only; the AM/PM and hour lists are `listbox`es whose selection follows focus, which some screen readers announce verbosely.

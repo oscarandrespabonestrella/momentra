@@ -31,6 +31,16 @@
 | Range inputs override the author's label | ✅ **Fixed** | Inputs are named with `aria-labelledby` = the author's label (`ariaLabelledby`, or any `<label for=inputId>`, which gets an id if it has none) followed by a hidden "Start date" / "End date" span. Tests: `ranges/date-range-picker/range-labels.spec.ts`. |
 | No screen-reader testing | ⏳ **Open** (needs a person with NVDA and VoiceOver) | Mitigation: day buttons now carry `aria-pressed`, so the selected state is on the focused element (`calendar.component.spec.ts` › "exposes the selected state on the focusable day button itself"). |
 
+## 0b. RTL support (P1, branch `fix/rtl-support`, stacked on the P0 branch)
+
+| Area | Change | Evidence |
+| --- | --- | --- |
+| Direction detection | `isRtl()` reads the nearest `dir` attribute, falling back to computed CSS `direction`. Works for `dir` on `<html>`, a container, the component, or the CDK `Dir` directive. | `core/utils/direction.ts` |
+| Keyboard | ←/→ mapped through `logicalArrowKey` in `mtr-calendar`, multiview, infinite calendar and the time-list columns. In RTL, ← = next day or next list. | [V-test] `testing/rtl.spec.ts` (10 tests); checked in Chromium |
+| Popups | Rendered in the overlay container (outside the page DOM), so each popup copies its field's direction on open (`dir` on `.mtr-popup`) and uses mirrored anchor positions (`POPUP_POSITIONS_RTL`), aligned to the field's right edge. Covers the date, time, date-time and range pickers. | [V-test] popup `dir`; Chromium: popup right edge = field right edge with `dir` on a container only |
+| Layout | Physical `left`/`right` CSS replaced by logical properties (presets border, separators, spinner and rail borders, ghost buttons); previous/next chevrons flip with `:dir(rtl)`. | [V-code]; Chromium screenshots of the two-month range popup and date picker |
+| Limits | Direction is read when the popup opens (not live while it is open). Not checked with a screen reader, or in Firefox or Safari. The today dot stays centred with physical `left: 50%` (symmetric). | – |
+
 ---
 
 ## 1. Executive summary
@@ -49,13 +59,13 @@ Since the stale audit, upstream closed several gaps:
 
 With the P0 fixes in place, including the multiview and infinite calendars, which had repeated the range-selection defect, the weak points are:
 1. **No real screen-reader testing.** This is the only P0 left, and it needs a person.
-2. **No right-to-left support** (no `Directionality`, physical CSS properties). [V-code]
+2. ~~No right-to-left support~~ **Fixed** on branch `fix/rtl-support`: mirrored ←/→ in every grid and time list, popups copy their field's direction, logical CSS, flipped chevrons (§0b).
 3. **Parsing is strict but rigid:** one pattern, no ISO fallback when pasting, no mask. Segment stepping helps keyboard editing, though.
 4. **The input is announced as a combo box but ↑/↓ edit the date.** Segment stepping makes this more deliberate, but the conflict with what the role promises remains.
 5. **Smaller defects:** the `open` model bypasses the open/close guards; derived locales mix English UI strings with localized names; the global locale can't be changed at runtime (theme now can); ranges may span disabled days.
 6. **Three separate grid implementations** (calendar, multiview, infinite): the range-selection defect had to be fixed three times, and the next accessibility or keyboard fix will too, unless they share cell markup.
 
-**Verdict:** with the P0 fixes it's a credible single-date, range and multi-month picker for LTR Reactive/Template forms, and it is now competitive with PrimeNG and NG-ZORRO on multi-month ranges. It still trails Material, Kendo and Syncfusion on RTL, input formats and masking.
+**Verdict:** with the P0 fixes it's a credible single-date, range and multi-month picker for LTR and RTL Reactive/Template forms, and it is now competitive with PrimeNG and NG-ZORRO on multi-month ranges. It still trails Material, Kendo and Syncfusion on RTL, input formats and masking.
 
 ---
 
@@ -109,7 +119,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 
 | Requirement | Status | Evidence | Tests |
 | --- | --- | --- | --- |
-| Arrows / Home / End / PageUp / PageDown (+Shift) | FULL (LTR) / **BUG (RTL)** | `moveFocus` (`core/utils/calendar-engine.ts:287`); no `Directionality` anywhere. **Δ** ↑/↓ in the month view now move 4 cells, matching the new 4-column layout. | [V-test] |
+| Arrows / Home / End / PageUp / PageDown (+Shift) | **FULL (LTR and RTL)** | `moveFocus` (`core/utils/calendar-engine.ts:287`); ←/→ are mapped through `logicalArrowKey` (`core/utils/direction.ts`) in `mtr-calendar`, multiview and infinite calendars. [V-test] `testing/rtl.spec.ts`, checked in Chromium. **Δ** ↑/↓ in the month view now move 4 cells, matching the new 4-column layout. | [V-test] |
 | Enter/Space select, Escape, Alt+↓ | FULL | Native buttons; `popup-control.ts:103`. | [V-test] |
 | Alt+↑ closes; Ctrl+↓ drills down | MISSING | Only Ctrl+↑ (`calendar.component.ts:224`). | – |
 | Focus stays inside min/max | FULL | `clampToRules` (`calendar-engine.ts:369`). | [V-test] |
@@ -187,7 +197,7 @@ See §6.
 1. **Combobox role versus ↑/↓ editing.** The new segment stepping is a good feature (Kendo-style), but `role="combobox"` tells a screen-reader user that ↓ opens a popup. Either drop the combobox role in favour of a plain text field plus a labelled toggle button, or let ↓ open the popup as APG describes and keep Shift or Ctrl+↑/↓ for stepping. Also consider announcing the stepped segment, since the value changes without a live message [A].
 2. **The `open` model bypasses the guards** (`popup-control.ts:22`).
 3. **Outside click drops focus to `<body>`** when it was inside the popup.
-4. **RTL:** ←/→ are not mirrored, and the CSS still uses physical properties (`margin-left`/`left` in `theming/_calendar-grid.scss:158-162`, `border-left` in `_field.scss:151`).
+4. ~~**RTL**~~: **fixed** (§0b).
 5. **Range popup:** focus doesn't cross between the two months; closing always focuses the start input; there is no `focusEnd()` and no Alt+↑.
 6. **Missing conveniences:** `openOnFocus`/`openOnClick`, `focus()`/`blur()` under standard names, Ctrl+↓. Open-on-focus is a common request (see the sources in §7).
 
@@ -219,7 +229,7 @@ With the forms P0 fixed, the remaining items:
 | 3.1.2 Language of Parts | PARTIAL | English UI strings in derived locales. |
 | 2.4.7 Focus Visible / forced colours | FULL [V-code] | |
 | 2.5.8 Target Size, 2.4.11 Focus Not Obscured | [A] | Not measured in a browser. |
-| RTL keyboard and layout | MISSING | §4.4. |
+| RTL keyboard and layout | **FULL** (fixed) | §0b. Checked in jsdom and Chromium; not with a screen reader. |
 
 **Verdict:** after the P0 fixes, the date picker, range picker and the multiview and infinite calendars are structurally in good shape, and all of them have automated ARIA and axe coverage. The selection semantics now follow the ARIA spec but haven't been confirmed with real screen readers.
 
@@ -243,7 +253,7 @@ Cells marked † come from my existing knowledge of the libraries and were **not
 | Apply / Cancel actions | ❌ (labels exist; used by the time pickers) | ✅ `matDatepickerActions`† | ⚠️† | ✅† | ⚠️† | ❌† |
 | Several input formats | ❌ | ⚠️ adapter† | ❌† | ⚠️† | ✅ input/display format | ✅ `inputFormats` |
 | **Δ** Segment editing / mask | ⚠️ segment stepping, no mask | ❌† | ❌† | ❌† | ✅ DateInput segments | ✅ `enableMask` |
-| RTL | ❌ | ✅† | ✅† | ✅† | ✅† | ✅ `enableRtl` |
+| RTL | ✅ (`dir` attribute) | ✅† | ✅† | ✅† | ✅† | ✅ `enableRtl` |
 | **Δ** Runtime theme switch | ✅ `MomentraSettings.theme` | ⚠️ CSS† | ✅† | ✅† | ⚠️† | ⚠️† |
 | Date-only values safe across time zones | ✅ documented and tested | ⚠️† | ⚠️† | ⚠️† | ⚠️† | ⚠️† |
 | Licence | MIT | MIT | MIT | MIT | Commercial | Commercial / community |
@@ -261,7 +271,7 @@ Sources:
 
 ## 8. Missing features and technical debt
 
-**Missing features:** RTL; several parse formats and an ISO paste fallback; an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; ranges that refuse disabled days; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
+**Missing features:** several parse formats and an ISO paste fallback; an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; ranges that refuse disabled days; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
 
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
@@ -282,7 +292,7 @@ Sources:
 | P0 | Range input names keep the author's label | ✅ fixed (uncommitted) | – |
 | P0 | Multiview and infinite calendar selection exposed to AT, plus axe tests for both | ✅ fixed (uncommitted) | – |
 | **P0** | Screen-reader pass (NVDA + Chrome/Firefox, VoiceOver + Safari macOS/iOS) | ⏳ open; needs a person | M |
-| P1 | RTL: `Directionality`, logical CSS, mirrored chevrons | Arabic and Hebrew markets | S–M |
+| P1 | RTL: mirrored keys, popup direction, logical CSS, mirrored chevrons | ✅ fixed on `fix/rtl-support` | – |
 | P1 | Resolve the combobox versus segment-stepping conflict | UX and a11y | S |
 | P1 | `parseFormats` + ISO paste fallback + lenient separators | Data entry | M |
 | P1 | `open` model routed through the guarded methods | API correctness | S |
@@ -332,7 +342,6 @@ Still missing:
 | Range months keyboard | ArrowRight from the last day of the left month moves focus into the right month (after the fix). |
 | Paste / several formats | Paste events with ISO text and alternative separators. |
 | Real keyboard events | Enter and Space as real key events in Playwright. |
-| RTL | `dir="rtl"`: ArrowLeft moves to the next day (after the fix). |
 | DST midnight gap | Add `America/Santiago` to `test:tz`. |
 | Segment stepping announcement | Stepped value announced (manual screen-reader check). |
 | SSR | Server render plus hydration smoke test, including the range label lookup. |
@@ -343,15 +352,15 @@ Still missing:
 ## Top 10 recommended improvements
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
-2. RTL support (P1).
-3. Resolve the combobox role versus segment-stepping conflict (P1).
-4. Several parse formats plus an ISO paste fallback (P1).
-5. Route the `[(open)]` model through the guarded logic (P1).
-6. Translated, Intl-ordered strings for derived locales (P1).
-7. Ranges that refuse disabled days (P1).
-8. Unify the grid implementations so accessibility fixes land once (P2).
-9. Keyboard focus handover between the two range months (P2).
-10. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+2. Resolve the combobox role versus segment-stepping conflict (P1).
+3. Several parse formats plus an ISO paste fallback (P1).
+4. Route the `[(open)]` model through the guarded logic (P1).
+5. Translated, Intl-ordered strings for derived locales (P1).
+6. Ranges that refuse disabled days (P1).
+7. Unify the grid implementations so accessibility fixes land once (P2).
+8. Keyboard focus handover between the two range months (P2).
+9. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+10. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
 
 ## Top 5 UX problems
 

@@ -36,6 +36,7 @@ import {
 } from '../../core/utils/calendar-engine';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
 import { validateDate, type DateRules } from '../../core/validators/validation';
+import { isRtl, logicalArrowKey } from '../../core/utils/direction';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
 /** Template context for custom day / month / year cells (`<ng-template let-cell>`). */
@@ -230,7 +231,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
       return;
     }
     event.preventDefault();
-    const next = moveFocus(this.adapter, this.view(), this.focusDate(), event.key as NavigationKey, {
+    const next = moveFocus(this.adapter, this.view(), this.focusDate(), logicalArrowKey(event.key, isRtl(event.target as Element)) as NavigationKey, {
       firstDayOfWeek: this.effectiveLocale().firstDayOfWeek,
       shift: event.shiftKey,
     });
