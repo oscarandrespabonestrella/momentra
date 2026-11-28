@@ -35,7 +35,7 @@ Across the library:
 - **Validation**: `MomentraValidators` (`minDate`, `maxDate`, `dateRange`, `minTime`, `minRangeLength`, …) plus rules the components apply on their own, with localizable messages.
 - **Localization**: locales for any `Intl` tag, a built-in English and Spanish locale, custom locale objects, per-component overrides.
 - **Theming**: light, dark and `auto` themes driven by documented `--mtr-*` CSS custom properties.
-- **Accessibility**: ARIA grid/listbox/combobox/dialog patterns, roving tabindex, focus trap and focus return, live regions, checked with axe-core in the test suite.
+- **Accessibility**: ARIA grid/listbox/dialog patterns (text field + dialog toggle), roving tabindex, focus trap and focus return, live regions, checked with axe-core in the test suite.
 - **Time-zone safe**: calendar dates never pass through UTC; see [Dates and time zones](docs/dates-and-time-zones.md).
 
 ## Installation

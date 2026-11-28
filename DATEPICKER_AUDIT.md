@@ -194,7 +194,7 @@ See §6.
 **Works [V-test]:** Alt+↓ opens and focuses the active day; arrows, Page keys and Home/End navigate with focus following; Enter/Space select and focus returns to the input; Escape closes from the input or the popup; Tab cycles inside the trap; each grid has one tab stop. In the range popup each month is its own grid, so there are two tab stops.
 
 **Problems:**
-1. **Combobox role versus ↑/↓ editing.** The new segment stepping is a good feature (Kendo-style), but `role="combobox"` tells a screen-reader user that ↓ opens a popup. Either drop the combobox role in favour of a plain text field plus a labelled toggle button, or let ↓ open the popup as APG describes and keep Shift or Ctrl+↑/↓ for stepping. Also consider announcing the stepped segment, since the value changes without a live message [A].
+1. ~~**Combobox role versus ↑/↓ editing.**~~ **Fixed** on branch `fix/textbox-semantics`: the inputs are plain text fields with `aria-keyshortcuts="Alt+ArrowDown"`, and the toggle owns the popup semantics (APG Date Picker Dialog pattern). Original finding: The new segment stepping is a good feature (Kendo-style), but `role="combobox"` tells a screen-reader user that ↓ opens a popup. Either drop the combobox role in favour of a plain text field plus a labelled toggle button, or let ↓ open the popup as APG describes and keep Shift or Ctrl+↑/↓ for stepping. Also consider announcing the stepped segment, since the value changes without a live message [A].
 2. **The `open` model bypasses the guards** (`popup-control.ts:22`).
 3. **Outside click drops focus to `<body>`** when it was inside the popup.
 4. ~~**RTL**~~: **fixed** (§0b).
@@ -224,7 +224,7 @@ With the forms P0 fixed, the remaining items:
 | 2.5.3 / 4.1.2: range input names | ✅ **Fixed** | §0. |
 | 3.3.1 / 4.1.2: error state with control validators | ✅ **Fixed** | §0. |
 | Selected day announced (`mtr-calendar`) | Mitigated, [A] | `aria-pressed` added on the day button; confirm with NVDA and VoiceOver. |
-| Combobox semantics versus ↑/↓ editing | UX/a11y defect | §4.1. |
+| Combobox semantics versus ↑/↓ editing | **Fixed** | Inputs are text fields with `aria-keyshortcuts`; the toggle carries `aria-haspopup`/`aria-expanded`/`aria-controls`. [V-test] `testing/field-semantics.spec.ts`; Chromium shows the field as `textbox`. |
 | Live title | PARTIAL | `aria-live` on the title button (`calendar.component.html:12`); support varies [A]. |
 | 3.1.2 Language of Parts | PARTIAL | English UI strings in derived locales. |
 | 2.4.7 Focus Visible / forced colours | FULL [V-code] | |
@@ -293,7 +293,7 @@ Sources:
 | P0 | Multiview and infinite calendar selection exposed to AT, plus axe tests for both | ✅ fixed (uncommitted) | – |
 | **P0** | Screen-reader pass (NVDA + Chrome/Firefox, VoiceOver + Safari macOS/iOS) | ⏳ open; needs a person | M |
 | P1 | RTL: mirrored keys, popup direction, logical CSS, mirrored chevrons | ✅ fixed on `fix/rtl-support` | – |
-| P1 | Resolve the combobox versus segment-stepping conflict | UX and a11y | S |
+| P1 | Resolve the combobox versus segment-stepping conflict | ✅ fixed on `fix/textbox-semantics` | – |
 | P1 | `parseFormats` + ISO paste fallback + lenient separators | Data entry | M |
 | P1 | `open` model routed through the guarded methods | API correctness | S |
 | P1 | Translated, Intl-ordered strings for derived locales | i18n, WCAG 3.1.2 | M |
@@ -352,23 +352,23 @@ Still missing:
 ## Top 10 recommended improvements
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
-2. Resolve the combobox role versus segment-stepping conflict (P1).
-3. Several parse formats plus an ISO paste fallback (P1).
-4. Route the `[(open)]` model through the guarded logic (P1).
-5. Translated, Intl-ordered strings for derived locales (P1).
-6. Ranges that refuse disabled days (P1).
-7. Unify the grid implementations so accessibility fixes land once (P2).
-8. Keyboard focus handover between the two range months (P2).
-9. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
-10. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
+2. Several parse formats plus an ISO paste fallback (P1).
+3. Route the `[(open)]` model through the guarded logic (P1).
+4. Translated, Intl-ordered strings for derived locales (P1).
+5. Ranges that refuse disabled days (P1).
+6. Unify the grid implementations so accessibility fixes land once (P2).
+7. Keyboard focus handover between the two range months (P2).
+8. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+9. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
+10. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
 
 ## Top 5 UX problems
 
-1. A field announced as "combo box" edits the date with ↑/↓ instead of opening the calendar.
-2. Dates typed or pasted in any other format (ISO, `.` or `-` separators) are rejected.
-3. In the range popup, keyboard focus can't move from the left month into the right; it pages both months instead.
-4. Mixed-language UI in locales other than en and es (English "Cancel", "Increase", "16 days" next to localized month names).
-5. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
+1. Dates typed or pasted in any other format (ISO, `.` or `-` separators) are rejected.
+2. In the range popup, keyboard focus can't move from the left month into the right; it pages both months instead.
+3. Mixed-language UI in locales other than en and es (English "Cancel", "Increase", "16 days" next to localized month names).
+4. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
+5. Ranges can span disabled (for example, already booked) days; only the endpoints are checked.
 
 ## Top 5 technical risks
 

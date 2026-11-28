@@ -73,20 +73,20 @@ describe('DatePickerComponent', () => {
       expect(toggle(el).getAttribute('aria-label')).toBe('Close calendar');
     });
 
-    it('exposes dialog and combobox semantics with matching ids', async () => {
+    it('exposes a text field plus a dialog toggle with matching ids', async () => {
       const fixture = await createHost(Host);
       const el = fixture.nativeElement as HTMLElement;
-      expect(input(el).getAttribute('role')).toBe('combobox');
-      expect(input(el).getAttribute('aria-haspopup')).toBe('dialog');
-      expect(input(el).getAttribute('aria-expanded')).toBe('false');
-      expect(input(el).getAttribute('aria-controls')).toBeNull();
+      expect(input(el).hasAttribute('role')).toBe(false); // a plain textbox: ↑/↓ edit, they don't open
+      expect(input(el).getAttribute('aria-keyshortcuts')).toBe('Alt+ArrowDown');
+      expect(toggle(el).getAttribute('aria-haspopup')).toBe('dialog');
+      expect(toggle(el).getAttribute('aria-expanded')).toBe('false');
+      expect(toggle(el).getAttribute('aria-controls')).toBeNull();
       await open(fixture);
       const dialog = popup()!;
       expect(dialog.getAttribute('role')).toBe('dialog');
       expect(dialog.getAttribute('aria-modal')).toBe('true');
       expect(dialog.getAttribute('aria-label')).toBe('Calendar');
-      expect(input(el).getAttribute('aria-expanded')).toBe('true');
-      expect(input(el).getAttribute('aria-controls')).toBe(dialog.id);
+      expect(toggle(el).getAttribute('aria-expanded')).toBe('true');
       expect(toggle(el).getAttribute('aria-controls')).toBe(dialog.id);
     });
 
