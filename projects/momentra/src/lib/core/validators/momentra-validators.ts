@@ -27,7 +27,7 @@ const defaultAdapter = <TDate>() => nativeAdapter as unknown as DateAdapter<TDat
  *
  * Error keys: `required`, `mtrInvalidDate`, `mtrMinDate`, `mtrMaxDate`, `mtrDisabledDate`,
  * `mtrInvalidTime`, `mtrMinTime`, `mtrMaxTime`, `mtrRangeIncomplete`, `mtrRangeOrder`,
- * `mtrMinRangeLength`, `mtrMaxRangeLength`.
+ * `mtrMinRangeLength`, `mtrMaxRangeLength`, `mtrRangeIncludesDisabled` (with `allowDisabledInRange: false`).
  */
 export const MomentraValidators = {
   /** The control must hold a date. */

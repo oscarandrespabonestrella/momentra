@@ -61,6 +61,8 @@ export interface MomentraValidationMessages {
   readonly mtrRangeOrder: string;
   readonly mtrMinRangeLength: string;
   readonly mtrMaxRangeLength: string;
+  /** The range contains a disabled day (`allowDisabledInRange: false`); `{date}` is the first one. */
+  readonly mtrRangeIncludesDisabled: string;
 }
 
 /** A complete locale definition: names, default formats, week configuration and UI strings. */
@@ -144,6 +146,7 @@ export const EN_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrRangeOrder: 'The end date must not be before the start date.',
   mtrMinRangeLength: 'The range must span at least {min} days.',
   mtrMaxRangeLength: 'The range must span at most {max} days.',
+  mtrRangeIncludesDisabled: 'The range includes an unavailable date: {date}.',
 };
 
 /** Spanish UI strings, provided as a reference for writing your own locale. */
@@ -201,6 +204,7 @@ export const ES_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrRangeOrder: 'La fecha de fin no puede ser anterior a la de inicio.',
   mtrMinRangeLength: 'El rango debe abarcar al menos {min} días.',
   mtrMaxRangeLength: 'El rango debe abarcar como máximo {max} días.',
+  mtrRangeIncludesDisabled: 'El rango incluye una fecha no disponible: {date}.',
 };
 
 // The French, German, Italian and Portuguese strings below are first drafts that have not been
@@ -262,6 +266,7 @@ export const FR_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrRangeOrder: 'La date de fin ne peut pas précéder la date de début.',
   mtrMinRangeLength: 'La plage doit couvrir au moins {min} jours.',
   mtrMaxRangeLength: 'La plage doit couvrir au plus {max} jours.',
+  mtrRangeIncludesDisabled: 'La plage comprend une date indisponible : {date}.',
 };
 
 /** German UI strings (used for every `de-*` locale). Pending native-speaker review. */
@@ -319,6 +324,7 @@ export const DE_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrRangeOrder: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
   mtrMinRangeLength: 'Der Zeitraum muss mindestens {min} Tage umfassen.',
   mtrMaxRangeLength: 'Der Zeitraum darf höchstens {max} Tage umfassen.',
+  mtrRangeIncludesDisabled: 'Der Zeitraum enthält ein nicht verfügbares Datum: {date}.',
 };
 
 /** Italian UI strings (used for every `it-*` locale). Pending native-speaker review. */
@@ -376,6 +382,7 @@ export const IT_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrRangeOrder: 'La data di fine non può precedere la data di inizio.',
   mtrMinRangeLength: 'L’intervallo deve coprire almeno {min} giorni.',
   mtrMaxRangeLength: 'L’intervallo deve coprire al massimo {max} giorni.',
+  mtrRangeIncludesDisabled: 'L’intervallo include una data non disponibile: {date}.',
 };
 
 /**
@@ -436,6 +443,7 @@ export const PT_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrRangeOrder: 'A data de fim não pode ser anterior à data de início.',
   mtrMinRangeLength: 'O intervalo deve abranger pelo menos {min} dias.',
   mtrMaxRangeLength: 'O intervalo deve abranger no máximo {max} dias.',
+  mtrRangeIncludesDisabled: 'O intervalo inclui uma data indisponível: {date}.',
 };
 
 interface UiStrings {

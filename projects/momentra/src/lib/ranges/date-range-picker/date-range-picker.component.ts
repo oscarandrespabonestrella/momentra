@@ -26,7 +26,7 @@ import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { emptyRange, type DateRange, type DateRangePreset } from '../../core/models/date-range';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
 import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/range-utils';
-import { validateRange } from '../../core/validators/validation';
+import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
 import { directionOf } from '../../core/utils/direction';
 import { parseWithFallbacks } from '../../core/utils/parse-text';
@@ -78,6 +78,13 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   readonly minRangeLength = input<number | null | undefined>(null);
   /** Maximum number of days a range may span (inclusive). */
   readonly maxRangeLength = input<number | null | undefined>(null);
+  /**
+   * Whether disabled days may lie inside the range (default `true`: only the start and end must be
+   * available). With `false` the range cannot cross a disabled day, e.g. an already booked night:
+   * the calendar stops at the next disabled day after the start, and typed ranges that cross one
+   * report `mtrRangeIncludesDisabled`.
+   */
+  readonly allowDisabledInRange = input(true, { transform: booleanAttribute });
   /** Dates that cannot be part of a range: a predicate or a list of days. */
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
   /** Shortcut ranges shown next to the calendar. */
@@ -182,10 +189,16 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     const { start, end } = this.value();
     const minLen = this.minRangeLength();
     const maxLen = this.maxRangeLength();
-    if (!start || end || (minLen == null && maxLen == null)) {
+    const a = this.adapter;
+    // With allowDisabledInRange = false, the range cannot reach past the next disabled day after the start.
+    const max = this.max();
+    const blocked =
+      start && !end && base && !this.allowDisabledInRange()
+        ? firstDisabledAfter(a, start, base, { until: max && a.isValid(max) ? a.addDays(max, 1) : null })
+        : null;
+    if (!start || end || (minLen == null && maxLen == null && !blocked)) {
       return base;
     }
-    const a = this.adapter;
     return (date: TDate) => {
       if (base?.(date)) {
         return true;
@@ -193,6 +206,9 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       const offset = a.differenceInDays(date, start);
       if (offset < 0) {
         return false; // an earlier day restarts the range
+      }
+      if (blocked && a.compare(a.startOfDay(date), blocked) > 0) {
+        return true;
       }
       const length = offset + 1;
       return (minLen != null && length < minLen) || (maxLen != null && length > maxLen);
@@ -236,6 +252,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     isDisabled: createDisabledPredicate(this.adapter, this.disabledDates()),
     minLength: this.minRangeLength(),
     maxLength: this.maxRangeLength(),
+    allowDisabledInRange: this.allowDisabledInRange(),
   }));
 
   constructor() {
