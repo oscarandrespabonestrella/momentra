@@ -30,6 +30,12 @@ const adapter = new NativeDateAdapter();
       <mtr-date-range-picker ariaLabel="Future only" [min]="today" [closeOnSelect]="false" />
     </doc-demo>
 
+    <h2>No booked nights inside a stay</h2>
+    <p>The highlighted days are booked. With <code>[allowDisabledInRange]="false"</code> a stay cannot cross them: after you pick a start, the calendar stops at the next booked day, and typed ranges that cross one are reported.</p>
+    <doc-demo [code]="bookedCode">
+      <mtr-date-range-picker ariaLabel="Stay" [disabledDates]="booked" [allowDisabledInRange]="false" [closeOnSelect]="false" />
+    </doc-demo>
+
     <h2>API</h2>
     <doc-api [rows]="api" />
   `,
@@ -47,11 +53,16 @@ export class DateRangePage {
   readonly presetsCode = `presets = [createPreset('Last 7 days', () => lastDaysRange(adapter, 7))];
 <mtr-date-range-picker [presets]="presets" [minRangeLength]="2" [maxRangeLength]="30" />`;
   readonly bounds = `<mtr-date-range-picker [min]="today" [closeOnSelect]="false" />`;
+  /** Two booked nights a few days from now, and one more a week later. */
+  readonly booked = (d: Date) => [4, 5, 12].includes(Math.round((adapter.startOfDay(d).getTime() - adapter.today().getTime()) / 86_400_000));
+  readonly bookedCode = `booked = (d: Date) => isBooked(d);
+<mtr-date-range-picker [disabledDates]="booked" [allowDisabledInRange]="false" />`;
   readonly api = [
     ['value (model)', 'DateRange<TDate>', '{ start, end }; may be incomplete (mtrRangeIncomplete).'],
     ['min / max', 'TDate', 'Bounds for both ends.'],
     ['minRangeLength / maxRangeLength', 'number', 'Days spanned, inclusive.'],
-    ['disabledDates', '(d) => boolean | TDate[]', 'Days that cannot be in a range.'],
+    ['disabledDates', '(d) => boolean | TDate[]', 'Days that cannot be a start or an end.'],
+    ['allowDisabledInRange', 'boolean', 'Default true. With false, a range cannot contain a disabled day (mtrRangeIncludesDisabled).'],
     ['presets', 'DateRangePreset<TDate>[]', '{ label, range }; range may be a function.'],
     ['format / placeholder', 'string', 'For both inputs.'],
     ['cellTemplate / showToday / showClear / closeOnSelect / initialDate', '…', 'As elsewhere.'],

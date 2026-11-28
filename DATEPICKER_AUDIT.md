@@ -62,7 +62,7 @@ With the P0 fixes in place, including the multiview and infinite calendars, whic
 2. ~~No right-to-left support~~ **Fixed** on branch `fix/rtl-support`: mirrored ←/→ in every grid and time list, popups copy their field's direction, logical CSS, flipped chevrons (§0b).
 3. **Parsing is strict but rigid:** one pattern, no ISO fallback when pasting, no mask. Segment stepping helps keyboard editing, though.
 4. **The input is announced as a combo box but ↑/↓ edit the date.** Segment stepping makes this more deliberate, but the conflict with what the role promises remains.
-5. **Smaller defects:** ~~the `open` model bypasses the open/close guards~~ (fixed on `fix/open-model`); ~~derived locales mix English UI strings with localized names~~ (fixed on `feat/locale-packs` for fr/de/it/pt/es-*); the global locale can't be changed at runtime (theme now can); ranges may span disabled days.
+5. **Smaller defects:** ~~the `open` model bypasses the open/close guards~~ (fixed on `fix/open-model`); ~~derived locales mix English UI strings with localized names~~ (fixed on `feat/locale-packs` for fr/de/it/pt/es-*); the global locale can't be changed at runtime (theme now can); ~~ranges may span disabled days~~ (fixed on `feat/no-disabled-in-range` via `allowDisabledInRange`).
 6. **Three separate grid implementations** (calendar, multiview, infinite): the range-selection defect had to be fixed three times, and the next accessibility or keyboard fix will too, unless they share cell markup.
 
 **Verdict:** with the P0 fixes it's a credible single-date, range and multi-month picker for LTR and RTL Reactive/Template forms, and it is now competitive with PrimeNG and NG-ZORRO on multi-month ranges. It still trails Material, Kendo and Syncfusion on RTL, input formats and masking.
@@ -156,7 +156,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | **Δ** Live summary with day count | FULL | `summary` (`date-range-picker.component.ts:193`) in an `aria-live` footer. [V-code] |
 | **Δ** Range state for assistive technology | **FULL (P0 fixed)** | See §0. [V-test] |
 | **Δ** Author label kept on the inputs | **FULL (P0 fixed)** | See §0. [V-test] |
-| Invalid-range prevention | PARTIAL | Length limits disable days (`:165`), but a range may **span disabled days**: only the endpoints are validated (`validation.ts:120`). |
+| Invalid-range prevention | **FULL** (`allowDisabledInRange` on `feat/no-disabled-in-range`) | Length limits disable days, and with `allowDisabledInRange: false` days past the next disabled day after the start are disabled, typed ranges that cross one report `mtrRangeIncludesDisabled`, and crossing presets are disabled (`firstDisabledAfter` in `core/validators/validation.ts`). Default `true` keeps the endpoint-only check. [V-test] `disabled-in-range.spec.ts`; Chromium (docs "No booked nights" demo). |
 | Separate start/end form controls | MISSING | A single `{start, end}` control. |
 | Focus returns to the edge being edited | PARTIAL | Always returns to the start input. |
 
@@ -209,7 +209,7 @@ With the forms P0 fixed, the remaining items:
 - ~~**Single-format parsing (P1).**~~ **Fixed** on `feat/parse-formats`: `parseFormats`, ISO fallback and lenient separators.
 - **External value normalization (P2).** Run `startOfDay` in `applyExternalValue` for date-only controls.
 - **UTC calendar-day input (P2).** An opt-in for back ends that send `…T00:00:00Z` for date columns.
-- **Ranges across disabled days (P1 for booking apps).** Add `allowDisabledInRange`.
+- ~~**Ranges across disabled days (P1 for booking apps).**~~ **Fixed** on `feat/no-disabled-in-range`: `allowDisabledInRange`.
 - **Notes on the forms fix:** own `mtr*` errors always come from the component, which keeps them in sync with rule inputs. Other keys come from the control and refresh on every control event. A validator key without a message template still marks the field invalid, but you render its message yourself or add an `errorMessages` template.
 
 ## 6. Accessibility assessment
@@ -271,7 +271,7 @@ Sources:
 
 ## 8. Missing features and technical debt
 
-**Missing features:** an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; ranges that refuse disabled days; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
+**Missing features:** an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
 
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
@@ -296,7 +296,7 @@ Sources:
 | P1 | `parseFormats` + ISO paste fallback + lenient separators | ✅ fixed on `feat/parse-formats` | – |
 | P1 | `open` model routed through the guarded methods | ✅ fixed on `fix/open-model` | – |
 | P1 | Translated, Intl-ordered strings for derived locales | ✅ fixed on `feat/locale-packs` (fr/de/it/pt pending native review) | – |
-| P1 | `allowDisabledInRange` | Booking use cases | S |
+| P1 | `allowDisabledInRange` | ✅ fixed on `feat/no-disabled-in-range` | – |
 | P2 | Focus handover between the two range months | Keyboard UX | M |
 | P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
 | P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
@@ -351,23 +351,23 @@ Still missing:
 ## Top 10 recommended improvements
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
-2. Ranges that refuse disabled days (P1).
-3. Unify the grid implementations so accessibility fixes land once (P2).
-4. Keyboard focus handover between the two range months (P2).
-5. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
-6. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
-7. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
-8. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
-9. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
-10. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
+2. Unify the grid implementations so accessibility fixes land once (P2).
+3. Keyboard focus handover between the two range months (P2).
+4. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+5. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
+6. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
+7. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
+8. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
+9. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
+10. Move the range picker onto the shared popup base class, removing the duplicated open/close logic (P2).
 
 ## Top 5 UX problems
 
 1. In the range popup, keyboard focus can't move from the left month into the right; it pages both months instead.
 2. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
-3. Ranges can span disabled (for example, already booked) days; only the endpoints are checked.
-4. Picking a range with the keyboard: `Enter` on a day always starts or completes from the start date; there is no way to adjust only the end (P2).
-5. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them with `provideMomentra({ uiStrings })`.
+3. Picking a range with the keyboard: `Enter` on a day always starts or completes from the start date; there is no way to adjust only the end (P2).
+4. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them with `provideMomentra({ uiStrings })`.
+5. Typed partial input can briefly commit an earlier date (e.g. `2026-11-2` while typing `2026-11-28`), which form listeners see as value changes.
 
 ## Top 5 technical risks
 

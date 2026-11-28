@@ -119,7 +119,8 @@ Value: `DateRange<TDate>` = `{ start: TDate | null; end: TDate | null }` (both l
 | `value` (model) | `DateRange<TDate>` | The range; may be incomplete. |
 | `min`, `max` | `TDate` | Bounds for both ends. |
 | `minRangeLength`, `maxRangeLength` | `number` | Days spanned, inclusive (a one-day range is 1). |
-| `disabledDates` | `(date) => boolean \| TDate[]` | Days that cannot be part of a range. |
+| `disabledDates` | `(date) => boolean \| TDate[]` | Days that cannot be the start or the end of a range. |
+| `allowDisabledInRange` | `boolean` | Default `true`. With `false` a range cannot contain a disabled day (e.g. booked nights): after a start is picked the calendar stops at the next disabled day, typed ranges that cross one report `mtrRangeIncludesDisabled`, and presets that would cross one are disabled. |
 | `presets` | `DateRangePreset<TDate>[]` | `{ label, range }`; `range` may be a function evaluated on use. Presets that violate the constraints are disabled. |
 | `format`, `placeholder` | `string` | For both inputs. |
 | `cellTemplate`, `showToday`, `showClear`, `closeOnSelect`, `initialDate` | | As elsewhere. |

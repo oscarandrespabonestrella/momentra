@@ -22,6 +22,7 @@ Validation has three layers that share one set of rules (`core/validators/valida
 | `mtrRangeOrder` | `{ start, end }` | `end` is before `start`. |
 | `mtrMinRangeLength` | `{ min, actual }` | Range spans fewer than `min` days (inclusive count). |
 | `mtrMaxRangeLength` | `{ max, actual }` | Range spans more than `max` days. |
+| `mtrRangeIncludesDisabled` | `{ start, end, date }` | With `allowDisabledInRange: false`, a disabled day lies inside the range; `date` is the first one. |
 
 An empty value is valid unless `required`.
 
