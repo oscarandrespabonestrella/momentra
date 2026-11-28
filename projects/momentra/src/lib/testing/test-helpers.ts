@@ -53,3 +53,25 @@ export async function clickEl(fixture: ComponentFixture<unknown>, target: Elemen
 /** The overlay container where CDK renders popups (an empty element before the first popup opens). */
 export const overlay = (): HTMLElement =>
   document.querySelector<HTMLElement>('.cdk-overlay-container') ?? document.createElement('div');
+
+/**
+ * A simplified accessible-name computation for inputs (jsdom has none): `aria-labelledby`, then
+ * `aria-label`, then associated `<label>` elements. Enough to check which source names an input.
+ */
+export function accessibleName(element: HTMLElement): string {
+  const doc = element.ownerDocument;
+  const labelledby = element.getAttribute('aria-labelledby');
+  if (labelledby) {
+    return labelledby
+      .split(/\s+/)
+      .map((id) => doc.getElementById(id)?.textContent?.trim() ?? '')
+      .filter(Boolean)
+      .join(' ');
+  }
+  const label = element.getAttribute('aria-label');
+  if (label) {
+    return label;
+  }
+  const labels = (element as HTMLInputElement).labels;
+  return labels ? Array.from(labels, (l) => l.textContent?.trim() ?? '').join(' ') : '';
+}

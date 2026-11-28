@@ -16,7 +16,7 @@ Available on `mtr-date-input`, `mtr-date-picker`, `mtr-time-picker`, `mtr-dateti
 | `locale` | `string \| MomentraLocale` | global | Locale code or object. |
 | `firstDayOfWeek` | `number` | locale's | 0 = Sunday … 6 = Saturday. |
 | `errorMessages` | `Partial<MomentraValidationMessages>` | — | Per-control message templates. |
-| `showErrors` | `boolean` | `true` | Show validation messages once touched. |
+| `showErrors` | `boolean` | `true` | Show validation messages once touched (follows the form control: `markAllAsTouched()` shows them, `reset()` hides them). |
 | `ariaLabel` | `string` | — | Accessible name. |
 | `ariaLabelledby` | `string` | — | Id(s) of labelling elements. |
 | `inputId` | `string` | generated | Id of the inner `<input>` so `<label for>` works. |
@@ -92,6 +92,7 @@ Picking a day keeps the current time; changing the time keeps the day. The popup
 | `min`, `max` | `TDate` | Bounds; navigation arrows disable at the edges. |
 | `disabledDates` | `(date) => boolean \| TDate[]` | Unselectable days. |
 | `range` | `{ start: TDate \| null; end: TDate \| null }` | Highlighted range (partial ranges allowed). |
+| `selectedRange` | `{ start: TDate \| null; end: TDate \| null }` | The committed range announced to assistive technology (`aria-selected`/`aria-pressed`, "Start date"/"End date" in day names). When set, it replaces `value` as the selected state in the day view; `range` may additionally show a preview. |
 | `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | Context: `$implicit: CalendarCell`, `view`. |
 | `initialDate` | `TDate` | Date shown when there is no value. |
 | `showToday`, `fixedWeeks` | `boolean` | Defaults from global config. |

@@ -55,6 +55,7 @@
                           [class.mtr-disabled]="cell.disabled"
                           [attr.tabindex]="cell.active ? 0 : -1"
                           [attr.aria-label]="cell.ariaLabel"
+                          [attr.aria-pressed]="cell.selected"
                           [attr.aria-current]="cell.today ? 'date' : null"
                           [attr.aria-disabled]="cell.disabled || isDisabled() ? true : null"
                           (click)="pick(cell)"

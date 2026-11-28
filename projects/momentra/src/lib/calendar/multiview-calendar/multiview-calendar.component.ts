@@ -100,16 +100,41 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
       active: this.focusDate(),
       range: mode === 'range' && start ? { start, end: end ?? this.hovered() } : null,
     };
+    const committed = mode === 'range' ? this.committedRange() : null;
+    const labels = this.labels();
     return Array.from({ length: this.views() }, (_, i) => {
       const vm = buildDayView(ctx, a.addMonths(this.first(), i));
       const rows = vm.rows.map((row) =>
-        row.map((cell) => ({
-          ...cell,
-          selected: mode !== 'range' && value.some((d) => a.isSameDay(d, cell.date)),
-        })),
+        row.map((cell) => {
+          const picked = value.some((d) => a.isSameDay(d, cell.date));
+          if (!committed) {
+            // `selected` drives the solid selection style; `announced` is what assistive technology hears.
+            return { ...cell, selected: picked, announced: picked };
+          }
+          const isStart = a.isSameDay(cell.date, committed.start);
+          const isEnd = !!committed.end && a.isSameDay(cell.date, committed.end);
+          const announced = committed.end ? a.isBetween(cell.date, committed.start, committed.end) : isStart;
+          const names = [cell.ariaLabel, ...(isStart ? [labels.startDate] : []), ...(isEnd ? [labels.endDate] : [])];
+          return { ...cell, selected: false, announced, ariaLabel: names.join(', ') };
+        }),
       );
       return { title: vm.title, weekdays: vm.weekdays, rows, key: i };
     });
+  });
+
+  /**
+   * The range the user has actually picked (start-of-day, ordered), ignoring the hover preview, so
+   * only committed days are reported as selected. `end` is `null` while the end is being chosen.
+   */
+  private readonly committedRange = computed<{ start: TDate; end: TDate | null } | null>(() => {
+    const a = this.adapter;
+    const [first, second] = this.value();
+    if (!first || !a.isValid(first)) {
+      return null;
+    }
+    const start = a.startOfDay(first);
+    const end = second && a.isValid(second) ? a.startOfDay(second) : null;
+    return end && a.compare(end, start) < 0 ? { start: end, end: start } : { start, end };
   });
 
   protected readonly headerTitle = computed(() => {

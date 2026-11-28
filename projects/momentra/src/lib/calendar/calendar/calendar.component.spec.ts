@@ -96,6 +96,13 @@ describe('CalendarComponent', () => {
       expect(cell(el, '20').closest('td')!.getAttribute('aria-selected')).toBe('true');
     });
 
+    it('exposes the selected state on the focusable day button itself', async () => {
+      const { fixture, el } = await setup(ReactiveHost);
+      await click(fixture, cell(el, '20'));
+      expect(cell(el, '20').getAttribute('aria-pressed')).toBe('true');
+      expect(cell(el, '21').getAttribute('aria-pressed')).toBe('false');
+    });
+
     it('marks the control dirty-free but touched after a selection', async () => {
       const { fixture, el } = await setup(ReactiveHost);
       await click(fixture, cell(el, '20'));
