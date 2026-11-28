@@ -16,6 +16,25 @@ export type Bound<TDate> = TDate | null | (() => TDate | null);
 const resolve = <TDate>(bound: Bound<TDate> | undefined): TDate | null =>
   typeof bound === 'function' ? (bound as () => TDate | null)() : (bound ?? null);
 
+/**
+ * Control values may be ISO strings (`valueFormat: 'iso'`); validate them as the dates they name.
+ * An unparsable string counts as an invalid date.
+ */
+function asDate<TDate>(adapter: DateAdapter<TDate>, value: unknown): TDate | null {
+  if (typeof value !== 'string') {
+    return value as TDate | null;
+  }
+  return value.trim() === '' ? null : (adapter.deserialize(value) ?? adapter.invalid());
+}
+
+function asRange<TDate>(adapter: DateAdapter<TDate>, value: unknown): DateRange<TDate> | null {
+  if (!value || typeof value !== 'object') {
+    return value as DateRange<TDate> | null;
+  }
+  const range = value as { start?: unknown; end?: unknown };
+  return { start: asDate(adapter, range.start ?? null), end: asDate(adapter, range.end ?? null) };
+}
+
 const nativeAdapter = new NativeDateAdapter();
 const defaultAdapter = <TDate>() => nativeAdapter as unknown as DateAdapter<TDate>;
 
@@ -32,13 +51,13 @@ const defaultAdapter = <TDate>() => nativeAdapter as unknown as DateAdapter<TDat
 export const MomentraValidators = {
   /** The control must hold a date. */
   required<TDate = Date>(adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
-    return (c: AbstractControl) => validateDate(adapter, c.value as TDate | null, { required: true });
+    return (c: AbstractControl) => validateDate(adapter, asDate(adapter, c.value), { required: true });
   },
 
   /** The value must be a valid date object (not `Invalid Date`). */
   validDate<TDate = Date>(adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateDate(adapter, c.value as TDate | null);
+      const error = validateDate(adapter, asDate(adapter, c.value));
       return error && 'mtrInvalidDate' in error ? error : null;
     };
   },
@@ -49,7 +68,7 @@ export const MomentraValidators = {
     granularity: DateGranularity = 'day',
   ): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateDate(adapter, c.value as TDate | null, { min: resolve(min), granularity });
+      const error = validateDate(adapter, asDate(adapter, c.value), { min: resolve(min), granularity });
       return error && 'mtrMinDate' in error ? error : null;
     };
   },
@@ -60,7 +79,7 @@ export const MomentraValidators = {
     granularity: DateGranularity = 'day',
   ): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateDate(adapter, c.value as TDate | null, { max: resolve(max), granularity });
+      const error = validateDate(adapter, asDate(adapter, c.value), { max: resolve(max), granularity });
       return error && 'mtrMaxDate' in error ? error : null;
     };
   },
@@ -71,7 +90,7 @@ export const MomentraValidators = {
     adapter: DateAdapter<TDate> = defaultAdapter<TDate>(),
   ): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateDate(adapter, c.value as TDate | null, { isDisabled });
+      const error = validateDate(adapter, asDate(adapter, c.value), { isDisabled });
       return error && 'mtrDisabledDate' in error ? error : null;
     };
   },
@@ -79,7 +98,7 @@ export const MomentraValidators = {
   /** The value must be a valid date object whose time of day is meaningful. */
   validTime<TDate = Date>(adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateTime(adapter, c.value as TDate | null);
+      const error = validateTime(adapter, asDate(adapter, c.value));
       return error && 'mtrInvalidTime' in error ? error : null;
     };
   },
@@ -87,7 +106,7 @@ export const MomentraValidators = {
   /** Time of day must not be before the time of day of `min` (the date part is ignored). */
   minTime<TDate = Date>(min: Bound<TDate>, adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateTime(adapter, c.value as TDate | null, { min: resolve(min) });
+      const error = validateTime(adapter, asDate(adapter, c.value), { min: resolve(min) });
       return error && 'mtrMinTime' in error ? error : null;
     };
   },
@@ -95,7 +114,7 @@ export const MomentraValidators = {
   /** Time of day must not be after the time of day of `max` (the date part is ignored). */
   maxTime<TDate = Date>(max: Bound<TDate>, adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateTime(adapter, c.value as TDate | null, { max: resolve(max) });
+      const error = validateTime(adapter, asDate(adapter, c.value), { max: resolve(max) });
       return error && 'mtrMaxTime' in error ? error : null;
     };
   },
@@ -106,7 +125,7 @@ export const MomentraValidators = {
     adapter: DateAdapter<TDate> = defaultAdapter<TDate>(),
   ): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null =>
-      validateRange(adapter, c.value as DateRange<TDate> | null, {
+      validateRange(adapter, asRange(adapter, c.value), {
         ...rules,
         min: resolve(rules.min),
         max: resolve(rules.max),
@@ -116,7 +135,7 @@ export const MomentraValidators = {
   /** Range must span at least `days` days (inclusive count). */
   minRangeLength<TDate = Date>(days: number, adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateRange(adapter, c.value as DateRange<TDate> | null, { minLength: days });
+      const error = validateRange(adapter, asRange(adapter, c.value), { minLength: days });
       return error && 'mtrMinRangeLength' in error ? error : null;
     };
   },
@@ -124,7 +143,7 @@ export const MomentraValidators = {
   /** Range must span at most `days` days (inclusive count). */
   maxRangeLength<TDate = Date>(days: number, adapter: DateAdapter<TDate> = defaultAdapter<TDate>()): ValidatorFn {
     return (c: AbstractControl): ValidationErrors | null => {
-      const error = validateRange(adapter, c.value as DateRange<TDate> | null, { maxLength: days });
+      const error = validateRange(adapter, asRange(adapter, c.value), { maxLength: days });
       return error && 'mtrMaxRangeLength' in error ? error : null;
     };
   },

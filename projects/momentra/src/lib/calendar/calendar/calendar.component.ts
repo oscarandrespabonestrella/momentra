@@ -35,6 +35,7 @@ import {
   type NavigationKey,
 } from '../../core/utils/calendar-engine';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
+import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/forms/date-value';
 import { validateDate, type DateRules } from '../../core/validators/validation';
 import { isRtl, logicalArrowKey } from '../../core/utils/direction';
 import { MtrThemeDirective } from '../../theming/theme.directive';
@@ -72,6 +73,13 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
 
   /** The selected date (two-way bindable: `[(value)]`). */
   readonly value = model<TDate | null>(null);
+  /**
+   * How the value is exchanged with Angular Forms: `'date'` (default: an adapter date at local
+   * midnight), `'iso'` (a `yyyy-MM-dd` string) or `'utc-date'` (a `Date` at UTC midnight of the
+   * day, for back ends that store dates that way). Defaults to the global `valueFormat`.
+   * `[(value)]` always holds an adapter date.
+   */
+  readonly valueFormat = input<DateValueFormat | null | undefined>(undefined);
   /** The displayed view (two-way bindable: `[(view)]`). */
   readonly view = model<CalendarView>('day');
   /** The view in which picking a cell *selects*; coarser views drill down instead. */
@@ -146,6 +154,10 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   );
   protected readonly todayLabel = computed(() => this.labels().today);
 
+  protected readonly effectiveValueFormat = computed<DateValueFormat>(
+    () => this.valueFormat() ?? this.settings.config.valueFormat ?? 'date',
+  );
+
   protected readonly canDrillUp = computed(() => drillUpView(this.view()) !== null);
 
   protected readonly prevLabel = computed(() => this.navLabel(-1));
@@ -154,7 +166,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   protected readonly nextDisabled = computed(() => this.pageOutOfBounds(1));
 
   protected override applyExternalValue(value: unknown): void {
-    this.value.set(this.adapter.deserialize(value));
+    this.value.set(readDateValue(this.adapter, value, this.effectiveValueFormat()));
   }
 
   protected override validationDependencies(): unknown {
@@ -216,7 +228,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
 
   private select(date: TDate): void {
     this.value.set(date);
-    this.notifyChange(date);
+    this.notifyChange(writeDateValue(this.adapter, date, this.effectiveValueFormat()));
     this.markTouched();
     this.dateSelect.emit(date);
   }

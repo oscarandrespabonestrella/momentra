@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import type { ValidationErrors } from '@angular/forms';
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
+import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/forms/date-value';
 import { validateDate } from '../../core/validators/validation';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
 import { MtrThemeDirective } from '../../theming/theme.directive';
@@ -32,11 +33,30 @@ import { MomentraTextControl } from '../shared/text-control';
 export class DateInputComponent<TDate = Date> extends MomentraTextControl<TDate> {
   /** Date pattern, e.g. `'dd/MM/yyyy'`. Defaults to the locale's date format. */
   readonly format = input<string | null | undefined>(undefined);
+  /**
+   * How the value is exchanged with Angular Forms: `'date'` (default: an adapter date at local
+   * midnight), `'iso'` (a `yyyy-MM-dd` string) or `'utc-date'` (a `Date` at UTC midnight of the
+   * day, for back ends that store dates that way). Defaults to the global `valueFormat`.
+   * `[(value)]` always holds an adapter date.
+   */
+  readonly valueFormat = input<DateValueFormat | null | undefined>(undefined);
   /** Dates that cannot be entered: a predicate or a list of days. */
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
 
   protected override readonly localeOverrides = computed<LocaleOverrides>(() => ({ dateFormat: this.format() }));
   protected readonly pattern = computed(() => this.effectiveLocale().dateFormat);
+
+  protected readonly effectiveValueFormat = computed<DateValueFormat>(
+    () => this.valueFormat() ?? this.settings.config.valueFormat ?? 'date',
+  );
+
+  protected override readExternalValue(value: unknown): TDate | null {
+    return readDateValue(this.adapter, value, this.effectiveValueFormat());
+  }
+
+  protected override toFormValue(value: TDate | null): unknown {
+    return writeDateValue(this.adapter, value, this.effectiveValueFormat());
+  }
 
   protected override validateValue(value: TDate | null): ValidationErrors | null {
     return validateDate(this.adapter, value, {
