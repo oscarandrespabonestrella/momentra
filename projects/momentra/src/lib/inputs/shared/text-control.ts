@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { MomentraFormControl } from '../../core/forms/momentra-form-control';
+import { parseWithFallbacks } from '../../core/utils/parse-text';
 import { tokenizePattern } from '../../formatting/format-pattern';
 
 /** A field of the pattern (year, month, hour, ...) and where it sits in the displayed text. */
@@ -43,6 +44,11 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   readonly max = input<TDate | null | undefined>(null);
   /** Placeholder text. Defaults to the global placeholder, then to the active pattern. */
   readonly placeholder = input<string | null | undefined>(undefined);
+  /**
+   * Extra patterns accepted when parsing typed or pasted text, tried after the display format.
+   * Defaults to the global `parseFormats`. ISO input and `/`, `-`, `.` separators are always accepted.
+   */
+  readonly parseFormats = input<readonly string[] | null | undefined>(undefined);
   /** Shows the clear button. Defaults to the global setting. */
   readonly showClear = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
@@ -153,7 +159,10 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
       this.commit(null);
       return;
     }
-    const parsed = this.adapter.parse(text, this.pattern(), this.effectiveLocale(), this.parseBase());
+    const parsed = parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
+      formats: this.parseFormats() ?? this.settings.config.parseFormats,
+      base: this.parseBase(),
+    });
     this.parseFailed.set(parsed === null);
     this.commit(parsed);
   }

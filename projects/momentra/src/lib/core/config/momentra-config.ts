@@ -34,6 +34,11 @@ export interface MomentraConfig {
   fixedWeeks: boolean;
   /** Overrides validation message templates, on top of those of the active locale. */
   validationMessages?: Partial<MomentraValidationMessages>;
+  /**
+   * Extra patterns accepted when parsing typed or pasted text, tried after the display format (e.g.
+   * `['d MMM yyyy', 'yyyyMMdd']`). ISO input and `/`, `-`, `.` as date separators are always accepted.
+   */
+  parseFormats?: readonly string[];
 }
 
 export const DEFAULT_MOMENTRA_CONFIG: Readonly<MomentraConfig> = Object.freeze({

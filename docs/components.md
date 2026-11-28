@@ -33,6 +33,7 @@ A text input for a calendar date. Value: `TDate | null` (local start of day).
 | `min`, `max` | `TDate` | Bounds (whole days). |
 | `disabledDates` | `(date) => boolean \| TDate[]` | Dates that cannot be entered. |
 | `placeholder` | `string` | Default: global placeholder, else the pattern (`mm/dd/yyyy`). |
+| `parseFormats` | `string[]` | Extra patterns accepted when typing or pasting, tried after `format`; default global. ISO and `/` `-` `.` separators are always accepted. Also on the time, date-time and range pickers. |
 | `showClear` | `boolean` | Clear button; default global (`true`). |
 
 Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normalizes the text. Typing an unparsable or impossible date sets `mtrInvalidDate` and emits `null`; the text is kept for correction.
@@ -141,6 +142,7 @@ Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter,
 | `firstDayOfWeek` | `number` | locale's | |
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | |
 | `placeholder` | `string` | pattern | Placeholder for text inputs. |
+| `parseFormats` | `string[]` | – | Extra patterns accepted by all text inputs, after the display format. |
 | `dateAdapter` | `Type<DateAdapter<unknown>>` | `NativeDateAdapter` | |
 | `showTodayButton` | `boolean` | `true` | |
 | `showClearButton` | `boolean` | `true` | |

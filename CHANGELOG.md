@@ -18,6 +18,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
+- **Several input formats.** Text fields (date, date-time and time inputs/pickers and both range inputs) accept, after the display format: the formats in the new `parseFormats` input or global `provideMomentra({ parseFormats })`, ISO 8601 shaped like the field (`yyyy-MM-dd`, `HH:mm`, `yyyy-MM-ddTHH:mm`…), and the display format with `/`, `-` and `.` as interchangeable separators. Pasted dates such as `2026-11-28` or `28.11.2026` now work and are rewritten in the display format on blur. Parsing stays strict, and the display format is always tried first.
 - **Right-to-left support.** Components follow `dir="rtl"` on the page, a container or the component. `←`/`→` are mirrored in the calendar, multiview and infinite calendars and between time lists. Popups copy their field's direction and anchor to its start edge. Layout uses CSS logical properties, and the previous/next chevrons flip.
 - `mtr-calendar` `selectedRange` input (committed range used for the announced selection state).
 - Day buttons of `mtr-calendar` carry `aria-pressed` mirroring the selection, so the state is exposed on the focused element.

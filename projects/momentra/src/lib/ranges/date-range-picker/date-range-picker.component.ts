@@ -29,6 +29,7 @@ import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/rang
 import { validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
 import { directionOf } from '../../core/utils/direction';
+import { parseWithFallbacks } from '../../core/utils/parse-text';
 import { POPUP_POSITIONS, POPUP_POSITIONS_RTL } from '../../inputs/shared/popup-control';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
@@ -79,6 +80,11 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   readonly format = input<string | null | undefined>(undefined);
   /** Placeholder for both inputs. Defaults to the pattern. */
   readonly placeholder = input<string | null | undefined>(undefined);
+  /**
+   * Extra patterns accepted when parsing typed or pasted text in both inputs, tried after `format`.
+   * Defaults to the global `parseFormats`. ISO input and `/`, `-`, `.` separators are always accepted.
+   */
+  readonly parseFormats = input<readonly string[] | null | undefined>(undefined);
   /** Custom content for day cells. */
   readonly cellTemplate = input<TemplateRef<MtrCellContext<TDate>> | null | undefined>(null);
   readonly showToday = input<boolean | null | undefined, unknown>(undefined, {
@@ -319,7 +325,9 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.commit(edge === 'start' ? { start: null, end: current.end } : { start: current.start, end: null });
       return;
     }
-    const parsed = this.adapter.parse(text, this.pattern(), this.effectiveLocale());
+    const parsed = parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
+      formats: this.parseFormats() ?? this.settings.config.parseFormats,
+    });
     failed.set(parsed === null);
     this.commit(edge === 'start' ? { start: parsed, end: current.end } : { start: current.start, end: parsed });
   }
