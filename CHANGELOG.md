@@ -4,6 +4,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+### Changed
+
+- **Picker text fields are plain text fields, not comboboxes** (date, time, date-time and range pickers). `↑`/`↓` edit the segment under the caret, which a combobox would promise to open the popup, so the inputs no longer carry `role="combobox"`, `aria-haspopup`, `aria-expanded`, `aria-controls` or `aria-autocomplete`. They advertise `aria-keyshortcuts="Alt+ArrowDown"`, and the toggle button keeps the popup semantics (`aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`). Keyboard behaviour is unchanged. If your tests query the inputs by the combobox role, query them as text boxes instead.
+
 ### Fixed
 
 - **Forms**: the visible error state (messages, `aria-invalid`, `mtr-invalid`) now follows the bound form control. `markAllAsTouched()` shows errors, `reset()` hides them, and validators attached to the `FormControl` (e.g. `Validators.required`) mark the field invalid and show their message when a template exists.

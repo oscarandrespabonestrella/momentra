@@ -26,8 +26,8 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 
 | Piece | Semantics |
 | --- | --- |
-| Text input of a picker | `role="combobox"`, `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` (only while open), `aria-autocomplete="none"`, `aria-invalid`, `aria-describedby` → error region |
-| Toggle button | `<button>` with a localized label, `aria-haspopup`, `aria-expanded`, `aria-controls` |
+| Text input of a picker | A plain text field (as in the WAI-ARIA APG "Date Picker Dialog" pattern; not a combobox, because `↑`/`↓` edit the date or time under the caret instead of opening the popup), `aria-keyshortcuts="Alt+ArrowDown"`, `aria-invalid`, `aria-describedby` → error region |
+| Toggle button | `<button>` with a localized label, `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` (only while open); the popup semantics live here, not on the text field |
 | Popup | `role="dialog"`, `aria-modal="true"`, labelled; `cdkTrapFocus` keeps Tab inside |
 | Calendar grid | `<table role="grid">` named by its title; `<th scope="col" abbr>` weekday headers with the full name as label; `role="gridcell"` with `aria-selected`; each day is a `<button>` with a full-date label ("Monday, November 23, 2026"), `aria-pressed` mirroring the selection (so the state is on the focused element), `aria-current="date"` for today, `aria-disabled` for unavailable days |
 | Range selection (`mtr-date-range-picker`) | In both popup months, every day of the committed range is `aria-selected`/`aria-pressed`; the ends are named "…, Start date" / "…, End date"; the hover/focus preview is visual only. The popup's live footer says "Select the end date" while choosing, then the range and its length ("Nov 18 – Dec 3, 2026 · 16 days"). `mtr-multiview-calendar` exposes its `single`, `multiple` and `range` selections the same way (`aria-selected` + `aria-pressed`, start/end names, preview visual only); `mtr-infinite-calendar` sets `aria-pressed` on the selected day. |
