@@ -48,7 +48,7 @@ Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normali
 | `showToday` | `boolean` | *Today* button (default global `true`). |
 | `initialDate` | `TDate` | Month to show when there is no value. |
 | `closeOnSelect` | `boolean` | Close after picking (default global `true`). |
-| `open` (model) | `boolean` | Popup state. |
+| `open` (model) | `boolean` | Popup state. Writing it from the host goes through the same checks as the toggle button: a disabled or read-only field does not open (the binding is set back to `false`), and `opened`/`closed` are emitted. The popup also closes when the field becomes disabled or read-only. |
 | `opened`, `closed` | `void` | Popup events. |
 | `openPopup()`, `closePopup(restoreFocus?)`, `focusInput()` | methods | Programmatic control. |
 
@@ -123,7 +123,7 @@ Value: `DateRange<TDate>` = `{ start: TDate | null; end: TDate | null }` (both l
 | `presets` | `DateRangePreset<TDate>[]` | `{ label, range }`; `range` may be a function evaluated on use. Presets that violate the constraints are disabled. |
 | `format`, `placeholder` | `string` | For both inputs. |
 | `cellTemplate`, `showToday`, `showClear`, `closeOnSelect`, `initialDate` | | As elsewhere. |
-| `open` (model), `opened`, `closed` | | Popup state and events. |
+| `open` (model), `opened`, `closed` | | Popup state and events; `[(open)]` behaves as on `mtr-date-picker` (guarded, emits events, reverts when refused). |
 | `openPopup()`, `closePopup(restoreFocus?)`, `focusStart()` | methods | |
 
 Selecting: the first click sets `start` (the value becomes an **incomplete range**, reported as `mtrRangeIncomplete`); the second click on or after `start` completes it; a click before `start` restarts it; a click after a complete range starts a new one. Hovering or keyboard-focusing days previews the range. While the end is chosen, days that would break the length limits are disabled.

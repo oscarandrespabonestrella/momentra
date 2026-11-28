@@ -62,7 +62,7 @@ With the P0 fixes in place, including the multiview and infinite calendars, whic
 2. ~~No right-to-left support~~ **Fixed** on branch `fix/rtl-support`: mirrored ←/→ in every grid and time list, popups copy their field's direction, logical CSS, flipped chevrons (§0b).
 3. **Parsing is strict but rigid:** one pattern, no ISO fallback when pasting, no mask. Segment stepping helps keyboard editing, though.
 4. **The input is announced as a combo box but ↑/↓ edit the date.** Segment stepping makes this more deliberate, but the conflict with what the role promises remains.
-5. **Smaller defects:** the `open` model bypasses the open/close guards; derived locales mix English UI strings with localized names; the global locale can't be changed at runtime (theme now can); ranges may span disabled days.
+5. **Smaller defects:** ~~the `open` model bypasses the open/close guards~~ (fixed on `fix/open-model`); derived locales mix English UI strings with localized names; the global locale can't be changed at runtime (theme now can); ranges may span disabled days.
 6. **Three separate grid implementations** (calendar, multiview, infinite): the range-selection defect had to be fixed three times, and the next accessibility or keyboard fix will too, unless they share cell markup.
 
 **Verdict:** with the P0 fixes it's a credible single-date, range and multi-month picker for LTR and RTL Reactive/Template forms, and it is now competitive with PrimeNG and NG-ZORRO on multi-month ranges. It still trails Material, Kendo and Syncfusion on RTL, input formats and masking.
@@ -107,7 +107,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | Programmatic `focus()` | PARTIAL | `focusInput()` is public (`inputs/shared/popup-control.ts:65`); the range picker has only `focusStart()` (`date-range-picker.component.ts:397`). | Indirect [V-test] |
 | Programmatic `blur()` | MISSING | – | – |
 | Open on input focus or click | MISSING | No option; the input binds only `input`, `keydown` and `blur` (`date-picker.component.html:36-38`). | – |
-| Programmatic `open()`/`close()` | PARTIAL / BUG | The `openPopup()`/`closePopup()` methods are guarded (`popup-control.ts:41, 51`). The `open` **model** (`:22`) can be written from outside, which skips the guards: it opens while disabled, never emits `opened`, and never emits `closed` (`onDetach`, `:78`). | Methods [V-test] |
+| Programmatic `open()`/`close()` | **FULL** (fixed on `fix/open-model`) | `openPopup()`/`closePopup()` are guarded, and `[(open)]` now goes through them: a separate `isOpen` state drives the overlay; an effect routes host writes through the guarded methods, reverts the binding when opening is refused, and closes the popup when the field stops being interactive (`popup-control.ts`, range picker likewise). [V-test] `inputs/shared/open-model.spec.ts`; Chromium (docs "Open state and events" demo). |
 | Focus returns to the input after selection | FULL | `onCalendarSelect → closePopup(true)` (`date-picker.component.ts:87`). | [V-test] |
 | Focus moves into the popup on open | FULL | `onAttach → focusActiveCell()` (`date-picker.component.ts:83`). | [V-test] |
 | Focus after an outside click | PARTIAL | Deliberately not restored, so focus falls to `<body>` when it was inside the popup. | Partial |
@@ -195,7 +195,7 @@ See §6.
 
 **Problems:**
 1. ~~**Combobox role versus ↑/↓ editing.**~~ **Fixed** on branch `fix/textbox-semantics`: the inputs are plain text fields with `aria-keyshortcuts="Alt+ArrowDown"`, and the toggle owns the popup semantics (APG Date Picker Dialog pattern). Original finding: The new segment stepping is a good feature (Kendo-style), but `role="combobox"` tells a screen-reader user that ↓ opens a popup. Either drop the combobox role in favour of a plain text field plus a labelled toggle button, or let ↓ open the popup as APG describes and keep Shift or Ctrl+↑/↓ for stepping. Also consider announcing the stepped segment, since the value changes without a live message [A].
-2. **The `open` model bypasses the guards** (`popup-control.ts:22`).
+2. ~~**The `open` model bypasses the guards**~~ **Fixed** on `fix/open-model`.
 3. **Outside click drops focus to `<body>`** when it was inside the popup.
 4. ~~**RTL**~~: **fixed** (§0b).
 5. **Range popup:** focus doesn't cross between the two months; closing always focuses the start input; there is no `focusEnd()` and no Alt+↑.
@@ -276,7 +276,6 @@ Sources:
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
 - The range picker duplicates the popup logic.
-- The `open` model bypasses the guards.
 - Approximate keyboard handover between the range months.
 - No ARIA or axe tests for the multiview and infinite calendars, or the datetime input.
 - `showToday` lacks a boolean transform on the month/year/decade pickers.
@@ -295,7 +294,7 @@ Sources:
 | P1 | RTL: mirrored keys, popup direction, logical CSS, mirrored chevrons | ✅ fixed on `fix/rtl-support` | – |
 | P1 | Resolve the combobox versus segment-stepping conflict | ✅ fixed on `fix/textbox-semantics` | – |
 | P1 | `parseFormats` + ISO paste fallback + lenient separators | ✅ fixed on `feat/parse-formats` | – |
-| P1 | `open` model routed through the guarded methods | API correctness | S |
+| P1 | `open` model routed through the guarded methods | ✅ fixed on `fix/open-model` | – |
 | P1 | Translated, Intl-ordered strings for derived locales | i18n, WCAG 3.1.2 | M |
 | P1 | `allowDisabledInRange` | Booking use cases | S |
 | P2 | Focus handover between the two range months | Keyboard UX | M |
@@ -352,15 +351,15 @@ Still missing:
 ## Top 10 recommended improvements
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
-2. Route the `[(open)]` model through the guarded logic (P1).
-3. Translated, Intl-ordered strings for derived locales (P1).
-4. Ranges that refuse disabled days (P1).
-5. Unify the grid implementations so accessibility fixes land once (P2).
-6. Keyboard focus handover between the two range months (P2).
-7. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
-8. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
-9. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
-10. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
+2. Translated, Intl-ordered strings for derived locales (P1).
+3. Ranges that refuse disabled days (P1).
+4. Unify the grid implementations so accessibility fixes land once (P2).
+5. Keyboard focus handover between the two range months (P2).
+6. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+7. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
+8. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
+9. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
+10. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
 
 ## Top 5 UX problems
 
@@ -368,7 +367,7 @@ Still missing:
 2. Mixed-language UI in locales other than en and es (English "Cancel", "Increase", "16 days" next to localized month names).
 3. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
 4. Ranges can span disabled (for example, already booked) days; only the endpoints are checked.
-5. The `[(open)]` binding can open the popup on a disabled field and skips the `opened`/`closed` events.
+5. Picking a range with the keyboard: `Enter` on a day always starts or completes from the start date; there is no way to adjust only the end (P2).
 
 ## Top 5 technical risks
 

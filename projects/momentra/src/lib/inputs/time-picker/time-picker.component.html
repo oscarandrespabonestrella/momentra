@@ -8,7 +8,7 @@
   [inputId]="fieldId()"
   toggleIcon="clock"
   [toggleLabel]="labels().openTimePicker"
-  [expanded]="open()"
+  [expanded]="isOpen()"
   [popupId]="popupId"
   (clear)="clear()"
   (toggle)="togglePopup()"
@@ -45,7 +45,7 @@
 <ng-template
   cdkConnectedOverlay
   [cdkConnectedOverlayOrigin]="shell().element"
-  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayOpen]="isOpen()"
   [cdkConnectedOverlayPositions]="positions()"
   [cdkConnectedOverlayPush]="true"
   [cdkConnectedOverlayViewportMargin]="8"

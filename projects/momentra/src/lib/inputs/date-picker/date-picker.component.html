@@ -7,8 +7,8 @@
   [clearLabel]="labels().clear"
   [inputId]="fieldId()"
   toggleIcon="calendar"
-  [toggleLabel]="open() ? labels().closeCalendar : labels().openCalendar"
-  [expanded]="open()"
+  [toggleLabel]="isOpen() ? labels().closeCalendar : labels().openCalendar"
+  [expanded]="isOpen()"
   [popupId]="popupId"
   (clear)="clear()"
   (toggle)="togglePopup()"
@@ -45,7 +45,7 @@
 <ng-template
   cdkConnectedOverlay
   [cdkConnectedOverlayOrigin]="shell().element"
-  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayOpen]="isOpen()"
   [cdkConnectedOverlayPositions]="positions()"
   [cdkConnectedOverlayPush]="true"
   [cdkConnectedOverlayViewportMargin]="8"

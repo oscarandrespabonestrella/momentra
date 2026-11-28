@@ -1,4 +1,4 @@
-import { Directive, booleanAttribute, computed, input, model, output, signal, viewChild } from '@angular/core';
+import { Directive, booleanAttribute, computed, effect, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { directionOf, mirrorPositions } from '../../core/utils/direction';
 import { MomentraTextControl } from './text-control';
@@ -22,7 +22,11 @@ export const POPUP_POSITIONS_RTL: ConnectedPosition[] = mirrorPositions(POPUP_PO
  */
 @Directive()
 export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TDate> {
-  /** Whether the popup is open (two-way bindable: `[(open)]`). */
+  /**
+   * Whether the popup is open (two-way bindable: `[(open)]`). Writing it goes through the same
+   * checks as the toggle button: it will not open a disabled or read-only field (the binding is set
+   * back to `false`), and `opened` / `closed` are emitted.
+   */
   readonly open = model(false);
   /** Closes the popup right after a selection. Defaults to the global setting. */
   readonly closeOnSelect = input<boolean | null | undefined, unknown>(undefined, {
@@ -34,6 +38,9 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   /** Emits when the popup closes. */
   readonly closed = output<void>();
 
+  /** The popup's actual state; only {@link openPopup} and {@link closePopup} change it. */
+  protected readonly isOpen = signal(false);
+
   protected readonly shell = viewChild.required(MtrFieldShell);
   protected readonly popupId = `${this.uid}-popup`;
   /**
@@ -43,25 +50,54 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   protected readonly popupDir = signal<'ltr' | 'rtl'>('ltr');
   protected readonly positions = computed(() => (this.popupDir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS));
 
+  constructor() {
+    super();
+    // Requests written to `[(open)]` by the host go through the guarded methods.
+    effect(() => {
+      const requested = this.open();
+      untracked(() => {
+        if (requested === this.isOpen()) {
+          return;
+        }
+        if (requested) {
+          this.openPopup();
+          if (!this.isOpen()) {
+            this.open.set(false); // refused (disabled / read-only): revert the binding
+          }
+        } else {
+          this.closePopup(this.focusIsInPopup());
+        }
+      });
+    });
+    // A field that stops being interactive closes its popup.
+    effect(() => {
+      if (!this.isInteractive()) {
+        untracked(() => this.closePopup());
+      }
+    });
+  }
+
   protected get shouldCloseOnSelect(): boolean {
     return this.closeOnSelect() ?? this.settings.config.closeOnSelect;
   }
 
   openPopup(): void {
-    if (!this.isInteractive() || this.open()) {
+    if (!this.isInteractive() || this.isOpen()) {
       return;
     }
     this.popupDir.set(directionOf(this.shell().element));
     this.commitText();
+    this.isOpen.set(true);
     this.open.set(true);
     this.opened.emit();
   }
 
   /** Closes the popup. `restoreFocus` returns focus to the input (use for Escape and selections). */
   closePopup(restoreFocus = false): void {
-    if (!this.open()) {
+    if (!this.isOpen()) {
       return;
     }
+    this.isOpen.set(false);
     this.open.set(false);
     this.syncText();
     this.markTouched();
@@ -71,13 +107,19 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     }
   }
 
+  /** Whether keyboard focus is inside this popup (so closing it should return focus to the input). */
+  private focusIsInPopup(): boolean {
+    const doc = this.shell().element.ownerDocument;
+    return !!doc.getElementById(this.popupId)?.contains(doc.activeElement);
+  }
+
   /** Moves focus to the text input. */
   focusInput(): void {
     this.shell().element.querySelector('input')?.focus();
   }
 
   protected togglePopup(): void {
-    if (this.open()) {
+    if (this.isOpen()) {
       this.closePopup();
     } else {
       this.openPopup();
@@ -104,7 +146,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   }
 
   protected override onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.open()) {
+    if (event.key === 'Escape' && this.isOpen()) {
       event.preventDefault();
       event.stopPropagation();
       this.closePopup(true);
@@ -121,7 +163,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   /** Blur of the input: only counts as "touched" when the popup is not taking over focus. */
   protected override onBlur(): void {
     this.commitText();
-    if (!this.open()) {
+    if (!this.isOpen()) {
       this.markTouched();
     }
   }
