@@ -301,6 +301,7 @@ Sources:
 | P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | ✅ fixed on `feat/date-value-formats` (`valueFormat: 'date' \| 'iso' \| 'utc-date'`; `test:tz` now also covers America/Santiago) | – |
 | P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | ✅ fixed on `feat/runtime-locale` | – |
+| P2 | `allowDisabledInRange` for the multiview calendar's range mode | ✅ fixed on `feat/multiview-disabled-in-range` | – |
 | P2 | Range picker on top of `MomentraPopupControl` | ✅ fixed on `refactor/popup-controller` (shared `PopupController`, composition rather than inheritance because the range picker has two fields) | – |
 | P3 | Week numbers, mask, header/footer templates, `panelClass`, year pivot, `min > max` warning, `showToday` transform, Ctrl+↓ | Polish | S–L |
 
@@ -357,8 +358,8 @@ Still missing:
 6. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
 7. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
 8. A configurable two-digit-year cutoff and the remaining P3 polish (header/footer templates, `panelClass`, Ctrl+↓).
-9. `allowDisabledInRange` for the multiview calendar's range mode (P2).
-10. A popup form for the month, year and decade pickers (card expiry, birth year) (P2).
+9. A popup form for the month, year and decade pickers (card expiry, birth year) (P2).
+10. Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` (P3).
 
 ## Top 5 UX problems
 

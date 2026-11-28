@@ -6,6 +6,7 @@ import {
   Injector,
   TemplateRef,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -27,7 +28,7 @@ import {
   type NavigationKey,
 } from '../../core/utils/calendar-engine';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
-import { validateDate, type DateRules } from '../../core/validators/validation';
+import { firstDisabledAfter, validateDate, type DateRules } from '../../core/validators/validation';
 import { isRtl, logicalArrowKey } from '../../core/utils/direction';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import type { MtrCellContext } from '../calendar/calendar.component';
@@ -67,6 +68,12 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
+  /**
+   * In `range` mode: whether disabled days may lie inside the range (default `true`). With `false`, after a
+   * start is picked the days past the next disabled one are disabled, and a written range that crosses
+   * one reports `mtrRangeIncludesDisabled`.
+   */
+  readonly allowDisabledInRange = input(true, { transform: booleanAttribute });
   readonly cellTemplate = input<TemplateRef<MtrCellContext<TDate>> | null | undefined>(null);
   /** First month shown when nothing is selected. Defaults to today. */
   readonly initialDate = input<TDate | null | undefined>(null);
@@ -87,6 +94,35 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
   }));
   private readonly focusDate = computed(() => clampToRules(this.adapter, this.activeDate(), this.rules()));
 
+  /**
+   * While the end of a range is being picked with `allowDisabledInRange = false`: the first disabled
+   * day after the start. Days after it cannot end the range.
+   */
+  private readonly endBlockedAfter = computed<TDate | null>(() => {
+    const isDisabled = this.rules().isDisabled;
+    const [start, end] = this.value();
+    if (this.mode() !== 'range' || this.allowDisabledInRange() || !isDisabled || !start || end) {
+      return null;
+    }
+    const a = this.adapter;
+    const max = this.max();
+    return firstDisabledAfter(a, start, isDisabled, { until: max && a.isValid(max) ? a.addDays(max, 1) : null });
+  });
+
+  /** The rules the grid shows: the regular ones, plus the end-of-range block while picking. */
+  private readonly pickingRules = computed<DateRules<TDate>>(() => {
+    const rules = this.rules();
+    const blocked = this.endBlockedAfter();
+    if (!blocked) {
+      return rules;
+    }
+    const a = this.adapter;
+    return {
+      ...rules,
+      isDisabled: (date: TDate) => !!rules.isDisabled?.(date) || a.compare(a.startOfDay(date), blocked) > 0,
+    };
+  });
+
   protected readonly panels = computed(() => {
     const a = this.adapter;
     const mode = this.mode();
@@ -96,7 +132,7 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
       adapter: a,
       locale: this.effectiveLocale(),
       firstDayOfWeek: this.effectiveLocale().firstDayOfWeek,
-      rules: this.rules(),
+      rules: this.pickingRules(),
       selected: null,
       active: this.focusDate(),
       range: mode === 'range' && start ? { start, end: end ?? this.hovered() } : null,
@@ -150,7 +186,7 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
     this.value.set(list.map((v) => this.adapter.deserialize(v)).filter((d): d is TDate => d != null));
   }
   protected override validationDependencies(): unknown {
-    return [this.value(), this.min(), this.max(), this.disabledDates()];
+    return [this.value(), this.min(), this.max(), this.disabledDates(), this.mode(), this.allowDisabledInRange()];
   }
   protected override computeErrors(): ValidationErrors | null {
     const value = this.value();
@@ -161,6 +197,14 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
       const errors = validateDate(this.adapter, d, this.rules());
       if (errors) {
         return errors;
+      }
+    }
+    const isDisabled = this.rules().isDisabled;
+    const [start, end] = value;
+    if (this.mode() === 'range' && !this.allowDisabledInRange() && isDisabled && start && end) {
+      const date = firstDisabledAfter(this.adapter, start, isDisabled, { until: end });
+      if (date) {
+        return { mtrRangeIncludesDisabled: { start, end, date } };
       }
     }
     return null;
