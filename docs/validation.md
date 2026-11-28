@@ -62,5 +62,6 @@ To build your own message UI, use `getErrorMessages(errors, templates, formatVal
 ## Notes and limits
 
 - When the component is bound to a form control (`formControl`, `formControlName`, `ngModel`), its error state **follows that control**: `markAllAsTouched()` (for example on submit) shows the messages, `reset()`/`markAsUntouched()` hides them, and a failing validator attached to the `FormControl` (for example `Validators.required` without the `required` input) sets `aria-invalid` and the invalid styling. Its message is shown when the active templates have one for that error key (`required` and the `mtr*` keys do); for your own keys add a template with `errorMessages`, or render the message yourself from `control.errors`.
+- Text is accepted in the display format, the `parseFormats`, ISO, or with `/`, `-`, `.` as interchangeable separators (see [Localization › Parsing](localization.md#parsing)).
 - Typing something unparsable emits `null` to the form *and* sets `mtrInvalidDate`; the user's text stays in the input until they fix or clear it.
 - Rules re-run when `min`, `max`, `disabledDates`, range lengths or `required` change.

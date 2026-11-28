@@ -60,7 +60,14 @@ Precedence (highest first): component input (`format`, `dateFormat`, `timeFormat
 
 ## Parsing
 
-Parsing is **pattern-based and locale-aware**: month/weekday names are matched case-insensitively in the locale's language, numeric fields are range-checked, and the text must match the whole pattern. It does not try several formats or understand free text. To accept more than one format, listen to the text yourself or normalise before writing the value.
+Parsing is **pattern-based and locale-aware**: month/weekday names are matched case-insensitively in the locale's language, numeric fields are range-checked, and the text must match the whole pattern. Typed or pasted text is tried, in order, against:
+
+1. the display format (`format`, else the locale's pattern), so ambiguous text such as `01/02/2026` always keeps its meaning;
+2. the extra `parseFormats` (component input, else the global `provideMomentra({ parseFormats })`), e.g. `['d MMM yyyy', 'yyyyMMdd']`;
+3. ISO 8601 shaped like the field: `yyyy-MM-dd` for dates, `HH:mm[:ss]` for times, `yyyy-MM-ddTHH:mm[:ss]` / `yyyy-MM-dd HH:mm[:ss]` / `yyyy-MM-dd` for date-times;
+4. the display format with `/`, `-` and `.` treated as the same date separator (`28.11.2026` reads as `28/11/2026`).
+
+Each candidate is parsed strictly (the whole text must match and the date must exist). On blur the text is rewritten in the display format. Free text ("next Friday") is not understood.
 
 ## Right-to-left
 

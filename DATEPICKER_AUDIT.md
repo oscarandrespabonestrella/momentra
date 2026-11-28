@@ -131,8 +131,8 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | --- | --- | --- |
 | Manual entry / strict parsing / invalid input kept | FULL | `text-control.ts:148`; `formatting/format-pattern.ts`. [V-test] |
 | Configurable format / locale formats | FULL | `format` input, global setting, or `Intl`-derived (`localization/locale.ts:218`). [V-test] |
-| Several accepted input formats | MISSING | A single pattern (`core/adapters/date-adapter.ts:113`). |
-| Lenient separators / ISO paste fallback | MISSING | Literals must match exactly (`format-pattern.ts:237`). [V-code] |
+| Several accepted input formats | **FULL** (fixed on `feat/parse-formats`) | `parseFormats` input and global setting; `parseWithFallbacks` (`core/utils/parse-text.ts`) used by every text field and the range picker. [V-test] `parse-text.spec.ts`, `parse-formats.spec.ts`; Chromium. |
+| Lenient separators / ISO paste fallback | **FULL** (fixed) | ISO shaped like the field, then `/` `-` `.` as one separator; still strict per candidate. [V-test] |
 | Input mask | MISSING. **Δ** Segment-aware stepping is a partial alternative. | – |
 | Two-digit-year pivot | PARTIAL | Fixed at 70 (`format-pattern.ts:295`). |
 | Locale-ordered long-date and title formats | PARTIAL | Still hard-coded for derived locales (`locale.ts:307`). [V-code] |
@@ -206,7 +206,7 @@ See §6.
 Unchanged strengths: strict parsing, no rollover, DST-safe day arithmetic, ISO local-day reads, one set of rules.
 
 With the forms P0 fixed, the remaining items:
-- **Single-format parsing (P1).** Add `parseFormats: string[]` and an ISO fallback.
+- ~~**Single-format parsing (P1).**~~ **Fixed** on `feat/parse-formats`: `parseFormats`, ISO fallback and lenient separators.
 - **External value normalization (P2).** Run `startOfDay` in `applyExternalValue` for date-only controls.
 - **UTC calendar-day input (P2).** An opt-in for back ends that send `…T00:00:00Z` for date columns.
 - **Ranges across disabled days (P1 for booking apps).** Add `allowDisabledInRange`.
@@ -251,7 +251,7 @@ Cells marked † come from my existing knowledge of the libraries and were **not
 | Start view / month or year mode | ⚠️ inline pickers only | ✅ `startView` | ✅† | ✅ `nzMode`† | ✅† | ✅† |
 | Touch / adaptive mode | ⚠️ responsive width only | ✅ `touchUi` | ✅ `touchUI` | ❌† | ✅ adaptive ActionSheet | ⚠️† |
 | Apply / Cancel actions | ❌ (labels exist; used by the time pickers) | ✅ `matDatepickerActions`† | ⚠️† | ✅† | ⚠️† | ❌† |
-| Several input formats | ❌ | ⚠️ adapter† | ❌† | ⚠️† | ✅ input/display format | ✅ `inputFormats` |
+| Several input formats | ✅ `parseFormats` + ISO + separators | ⚠️ adapter† | ❌† | ⚠️† | ✅ input/display format | ✅ `inputFormats` |
 | **Δ** Segment editing / mask | ⚠️ segment stepping, no mask | ❌† | ❌† | ❌† | ✅ DateInput segments | ✅ `enableMask` |
 | RTL | ✅ (`dir` attribute) | ✅† | ✅† | ✅† | ✅† | ✅ `enableRtl` |
 | **Δ** Runtime theme switch | ✅ `MomentraSettings.theme` | ⚠️ CSS† | ✅† | ✅† | ⚠️† | ⚠️† |
@@ -271,7 +271,7 @@ Sources:
 
 ## 8. Missing features and technical debt
 
-**Missing features:** several parse formats and an ISO paste fallback; an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; ranges that refuse disabled days; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
+**Missing features:** an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; ranges that refuse disabled days; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
 
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
@@ -294,7 +294,7 @@ Sources:
 | **P0** | Screen-reader pass (NVDA + Chrome/Firefox, VoiceOver + Safari macOS/iOS) | ⏳ open; needs a person | M |
 | P1 | RTL: mirrored keys, popup direction, logical CSS, mirrored chevrons | ✅ fixed on `fix/rtl-support` | – |
 | P1 | Resolve the combobox versus segment-stepping conflict | ✅ fixed on `fix/textbox-semantics` | – |
-| P1 | `parseFormats` + ISO paste fallback + lenient separators | Data entry | M |
+| P1 | `parseFormats` + ISO paste fallback + lenient separators | ✅ fixed on `feat/parse-formats` | – |
 | P1 | `open` model routed through the guarded methods | API correctness | S |
 | P1 | Translated, Intl-ordered strings for derived locales | i18n, WCAG 3.1.2 | M |
 | P1 | `allowDisabledInRange` | Booking use cases | S |
@@ -352,23 +352,23 @@ Still missing:
 ## Top 10 recommended improvements
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
-2. Several parse formats plus an ISO paste fallback (P1).
-3. Route the `[(open)]` model through the guarded logic (P1).
-4. Translated, Intl-ordered strings for derived locales (P1).
-5. Ranges that refuse disabled days (P1).
-6. Unify the grid implementations so accessibility fixes land once (P2).
-7. Keyboard focus handover between the two range months (P2).
-8. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
-9. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
-10. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
+2. Route the `[(open)]` model through the guarded logic (P1).
+3. Translated, Intl-ordered strings for derived locales (P1).
+4. Ranges that refuse disabled days (P1).
+5. Unify the grid implementations so accessibility fixes land once (P2).
+6. Keyboard focus handover between the two range months (P2).
+7. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+8. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
+9. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
+10. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
 
 ## Top 5 UX problems
 
-1. Dates typed or pasted in any other format (ISO, `.` or `-` separators) are rejected.
-2. In the range popup, keyboard focus can't move from the left month into the right; it pages both months instead.
-3. Mixed-language UI in locales other than en and es (English "Cancel", "Increase", "16 days" next to localized month names).
-4. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
-5. Ranges can span disabled (for example, already booked) days; only the endpoints are checked.
+1. In the range popup, keyboard focus can't move from the left month into the right; it pages both months instead.
+2. Mixed-language UI in locales other than en and es (English "Cancel", "Increase", "16 days" next to localized month names).
+3. An outside click drops focus to `<body>`; there is no open-on-focus option and no mobile-optimized mode.
+4. Ranges can span disabled (for example, already booked) days; only the endpoints are checked.
+5. The `[(open)]` binding can open the popup on a disabled field and skips the `opened`/`closed` events.
 
 ## Top 5 technical risks
 
