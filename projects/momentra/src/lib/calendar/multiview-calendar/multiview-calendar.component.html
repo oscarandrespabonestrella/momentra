@@ -33,7 +33,7 @@
             @for (row of panel.rows; track $index) {
               <tr>
                 @for (cell of row; track cell.key) {
-                  <td role="gridcell" [attr.aria-selected]="cell.outside ? null : cell.selected">
+                  <td role="gridcell" [attr.aria-selected]="cell.outside ? null : cell.announced">
                     @if (!cell.outside) {
                       <button
                         type="button"
@@ -46,6 +46,7 @@
                         [class.mtr-range-end]="cell.rangeEnd"
                         [attr.tabindex]="cell.active ? 0 : -1"
                         [attr.aria-label]="cell.ariaLabel"
+                        [attr.aria-pressed]="cell.announced"
                         [attr.aria-current]="cell.today ? 'date' : null"
                         [attr.aria-disabled]="cell.disabled || isDisabled() ? true : null"
                         (click)="pick(cell)"

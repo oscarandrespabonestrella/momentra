@@ -64,7 +64,8 @@
       @for (row of vm.rows; track $index) {
         <tr>
           @for (cell of row; track cell.key) {
-            <td role="gridcell" [attr.aria-selected]="cell.selected" [attr.aria-disabled]="cellAriaDisabled(cell)">
+            @let selected = cellSelected(cell);
+            <td role="gridcell" [attr.aria-selected]="selected" [attr.aria-disabled]="cellAriaDisabled(cell)">
               <button
                 type="button"
                 class="mtr-cell"
@@ -77,7 +78,8 @@
                 [class.mtr-range-end]="cell.rangeEnd"
                 [attr.tabindex]="cell.active ? 0 : -1"
                 [attr.cdkFocusInitial]="cell.active ? '' : null"
-                [attr.aria-label]="cell.ariaLabel"
+                [attr.aria-label]="cellName(cell)"
+                [attr.aria-pressed]="selected"
                 [attr.aria-current]="cell.today ? 'date' : null"
                 [attr.aria-disabled]="cellAriaDisabled(cell)"
                 (click)="pick(cell)"

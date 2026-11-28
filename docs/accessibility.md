@@ -20,7 +20,7 @@ Every control needs an accessible name. Use one of:
 <mtr-date-picker ariaLabelledby="heading-id" />
 ```
 
-The range picker exposes a `group` named "Date range" (or your `ariaLabel`) containing inputs named "Start date" and "End date" (localized).
+The range picker exposes a `group` named "Date range" (or your `ariaLabel`) containing inputs named "Start date" and "End date" (localized). Your own label is kept in both names: with `<label for="stay">Stay dates</label>` + `inputId="stay"`, or with `ariaLabelledby`, the inputs are named "Stay dates Start date" and "Stay dates End date" (via `aria-labelledby`; a `<label for>` without an `id` is given a generated one).
 
 ## Patterns used
 
@@ -29,10 +29,11 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 | Text input of a picker | `role="combobox"`, `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` (only while open), `aria-autocomplete="none"`, `aria-invalid`, `aria-describedby` → error region |
 | Toggle button | `<button>` with a localized label, `aria-haspopup`, `aria-expanded`, `aria-controls` |
 | Popup | `role="dialog"`, `aria-modal="true"`, labelled; `cdkTrapFocus` keeps Tab inside |
-| Calendar grid | `<table role="grid">` named by its title; `<th scope="col" abbr>` weekday headers with the full name as label; `role="gridcell"` with `aria-selected`; each day is a `<button>` with a full-date label ("Monday, November 23, 2026"), `aria-current="date"` for today, `aria-disabled` for unavailable days |
+| Calendar grid | `<table role="grid">` named by its title; `<th scope="col" abbr>` weekday headers with the full name as label; `role="gridcell"` with `aria-selected`; each day is a `<button>` with a full-date label ("Monday, November 23, 2026"), `aria-pressed` mirroring the selection (so the state is on the focused element), `aria-current="date"` for today, `aria-disabled` for unavailable days |
+| Range selection (`mtr-date-range-picker`) | In both popup months, every day of the committed range is `aria-selected`/`aria-pressed`; the ends are named "…, Start date" / "…, End date"; the hover/focus preview is visual only. The popup's live footer says "Select the end date" while choosing, then the range and its length ("Nov 18 – Dec 3, 2026 · 16 days"). `mtr-multiview-calendar` exposes its `single`, `multiple` and `range` selections the same way (`aria-selected` + `aria-pressed`, start/end names, preview visual only); `mtr-infinite-calendar` sets `aria-pressed` on the selected day. |
 | Calendar header | Previous/next buttons with specific labels ("Previous month", "Next decade", …); the title is a button announcing the view change (`aria-live="polite"`) |
 | Time lists | `role="listbox"` per column (named Hours, Minutes, …) with `role="option"`, `aria-selected`, `aria-disabled`; roving `tabindex` |
-| Validation messages | `role="alert"` region linked with `aria-describedby`, shown after the control is touched |
+| Validation messages | `role="alert"` region linked with `aria-describedby`, shown after the control is touched (including `markAllAsTouched()`); `aria-invalid` also reflects validators attached to the form control |
 | Range hint | `aria-live="polite"` region announcing "Select the end date" |
 
 ## Keyboard
@@ -55,4 +56,4 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 
 ## Known gaps
 
-No screen-reader testing; rendered contrast not verified; no right-to-left support; the calendar does not announce selection changes beyond the native button semantics and the grid's `aria-selected`; the AM/PM and hour lists are `listbox`es whose selection follows focus, which some screen readers announce verbosely.
+No screen-reader testing (the selection and range semantics above follow the ARIA spec but have not been confirmed with NVDA, JAWS or VoiceOver); rendered contrast not verified; no right-to-left support; the AM/PM and hour lists are `listbox`es whose selection follows focus, which some screen readers announce verbosely.

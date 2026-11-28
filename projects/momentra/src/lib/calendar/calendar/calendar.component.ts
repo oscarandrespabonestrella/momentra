@@ -81,6 +81,13 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
   /** Highlighted range; either end may be `null`. Used by the range picker. */
   readonly range = input<{ start: TDate | null; end: TDate | null } | null | undefined>(null);
+  /**
+   * The committed range, used for the selection state announced to assistive technology
+   * (`aria-selected`, `aria-pressed` and "Start date" / "End date" in the day names). When set it
+   * replaces `value` as the source of the selected state in the day view. `range` may differ while
+   * the user previews an end date.
+   */
+  readonly selectedRange = input<{ start: TDate | null; end: TDate | null } | null | undefined>(null);
   /** Custom content for day / month / year / decade cells. */
   readonly cellTemplate = input<TemplateRef<MtrCellContext<TDate>> | null | undefined>(null);
   /** Date to show when nothing is selected. Defaults to today. */
@@ -248,6 +255,48 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     if (this.view() === 'day' && !cell.disabled) {
       this.dateHover.emit(cell.date);
     }
+  }
+
+  /** Normalised, inclusive day bounds of {@link selectedRange}; `end` is `null` while incomplete. */
+  private readonly selectedBounds = computed(() => {
+    const range = this.selectedRange();
+    const a = this.adapter;
+    if (!range?.start || !a.isValid(range.start)) {
+      return null;
+    }
+    const start = a.startOfDay(range.start);
+    const end = range.end && a.isValid(range.end) ? a.startOfDay(range.end) : null;
+    return end && a.compare(end, start) < 0 ? { start: end, end: start } : { start, end };
+  });
+
+  /** Whether the cell is selected, as announced to assistive technology. */
+  protected cellSelected(cell: CalendarCell<TDate>): boolean {
+    if (this.selectedRange() == null || this.view() !== 'day') {
+      return cell.selected;
+    }
+    const bounds = this.selectedBounds();
+    if (!bounds) {
+      return false;
+    }
+    const a = this.adapter;
+    return bounds.end ? a.isBetween(cell.date, bounds.start, bounds.end) : a.isSameDay(cell.date, bounds.start);
+  }
+
+  /** Accessible name of the cell: the full date, plus "Start date" / "End date" for range ends. */
+  protected cellName(cell: CalendarCell<TDate>): string {
+    const bounds = this.selectedBounds();
+    if (this.selectedRange() == null || this.view() !== 'day' || !bounds) {
+      return cell.ariaLabel;
+    }
+    const a = this.adapter;
+    const parts = [cell.ariaLabel];
+    if (a.isSameDay(cell.date, bounds.start)) {
+      parts.push(this.labels().startDate);
+    }
+    if (bounds.end && a.isSameDay(cell.date, bounds.end)) {
+      parts.push(this.labels().endDate);
+    }
+    return parts.join(', ');
   }
 
   protected cellAriaDisabled(cell: CalendarCell<TDate>): true | null {

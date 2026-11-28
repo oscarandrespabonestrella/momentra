@@ -4,6 +4,19 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+
+- **Forms**: the visible error state (messages, `aria-invalid`, `mtr-invalid`) now follows the bound form control. `markAllAsTouched()` shows errors, `reset()` hides them, and validators attached to the `FormControl` (e.g. `Validators.required`) mark the field invalid and show their message when a template exists.
+- **Range picker accessibility**: the committed range is exposed to assistive technology in both popup months (`aria-selected`/`aria-pressed` on every day of the range, "Start date"/"End date" in the end days' names). The hover preview is no longer reported as selected.
+- **Multiview and infinite calendar accessibility**: `mtr-multiview-calendar` now reports every day of a committed range as selected (`aria-selected`/`aria-pressed`, "Start date"/"End date" in the end days' names; the hover preview is visual only). Its `single`/`multiple` selections and the selected day of `mtr-infinite-calendar` carry `aria-pressed` on the focusable button. Both calendars and `mtr-datetime-input` are now covered by axe tests.
+- **Range picker layout**: the start/end input text is centred, so the `–` separator sits evenly between the two dates; in the two-month popup the left month's "previous" arrow is at the start of its header row instead of mid-popup.
+- **Range picker labelling**: the start/end inputs no longer override an author label; `<label for>` and `ariaLabelledby` are combined with the edge names through `aria-labelledby`.
+
+### Added
+
+- `mtr-calendar` `selectedRange` input (committed range used for the announced selection state).
+- Day buttons of `mtr-calendar` carry `aria-pressed` mirroring the selection, so the state is exposed on the focused element.
+
 ## [0.1.0-alpha.1] — 2026-11-24
 
 First release published by the Release workflow (trusted publishing, provenance). No library code changes.

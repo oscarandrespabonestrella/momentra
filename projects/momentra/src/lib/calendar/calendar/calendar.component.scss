@@ -51,6 +51,12 @@
   :host(.mtr-hide-prev) .mtr-nav:has(+ .mtr-nav) {
     visibility: hidden;
   }
+
+  // The left panel keeps only "previous": put it at the start of the header row, before the title,
+  // so the two panels read "‹ November … December ›" instead of showing it mid-popup.
+  :host(.mtr-hide-next) .mtr-nav:has(+ .mtr-nav) {
+    order: -1;
+  }
 }
 
 :host(.mtr-disabled) {

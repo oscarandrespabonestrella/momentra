@@ -20,7 +20,9 @@
 
 .mtr-input {
   @include field.input-element;
-  padding-right: 0;
+  // Centre the text (and placeholder) in each half, so the separator sits evenly between the two dates.
+  padding: 0 4px;
+  text-align: center;
 }
 
 .mtr-separator {

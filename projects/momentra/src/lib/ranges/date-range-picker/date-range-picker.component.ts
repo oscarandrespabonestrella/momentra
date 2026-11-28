@@ -3,9 +3,11 @@ import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   Injector,
   TemplateRef,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   effect,
@@ -102,6 +104,23 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly popupId = `${this.uid}-popup`;
   protected readonly startId = computed(() => this.inputId() ?? `${this.uid}-start`);
   protected readonly endId = `${this.uid}-end`;
+  protected readonly startLabelId = `${this.uid}-start-label`;
+  protected readonly endLabelId = `${this.uid}-end-label`;
+
+  private readonly startInput = viewChild<ElementRef<HTMLInputElement>>('startField');
+  /** Ids of the `<label for>` elements that point at the start input (read from the DOM after render). */
+  private readonly forLabelIds = signal<readonly string[]>([]);
+
+  /**
+   * The author's label: `ariaLabelledby`, else any `<label for="inputId">`. It is prefixed to each
+   * input's own edge name ("Start date" / "End date") so a visible label is never overridden.
+   */
+  private readonly authorLabelIds = computed(() => {
+    const ids = this.ariaLabelledby()?.split(/\s+/).filter(Boolean);
+    return ids?.length ? ids : this.forLabelIds();
+  });
+  protected readonly startLabelledby = computed(() => [...this.authorLabelIds(), this.startLabelId].join(' '));
+  protected readonly endLabelledby = computed(() => [...this.authorLabelIds(), this.endLabelId].join(' '));
   protected readonly errorsId = `${this.uid}-errors`;
   protected readonly positions = POPUP_POSITIONS;
 
@@ -211,6 +230,19 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.pattern();
       this.effectiveLocale();
       untracked(() => this.syncText());
+    });
+    // Find `<label for>` elements of the start input; give them ids so `aria-labelledby` can reference them.
+    afterRenderEffect(() => {
+      this.startId();
+      const labels = this.startInput()?.nativeElement.labels;
+      const ids = Array.from(labels ?? [], (label, i) => {
+        label.id ||= `${this.uid}-label-${i}`;
+        return label.id;
+      });
+      const current = untracked(this.forLabelIds);
+      if (ids.length !== current.length || ids.some((id, i) => id !== current[i])) {
+        this.forLabelIds.set(ids);
+      }
     });
   }
 

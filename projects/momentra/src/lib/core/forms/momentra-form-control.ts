@@ -1,5 +1,7 @@
 import {
+  DestroyRef,
   Directive,
+  Injector,
   booleanAttribute,
   computed,
   effect,
@@ -7,12 +9,14 @@ import {
   inject,
   input,
   signal,
+  type DoCheck,
   type Provider,
   type Type,
 } from '@angular/core';
 import {
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
+  NgControl,
   type AbstractControl,
   type ControlValueAccessor,
   type ValidationErrors,
@@ -23,6 +27,7 @@ import { MomentraSettings, type LocaleOverrides } from '../services/momentra-set
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import type { MomentraLocale, MomentraValidationMessages } from '../../localization/locale';
 import { getErrorMessages } from '../validators/validation';
+import type { Subscription } from 'rxjs';
 
 /**
  * Registers a component as both `ControlValueAccessor` and `Validator`, so it works with
@@ -47,9 +52,13 @@ let nextId = 0;
  *
  * Subclasses supply the value type, how an external value is read, and the validation rules.
  */
+/** Error keys owned by Momentra's built-in rules; the component always computes these itself. */
+const isOwnErrorKey = (key: string): boolean => key.startsWith('mtr');
+
 @Directive()
-export abstract class MomentraFormControl<TDate, TValue> implements ControlValueAccessor, Validator {
+export abstract class MomentraFormControl<TDate, TValue> implements ControlValueAccessor, Validator, DoCheck {
   protected readonly settings = inject(MomentraSettings);
+  private readonly hostInjector = inject(Injector);
   protected readonly adapter: DateAdapter<TDate> = this.settings.adapter<TDate>();
   protected readonly themeDirective = inject(MtrThemeDirective, { self: true });
 
@@ -78,7 +87,12 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
   protected readonly uid = `mtr-${nextId++}`;
 
   protected readonly formDisabled = signal(false);
+  /** Touched state: mirrors the bound form control when there is one, otherwise set on blur / popup close. */
   protected readonly touched = signal(false);
+  /** Errors of the bound form control that come from validators other than the component's own rules. */
+  private readonly externalErrors = signal<ValidationErrors | null>(null);
+  private boundControl: AbstractControl | null = null;
+  private controlEvents: Subscription | null = null;
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly isInteractive = computed(() => !this.isDisabled() && !this.readonly());
 
@@ -107,6 +121,38 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
       this.required();
       this.onValidatorChange();
     });
+    inject(DestroyRef).onDestroy(() => this.controlEvents?.unsubscribe());
+  }
+
+  // ----------------------------------------------------------------- form-control state
+
+  /**
+   * Binds to the `NgControl` on the host (`formControl`, `formControlName`, `ngModel`) so the visible
+   * error state follows the form: `markAllAsTouched()`, `reset()` and validators attached to the
+   * control. The control is looked up lazily because it is created after this component and can be
+   * swapped (`[formControl]="other"`).
+   */
+  ngDoCheck(): void {
+    const control = this.hostInjector.get(NgControl, null, { self: true, optional: true })?.control ?? null;
+    if (control === this.boundControl) {
+      return;
+    }
+    this.controlEvents?.unsubscribe();
+    this.controlEvents = null;
+    this.boundControl = control;
+    if (control) {
+      this.syncFromControl(control);
+      this.controlEvents = control.events.subscribe(() => this.syncFromControl(control));
+    }
+  }
+
+  private syncFromControl(control: AbstractControl): void {
+    this.touched.set(control.touched);
+    const errors = control.errors;
+    const external = errors
+      ? Object.fromEntries(Object.entries(errors).filter(([key]) => !isOwnErrorKey(key)))
+      : null;
+    this.externalErrors.set(external && Object.keys(external).length ? external : null);
   }
 
   // ----------------------------------------------------------------- subclass contract
@@ -176,14 +222,24 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
     return this.computeErrors();
   });
 
+  /**
+   * Own errors plus those of other validators on the bound form control (`Validators.required`, …).
+   * Own `mtr*` errors are always taken from the component, which is never behind the control.
+   */
+  protected readonly displayErrors = computed<ValidationErrors | null>(() => {
+    const own = this.currentErrors();
+    const external = this.externalErrors();
+    return own || external ? { ...external, ...own } : null;
+  });
+
   /** Messages shown to the user: only after the control was touched. */
   protected readonly errorMessageList = computed(() => {
     if (!this.touched() || !this.showErrors() || this.isDisabled()) {
       return [];
     }
     const templates = { ...this.effectiveLocale().validationMessages, ...this.errorMessages() };
-    return getErrorMessages(this.currentErrors(), templates, (value) => this.formatForMessage(value));
+    return getErrorMessages(this.displayErrors(), templates, (value) => this.formatForMessage(value));
   });
 
-  protected readonly invalid = computed(() => this.touched() && !this.isDisabled() && this.currentErrors() !== null);
+  protected readonly invalid = computed(() => this.touched() && !this.isDisabled() && this.displayErrors() !== null);
 }

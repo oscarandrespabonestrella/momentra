@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import type { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DateRangePickerComponent } from './date-range-picker.component';
 import type { DateRange, DateRangePreset } from '../../core/models/date-range';
@@ -11,7 +12,7 @@ import {
   thisMonthRange,
   thisWeekRange,
 } from '../../core/utils/range-utils';
-import { blur, clickEl, createHost, overlay, press, settle, typeText } from '../../testing/test-helpers';
+import { accessibleName, blur, clickEl, createHost, overlay, press, settle, typeText } from '../../testing/test-helpers';
 
 const d = (y: number, m: number, day: number) => new Date(y, m, day);
 const range = (s: Date | null, e: Date | null): DateRange<Date> => ({ start: s, end: e });
@@ -110,8 +111,8 @@ describe('DateRangePickerComponent', () => {
       const fixture = await createHost(Host);
       const el = fixture.nativeElement as HTMLElement;
       const [start, end] = Array.from(inputs(el));
-      expect(start.getAttribute('aria-label')).toBe('Start date');
-      expect(end.getAttribute('aria-label')).toBe('End date');
+      expect(accessibleName(start)).toBe('Start date');
+      expect(accessibleName(end)).toBe('End date');
       expect(el.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Date range');
       await typeText(fixture, start, '11/02/2026');
       expect(fixture.componentInstance.control.value).toEqual(range(d(2026, 10, 2), null));
@@ -402,6 +403,83 @@ describe('DateRangePickerComponent', () => {
       await clickEl(fixture, day('3'));
       await clickEl(fixture, day('4'));
       expect(fixture.componentInstance.control.touched).toBe(true);
+    });
+  });
+
+  describe('range state for assistive technology', () => {
+    const gridcell = (label: string) => day(label).closest('td')!;
+    const selectedDays = () =>
+      Array.from(overlay().querySelectorAll('td[aria-selected="true"] button.mtr-cell')).map((c) => c.textContent!.trim());
+
+    async function pickRange(fixture: ComponentFixture<Host>, el: HTMLElement, from: string, to: string) {
+      fixture.componentInstance.closeOnSelect.set(false);
+      await settle(fixture);
+      await clickEl(fixture, toggle(el));
+      await clickEl(fixture, day(from));
+      await clickEl(fixture, day(to));
+    }
+
+    it('marks every day of the selected range as selected', async () => {
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      await pickRange(fixture, el, '10', '12');
+      expect(selectedDays()).toEqual(['10', '11', '12']);
+      expect(gridcell('9').getAttribute('aria-selected')).toBe('false');
+      expect(day('11').getAttribute('aria-pressed')).toBe('true');
+      expect(day('13').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('names the start and the end of the range', async () => {
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      await pickRange(fixture, el, '10', '12');
+      expect(day('10').getAttribute('aria-label')).toBe('Tuesday, November 10, 2026, Start date');
+      expect(day('12').getAttribute('aria-label')).toBe('Thursday, November 12, 2026, End date');
+      expect(day('11').getAttribute('aria-label')).toBe('Wednesday, November 11, 2026');
+    });
+
+    it('does not report the hover preview as selected', async () => {
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      fixture.componentInstance.closeOnSelect.set(false);
+      await settle(fixture);
+      await clickEl(fixture, toggle(el));
+      await clickEl(fixture, day('10'));
+      await hover(fixture, day('13'));
+      expect(highlighted()).toEqual(['10', '11', '12', '13']);
+      expect(selectedDays()).toEqual(['10']);
+    });
+
+    it('reflects a range written by the form when the popup opens', async () => {
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      fixture.componentInstance.control.setValue(range(d(2026, 10, 3), d(2026, 10, 5)));
+      await settle(fixture);
+      await clickEl(fixture, toggle(el));
+      expect(selectedDays()).toEqual(['3', '4', '5']);
+    });
+
+    it('marks the selection in both months of the popup', async () => {
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      fixture.componentInstance.closeOnSelect.set(false);
+      await settle(fixture);
+      await clickEl(fixture, toggle(el));
+      const [left, right] = Array.from(overlay().querySelectorAll('mtr-calendar'));
+      const dayIn = (calendar: Element, label: string) =>
+        Array.from(calendar.querySelectorAll<HTMLButtonElement>('button.mtr-cell')).find(
+          (c) => c.textContent!.trim() === label && !c.classList.contains('mtr-outside'),
+        )!;
+      const selectedIn = (calendar: Element) =>
+        Array.from(calendar.querySelectorAll('td[aria-selected="true"] button.mtr-cell:not(.mtr-outside)')).map((c) =>
+          c.textContent!.trim(),
+        );
+      await clickEl(fixture, dayIn(left, '28'));
+      await clickEl(fixture, dayIn(right, '2'));
+      expect(fixture.componentInstance.control.value).toEqual(range(d(2026, 10, 28), d(2026, 11, 2)));
+      expect(selectedIn(left)).toEqual(['28', '29', '30']);
+      expect(selectedIn(right)).toEqual(['1', '2']);
+      expect(dayIn(right, '2').getAttribute('aria-label')).toBe('Wednesday, December 2, 2026, End date');
     });
   });
 });
