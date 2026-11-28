@@ -35,6 +35,12 @@ export class MomentraSettings {
    * `theme` input of its own, e.g. from an app-level dark mode toggle.
    */
   readonly theme = signal<MomentraTheme>(this.config.theme);
+
+  /**
+   * The global locale, seeded from `config.locale`. Set it to switch the language of every component
+   * that has no `locale` input of its own, e.g. from an app-level language menu.
+   */
+  readonly locale = signal<string | MomentraLocale>(this.config.locale);
   private readonly registered = inject(MOMENTRA_LOCALES);
   private readonly adapterToken = inject(MOMENTRA_DATE_ADAPTER);
   private readonly cache = new Map<string, MomentraLocale>();
@@ -46,7 +52,7 @@ export class MomentraSettings {
 
   /** Resolves a locale spec to a complete locale with global overrides applied. */
   resolveLocale(overrides: LocaleOverrides = {}): MomentraLocale {
-    const spec = overrides.locale ?? this.config.locale;
+    const spec = overrides.locale ?? this.locale();
     const base = typeof spec === 'string' ? this.byCode(spec) : spec;
     const firstDayOfWeek = overrides.firstDayOfWeek ?? this.config.firstDayOfWeek;
     const dateFormat = overrides.dateFormat ?? this.config.dateFormat;
