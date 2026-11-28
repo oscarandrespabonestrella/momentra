@@ -63,8 +63,14 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   /** The range (two-way bindable: `[(value)]`). Either end may be `null`. */
   readonly value = model<DateRange<TDate>>(emptyRange());
-  /** Whether the popup is open (two-way bindable: `[(open)]`). */
+  /**
+   * Whether the popup is open (two-way bindable: `[(open)]`). Writing it goes through the same
+   * checks as the toggle button: it will not open a disabled or read-only field (the binding is set
+   * back to `false`), and `opened` / `closed` are emitted.
+   */
   readonly open = model(false);
+  /** The popup's actual state; only {@link openPopup} and {@link closePopup} change it. */
+  protected readonly isOpen = signal(false);
 
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
@@ -240,6 +246,29 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.effectiveLocale();
       untracked(() => this.syncText());
     });
+    // Requests written to `[(open)]` by the host go through the guarded methods.
+    effect(() => {
+      const requested = this.open();
+      untracked(() => {
+        if (requested === this.isOpen()) {
+          return;
+        }
+        if (requested) {
+          this.openPopup();
+          if (!this.isOpen()) {
+            this.open.set(false); // refused (disabled / read-only): revert the binding
+          }
+        } else {
+          this.closePopup(this.focusIsInPopup());
+        }
+      });
+    });
+    // A field that stops being interactive closes its popup.
+    effect(() => {
+      if (!this.isInteractive()) {
+        untracked(() => this.closePopup());
+      }
+    });
     // Find `<label for>` elements of the start input; give them ids so `aria-labelledby` can reference them.
     afterRenderEffect(() => {
       this.startId();
@@ -339,13 +368,13 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   protected onInputBlur(): void {
     this.commitText();
-    if (!this.open()) {
+    if (!this.isOpen()) {
       this.markTouched();
     }
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.open()) {
+    if (event.key === 'Escape' && this.isOpen()) {
       event.preventDefault();
       event.stopPropagation();
       this.closePopup(true);
@@ -380,21 +409,23 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   openPopup(): void {
-    if (!this.isInteractive() || this.open()) {
+    if (!this.isInteractive() || this.isOpen()) {
       return;
     }
     this.commitText();
     const { start, end } = this.value();
     this.popupDir.set(directionOf(this.shell().element));
     this.popupAnchor.set(start ?? end ?? this.initialDate() ?? null);
+    this.isOpen.set(true);
     this.open.set(true);
     this.opened.emit();
   }
 
   closePopup(restoreFocus = false): void {
-    if (!this.open()) {
+    if (!this.isOpen()) {
       return;
     }
+    this.isOpen.set(false);
     this.open.set(false);
     this.hoverDate.set(null);
     this.commitText();
@@ -405,13 +436,19 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     }
   }
 
+  /** Whether keyboard focus is inside this popup (so closing it should return focus to the field). */
+  private focusIsInPopup(): boolean {
+    const doc = this.shell().element.ownerDocument;
+    return !!doc.getElementById(this.popupId)?.contains(doc.activeElement);
+  }
+
   /** Moves focus to the start input. */
   focusStart(): void {
     this.shell().element.querySelector<HTMLInputElement>('input')?.focus();
   }
 
   protected togglePopup(): void {
-    if (this.open()) {
+    if (this.isOpen()) {
       this.closePopup();
     } else {
       this.openPopup();
