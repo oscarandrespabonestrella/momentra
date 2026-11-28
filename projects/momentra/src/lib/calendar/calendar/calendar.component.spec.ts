@@ -359,7 +359,7 @@ describe('CalendarComponent', () => {
       fixture.componentRef.setInput('initialDate', d(2026, 10, 15));
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
-      expect(title(el).toLowerCase()).toBe('noviembre 2026');
+      expect(title(el).toLowerCase()).toBe('noviembre de 2026'); // Intl's Spanish word order
       expect(el.querySelector('th.mtr-weekday')!.getAttribute('aria-label')!.toLowerCase()).toBe('lunes');
       expect(el.querySelector('.mtr-today-btn')!.textContent!.trim()).toBe('Hoy');
     });

@@ -203,6 +203,318 @@ export const ES_VALIDATION_MESSAGES: MomentraValidationMessages = {
   mtrMaxRangeLength: 'El rango debe abarcar como máximo {max} días.',
 };
 
+// The French, German, Italian and Portuguese strings below are first drafts that have not been
+// reviewed by native speakers yet. Corrections are welcome; until then, an app can override any
+// string with `provideMomentra({ uiStrings: { fr: { labels: { today: '…' } } } })`.
+
+/** French UI strings (used for every `fr-*` locale). Pending native-speaker review. */
+export const FR_LABELS: MomentraLabels = {
+  today: 'Aujourd’hui',
+  clear: 'Effacer',
+  done: 'Terminé',
+  now: 'Maintenant',
+  openCalendar: 'Ouvrir le calendrier',
+  closeCalendar: 'Fermer le calendrier',
+  openTimePicker: 'Ouvrir le sélecteur d’heure',
+  previousMonth: 'Mois précédent',
+  nextMonth: 'Mois suivant',
+  previousYear: 'Année précédente',
+  nextYear: 'Année suivante',
+  previousDecade: 'Décennie précédente',
+  nextDecade: 'Décennie suivante',
+  previousCentury: 'Siècle précédent',
+  nextCentury: 'Siècle suivant',
+  chooseView: 'Changer la vue du calendrier',
+  hours: 'Heures',
+  minutes: 'Minutes',
+  seconds: 'Secondes',
+  meridiem: 'AM/PM',
+  calendar: 'Calendrier',
+  months: 'Mois',
+  timeSelector: 'Sélecteur d’heure',
+  presets: 'Raccourcis',
+  startDate: 'Date de début',
+  endDate: 'Date de fin',
+  dateRange: 'Plage de dates',
+  rangeSeparator: 'au',
+  selectedRange: 'Plage sélectionnée',
+  selectingEnd: 'Sélectionnez la date de fin',
+  rangeDays: '{n} jours',
+  cancel: 'Annuler',
+  set: 'Valider',
+  date: 'Date',
+  time: 'Heure',
+  dateAndTime: 'Date et heure',
+  increase: 'Augmenter',
+  decrease: 'Diminuer',
+};
+
+export const FR_VALIDATION_MESSAGES: MomentraValidationMessages = {
+  required: 'Ce champ est obligatoire.',
+  mtrInvalidDate: 'Saisissez une date valide.',
+  mtrMinDate: 'La date doit être le {min} ou après.',
+  mtrMaxDate: 'La date doit être le {max} ou avant.',
+  mtrDisabledDate: 'Cette date n’est pas disponible.',
+  mtrInvalidTime: 'Saisissez une heure valide.',
+  mtrMinTime: 'L’heure doit être {min} ou plus tard.',
+  mtrMaxTime: 'L’heure doit être {max} ou plus tôt.',
+  mtrRangeIncomplete: 'Sélectionnez une date de début et une date de fin.',
+  mtrRangeOrder: 'La date de fin ne peut pas précéder la date de début.',
+  mtrMinRangeLength: 'La plage doit couvrir au moins {min} jours.',
+  mtrMaxRangeLength: 'La plage doit couvrir au plus {max} jours.',
+};
+
+/** German UI strings (used for every `de-*` locale). Pending native-speaker review. */
+export const DE_LABELS: MomentraLabels = {
+  today: 'Heute',
+  clear: 'Löschen',
+  done: 'Fertig',
+  now: 'Jetzt',
+  openCalendar: 'Kalender öffnen',
+  closeCalendar: 'Kalender schließen',
+  openTimePicker: 'Zeitauswahl öffnen',
+  previousMonth: 'Vorheriger Monat',
+  nextMonth: 'Nächster Monat',
+  previousYear: 'Vorheriges Jahr',
+  nextYear: 'Nächstes Jahr',
+  previousDecade: 'Vorheriges Jahrzehnt',
+  nextDecade: 'Nächstes Jahrzehnt',
+  previousCentury: 'Vorheriges Jahrhundert',
+  nextCentury: 'Nächstes Jahrhundert',
+  chooseView: 'Kalenderansicht wechseln',
+  hours: 'Stunden',
+  minutes: 'Minuten',
+  seconds: 'Sekunden',
+  meridiem: 'AM/PM',
+  calendar: 'Kalender',
+  months: 'Monate',
+  timeSelector: 'Zeitauswahl',
+  presets: 'Schnellauswahl',
+  startDate: 'Startdatum',
+  endDate: 'Enddatum',
+  dateRange: 'Zeitraum',
+  rangeSeparator: 'bis',
+  selectedRange: 'Ausgewählter Zeitraum',
+  selectingEnd: 'Enddatum auswählen',
+  rangeDays: '{n} Tage',
+  cancel: 'Abbrechen',
+  set: 'Übernehmen',
+  date: 'Datum',
+  time: 'Uhrzeit',
+  dateAndTime: 'Datum und Uhrzeit',
+  increase: 'Erhöhen',
+  decrease: 'Verringern',
+};
+
+export const DE_VALIDATION_MESSAGES: MomentraValidationMessages = {
+  required: 'Dieses Feld ist erforderlich.',
+  mtrInvalidDate: 'Geben Sie ein gültiges Datum ein.',
+  mtrMinDate: 'Das Datum muss am oder nach dem {min} liegen.',
+  mtrMaxDate: 'Das Datum muss am oder vor dem {max} liegen.',
+  mtrDisabledDate: 'Dieses Datum ist nicht verfügbar.',
+  mtrInvalidTime: 'Geben Sie eine gültige Uhrzeit ein.',
+  mtrMinTime: 'Die Uhrzeit muss {min} oder später sein.',
+  mtrMaxTime: 'Die Uhrzeit muss {max} oder früher sein.',
+  mtrRangeIncomplete: 'Wählen Sie ein Start- und ein Enddatum.',
+  mtrRangeOrder: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
+  mtrMinRangeLength: 'Der Zeitraum muss mindestens {min} Tage umfassen.',
+  mtrMaxRangeLength: 'Der Zeitraum darf höchstens {max} Tage umfassen.',
+};
+
+/** Italian UI strings (used for every `it-*` locale). Pending native-speaker review. */
+export const IT_LABELS: MomentraLabels = {
+  today: 'Oggi',
+  clear: 'Cancella',
+  done: 'Fatto',
+  now: 'Adesso',
+  openCalendar: 'Apri calendario',
+  closeCalendar: 'Chiudi calendario',
+  openTimePicker: 'Apri selettore orario',
+  previousMonth: 'Mese precedente',
+  nextMonth: 'Mese successivo',
+  previousYear: 'Anno precedente',
+  nextYear: 'Anno successivo',
+  previousDecade: 'Decennio precedente',
+  nextDecade: 'Decennio successivo',
+  previousCentury: 'Secolo precedente',
+  nextCentury: 'Secolo successivo',
+  chooseView: 'Cambia vista del calendario',
+  hours: 'Ore',
+  minutes: 'Minuti',
+  seconds: 'Secondi',
+  meridiem: 'AM/PM',
+  calendar: 'Calendario',
+  months: 'Mesi',
+  timeSelector: 'Selettore orario',
+  presets: 'Scorciatoie',
+  startDate: 'Data di inizio',
+  endDate: 'Data di fine',
+  dateRange: 'Intervallo di date',
+  rangeSeparator: 'al',
+  selectedRange: 'Intervallo selezionato',
+  selectingEnd: 'Seleziona la data di fine',
+  rangeDays: '{n} giorni',
+  cancel: 'Annulla',
+  set: 'Applica',
+  date: 'Data',
+  time: 'Ora',
+  dateAndTime: 'Data e ora',
+  increase: 'Aumenta',
+  decrease: 'Diminuisci',
+};
+
+export const IT_VALIDATION_MESSAGES: MomentraValidationMessages = {
+  required: 'Questo campo è obbligatorio.',
+  mtrInvalidDate: 'Inserisci una data valida.',
+  mtrMinDate: 'La data deve essere uguale o successiva al {min}.',
+  mtrMaxDate: 'La data deve essere uguale o precedente al {max}.',
+  mtrDisabledDate: 'Questa data non è disponibile.',
+  mtrInvalidTime: 'Inserisci un orario valido.',
+  mtrMinTime: 'L’orario deve essere {min} o successivo.',
+  mtrMaxTime: 'L’orario deve essere {max} o precedente.',
+  mtrRangeIncomplete: 'Seleziona una data di inizio e una di fine.',
+  mtrRangeOrder: 'La data di fine non può precedere la data di inizio.',
+  mtrMinRangeLength: 'L’intervallo deve coprire almeno {min} giorni.',
+  mtrMaxRangeLength: 'L’intervallo deve coprire al massimo {max} giorni.',
+};
+
+/**
+ * Portuguese UI strings (used for every `pt-*` locale; wording chosen to read naturally in both
+ * pt-BR and pt-PT). Pending native-speaker review.
+ */
+export const PT_LABELS: MomentraLabels = {
+  today: 'Hoje',
+  clear: 'Limpar',
+  done: 'Concluído',
+  now: 'Agora',
+  openCalendar: 'Abrir calendário',
+  closeCalendar: 'Fechar calendário',
+  openTimePicker: 'Abrir seletor de horas',
+  previousMonth: 'Mês anterior',
+  nextMonth: 'Mês seguinte',
+  previousYear: 'Ano anterior',
+  nextYear: 'Ano seguinte',
+  previousDecade: 'Década anterior',
+  nextDecade: 'Década seguinte',
+  previousCentury: 'Século anterior',
+  nextCentury: 'Século seguinte',
+  chooseView: 'Mudar a visualização do calendário',
+  hours: 'Horas',
+  minutes: 'Minutos',
+  seconds: 'Segundos',
+  meridiem: 'AM/PM',
+  calendar: 'Calendário',
+  months: 'Meses',
+  timeSelector: 'Seletor de horas',
+  presets: 'Atalhos',
+  startDate: 'Data de início',
+  endDate: 'Data de fim',
+  dateRange: 'Intervalo de datas',
+  rangeSeparator: 'a',
+  selectedRange: 'Intervalo selecionado',
+  selectingEnd: 'Selecione a data de fim',
+  rangeDays: '{n} dias',
+  cancel: 'Cancelar',
+  set: 'Aplicar',
+  date: 'Data',
+  time: 'Hora',
+  dateAndTime: 'Data e hora',
+  increase: 'Aumentar',
+  decrease: 'Diminuir',
+};
+
+export const PT_VALIDATION_MESSAGES: MomentraValidationMessages = {
+  required: 'Este campo é obrigatório.',
+  mtrInvalidDate: 'Insira uma data válida.',
+  mtrMinDate: 'A data deve ser igual ou posterior a {min}.',
+  mtrMaxDate: 'A data deve ser igual ou anterior a {max}.',
+  mtrDisabledDate: 'Esta data não está disponível.',
+  mtrInvalidTime: 'Insira uma hora válida.',
+  mtrMinTime: 'A hora deve ser {min} ou posterior.',
+  mtrMaxTime: 'A hora deve ser {max} ou anterior.',
+  mtrRangeIncomplete: 'Selecione uma data de início e uma de fim.',
+  mtrRangeOrder: 'A data de fim não pode ser anterior à data de início.',
+  mtrMinRangeLength: 'O intervalo deve abranger pelo menos {min} dias.',
+  mtrMaxRangeLength: 'O intervalo deve abranger no máximo {max} dias.',
+};
+
+interface UiStrings {
+  readonly labels: MomentraLabels;
+  readonly validationMessages: MomentraValidationMessages;
+}
+
+/**
+ * UI strings supplied by the app for one language or locale (see `provideMomentra({ uiStrings })`).
+ * Either part may be partial: missing strings come from the bundled pack for that language, else English.
+ */
+export interface MomentraUiStrings {
+  readonly labels?: Partial<MomentraLabels>;
+  readonly validationMessages?: Partial<MomentraValidationMessages>;
+}
+
+/** Bundled UI strings by language subtag; `createLocale` picks them for any region of that language. */
+const UI_STRINGS: Readonly<Record<string, UiStrings>> = {
+  en: { labels: EN_LABELS, validationMessages: EN_VALIDATION_MESSAGES },
+  es: { labels: ES_LABELS, validationMessages: ES_VALIDATION_MESSAGES },
+  fr: { labels: FR_LABELS, validationMessages: FR_VALIDATION_MESSAGES },
+  de: { labels: DE_LABELS, validationMessages: DE_VALIDATION_MESSAGES },
+  it: { labels: IT_LABELS, validationMessages: IT_VALIDATION_MESSAGES },
+  pt: { labels: PT_LABELS, validationMessages: PT_VALIDATION_MESSAGES },
+};
+
+/** The language subtag of a locale code, lower-cased: `'pt'` for `'pt-BR'`. */
+export const localeLanguage = (code: string): string => code.split(/[-_]/)[0].toLowerCase();
+
+/**
+ * Whether Momentra ships UI strings for the language of `code` (`en`, `es`, `fr`, `de`, `it`, `pt`).
+ * Other languages fall back to English unless you supply `labels` and `validationMessages`.
+ */
+export function hasUiStrings(code: string): boolean {
+  return Object.hasOwn(UI_STRINGS, localeLanguage(code));
+}
+
+/** Quotes literal text for a Momentra pattern when it contains pattern letters or quotes. */
+const quoteLiteral = (text: string): string => (/[A-Za-z']/.test(text) ? `'${text.replace(/'/g, "''")}'` : text);
+
+/**
+ * Derives a Momentra pattern with the locale's own word order and punctuation from
+ * `Intl.DateTimeFormat#formatToParts`, e.g. `EEEE d MMMM yyyy` (en-GB), `EEEE, d. MMMM yyyy` (de),
+ * `yyyy年MMMMd日EEEE` (zh). Returns `null` when a part has no Momentra token.
+ */
+function derivePattern(code: string, options: Intl.DateTimeFormatOptions): string | null {
+  try {
+    const parts = new Intl.DateTimeFormat(`${code}-u-ca-gregory-nu-latn`, { ...options, timeZone: 'UTC' }).formatToParts(
+      new Date(Date.UTC(2033, 10, 22)),
+    );
+    let pattern = '';
+    for (const part of parts) {
+      switch (part.type) {
+        case 'weekday':
+          pattern += 'EEEE';
+          break;
+        case 'day':
+          pattern += 'd';
+          break;
+        case 'month':
+          // CJK locales write the month as a number followed by a literal (`11月`), not as a name.
+          pattern += /^\d+$/.test(part.value) ? 'M' : 'MMMM';
+          break;
+        case 'year':
+          pattern += 'yyyy';
+          break;
+        case 'literal':
+          pattern += quoteLiteral(part.value);
+          break;
+        default:
+          return null;
+      }
+    }
+    return pattern;
+  } catch {
+    return null;
+  }
+}
+
 /** Reference date used to derive localized names: Sunday 2 Jan 2033 … built per index. */
 function intlNames(
   code: string,
@@ -282,8 +594,10 @@ function deriveFirstDayOfWeek(code: string): number {
 }
 
 /**
- * Builds a locale from `Intl`: month/weekday names, default formats, meridiem and first day of
- * week are derived from the platform. English UI strings are used unless `overrides` supplies others.
+ * Builds a locale from `Intl`: month/weekday names, default formats, the word order of long dates
+ * and calendar titles, meridiem and first day of week are derived from the platform. UI strings
+ * come from the bundled pack for the language (`en`, `es`, `fr`, `de`, `it`, `pt`; see
+ * {@link hasUiStrings}), else English; `overrides` wins over both.
  */
 export function createLocale(code: string, overrides: Partial<MomentraLocale> = {}): MomentraLocale {
   const monthDate = (i: number) => new Date(Date.UTC(2033, i, 15));
@@ -291,6 +605,7 @@ export function createLocale(code: string, overrides: Partial<MomentraLocale> = 
   const weekdayDate = (i: number) => new Date(Date.UTC(2033, 0, 2 + i));
   const datePattern = deriveDatePattern(code) ?? 'yyyy-MM-dd';
   const timePattern = uses12HourClock(code) ? 'hh:mm a' : 'HH:mm';
+  const strings = hasUiStrings(code) ? UI_STRINGS[localeLanguage(code)] : UI_STRINGS['en'];
   const base: MomentraLocale = {
     code,
     monthNames: intlNames(code, { month: 'long' }, 12, monthDate),
@@ -303,10 +618,11 @@ export function createLocale(code: string, overrides: Partial<MomentraLocale> = 
     dateFormat: datePattern,
     timeFormat: timePattern,
     dateTimeFormat: `${datePattern} ${timePattern}`,
-    monthYearFormat: 'MMMM yyyy',
-    longDateFormat: 'EEEE, d MMMM yyyy',
-    labels: EN_LABELS,
-    validationMessages: EN_VALIDATION_MESSAGES,
+    monthYearFormat: derivePattern(code, { year: 'numeric', month: 'long' }) ?? 'MMMM yyyy',
+    longDateFormat:
+      derivePattern(code, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) ?? 'EEEE, d MMMM yyyy',
+    labels: strings.labels,
+    validationMessages: strings.validationMessages,
   };
   return { ...base, ...overrides };
 }
