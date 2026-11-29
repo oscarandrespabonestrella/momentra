@@ -3,12 +3,9 @@ import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
-  Injector,
   TemplateRef,
-  afterNextRender,
   booleanAttribute,
   computed,
-  inject,
   input,
   viewChild,
 } from '@angular/core';
@@ -46,7 +43,6 @@ import { MomentraPopupControl } from '../shared/popup-control';
   host: { class: 'mtr-date-picker', '[class.mtr-invalid]': 'invalid()', '[class.mtr-open]': 'open()' },
 })
 export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDate> {
-  private readonly injector = inject(Injector);
 
   /** Date pattern, e.g. `'dd/MM/yyyy'`. Defaults to the locale's date format. */
   readonly format = input<string | null | undefined>(undefined);
@@ -99,9 +95,8 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
     return this.disabledDates();
   }
 
-  /** Moves focus into the calendar once the popup is attached. */
-  protected onAttach(): void {
-    afterNextRender(() => this.calendar()?.focusActiveCell(), { injector: this.injector });
+  protected override focusPopup(): void {
+    this.calendar()?.focusActiveCell();
   }
 
   protected onCalendarSelect(date: TDate): void {

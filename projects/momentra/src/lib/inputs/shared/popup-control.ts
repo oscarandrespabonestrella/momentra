@@ -1,7 +1,7 @@
-import { Directive, booleanAttribute, input, model, output, viewChild } from '@angular/core';
+import { Directive, Injector, afterNextRender, booleanAttribute, computed, inject, input, model, output, viewChild } from '@angular/core';
 import { MomentraTextControl } from './text-control';
 import { MtrFieldShell } from './field-shell.component';
-import { PopupController } from './popup-controller';
+import { PopupController, type MtrPopupOpenOn } from './popup-controller';
 
 export { POPUP_POSITIONS, POPUP_POSITIONS_RTL } from './popup-controller';
 
@@ -22,6 +22,13 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   readonly closeOnSelect = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
   });
+  /**
+   * What opens the popup besides the toggle button and `Alt+ArrowDown`: `'toggle'` (nothing else),
+   * `'click'` (clicking the text field) or `'focus'` (focusing or clicking it). A popup opened from
+   * the field keeps focus in it. Defaults to the global `openOn`, else `'toggle'`.
+   */
+  readonly openOn = input<MtrPopupOpenOn | null | undefined>(undefined);
+  protected readonly effectiveOpenOn = computed<MtrPopupOpenOn>(() => this.openOn() ?? this.settings.config.openOn ?? 'toggle');
 
   /** Emits when the popup opens. */
   readonly opened = output<void>();
@@ -29,6 +36,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   readonly closed = output<void>();
 
   protected readonly shell = viewChild.required(MtrFieldShell);
+  private readonly popupInjector = inject(Injector);
   protected readonly popupId = `${this.uid}-popup`;
 
   protected readonly popup = new PopupController({
@@ -36,6 +44,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     opened: this.opened,
     closed: this.closed,
     interactive: this.isInteractive,
+    openOn: this.effectiveOpenOn,
     popupId: this.popupId,
     anchor: () => this.shell().element,
     beforeOpen: () => this.commitText(),
@@ -44,6 +53,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
       this.markTouched();
     },
     restoreFocus: () => this.focusInput(),
+    focusPopup: () => this.focusPopup(),
   });
 
   /** The popup's actual state. */
@@ -69,8 +79,30 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     this.shell().element.querySelector('input')?.focus();
   }
 
+  /** Moves focus into the open popup (its active cell or first control). */
+  protected abstract focusPopup(): void;
+
+  /** The overlay attached: moves focus into it unless it was opened from the field (`openOn`). */
+  protected onAttach(): void {
+    if (this.popup.focusOnAttach) {
+      afterNextRender(() => this.focusPopup(), { injector: this.popupInjector });
+    }
+  }
+
   protected togglePopup(): void {
     this.popup.toggle();
+  }
+
+  protected onFieldFocus(): void {
+    this.popup.onFieldFocus();
+  }
+
+  protected onFieldClick(): void {
+    this.popup.onFieldClick();
+  }
+
+  protected onFieldFocusout(event: FocusEvent): void {
+    this.popup.onFieldFocusout(event);
   }
 
   /** Called by the overlay when it detaches for any reason (e.g. scrolled away). */
@@ -102,6 +134,6 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
 
   protected override afterClear(): void {
     this.closePopup();
-    this.focusInput();
+    this.popup.focusFieldQuietly();
   }
 }

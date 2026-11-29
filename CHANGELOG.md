@@ -21,6 +21,9 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
+- **`openOn`** on the date, time, date-time and range pickers (and globally in `provideMomentra`): `'toggle'` (default, only the toggle button and `Alt+↓`), `'click'` (clicking the text field) or `'focus'` (focusing or clicking it). A popup opened from the field keeps focus in the field; `Alt+↓` then moves focus into it, tabbing away closes it, and focus returned to the field after `Escape` or a selection does not reopen it. New `MtrPopupOpenOn` type.
+- **`Alt+↑` closes a popup**, from its field or from inside it, and returns focus to the field.
+- **`focus()` / `blur()`** on every text control and picker; `focusEnd()`, `focus()` (same as `focusStart()`) and `blur()` on the range picker.
 - **`allowDisabledInRange` on `mtr-multiview-calendar`** (`range` mode), with the same behaviour as on the range picker: after a start is picked the days past the next disabled one are disabled, and a value that crosses a disabled day reports `mtrRangeIncludesDisabled`.
 - **Runtime global locale.** `MomentraSettings.locale` is a writable signal (like `theme`): `settings.locale.set('fr-FR')` switches every component without its own `locale` input, reformatting text and placeholders.
 - **`valueFormat`** on the date-only controls (`mtr-date-input`, `mtr-date-picker`, `mtr-calendar`, `mtr-date-range-picker`) and globally: `'date'` (default), `'iso'` (`yyyy-MM-dd` strings to the form) or `'utc-date'` (`Date` at UTC midnight; incoming instants read by their UTC day). `MomentraValidators` accept ISO strings. New `readDateValue` / `writeDateValue` helpers.

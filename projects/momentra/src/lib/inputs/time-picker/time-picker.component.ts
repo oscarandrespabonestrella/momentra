@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay } from '@angular/cdk/overlay';
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import {
@@ -40,7 +40,6 @@ import { MtrTimeSelector } from '../shared/time-selector.component';
   host: { class: 'mtr-time-picker', '[class.mtr-invalid]': 'invalid()', '[class.mtr-open]': 'open()' },
 })
 export class TimePickerComponent<TDate = Date> extends MomentraPopupControl<TDate> {
-  private readonly injector = inject(Injector);
 
   /** Explicit time pattern, e.g. `'HH:mm'` or `'h:mm a'`. Overrides `hourFormat` and `showSeconds`. */
   readonly format = input<string | null | undefined>(undefined);
@@ -119,8 +118,8 @@ export class TimePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
     return this.adapter.withTime(date, clamped.hours, clamped.minutes, clamped.seconds);
   }
 
-  protected onAttach(): void {
-    afterNextRender(() => this.selector()?.focusFirst(), { injector: this.injector });
+  protected override focusPopup(): void {
+    this.selector()?.focusFirst();
   }
 
   protected onSelectorChange(date: TDate): void {

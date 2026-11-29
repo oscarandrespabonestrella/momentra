@@ -40,11 +40,11 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 
 | Where | Keys |
 | --- | --- |
-| Field | `Alt+↓` opens the popup · `Esc` closes it · `↑`/`↓` step the value · `Enter` normalizes the text · `Tab` moves on |
+| Field | `Alt+↓` opens the popup (or moves focus into it when it is open) · `Esc` or `Alt+↑` closes it · `↑`/`↓` step the value · `Enter` normalizes the text · `Tab` moves on |
 | Calendar | `←` `→` previous/next day (mirrored in RTL: `←` is the next day) · `↑` `↓` previous/next week · `PageUp`/`PageDown` previous/next month (`Shift`: year) · `Home`/`End` start/end of the week · `Enter`/`Space` select · `Ctrl+↑` coarser view |
 | Month / year / decade views | arrows move by 1 and by a row, `PageUp`/`PageDown` by the next unit, `Home`/`End` start/end of the period |
 | Time lists | `↑` `↓` change and select · `Home`/`End` first/last · `←` `→` between lists (mirrored in RTL) · `Tab` leaves the lists |
-| Popup | `Esc` closes and returns focus to the input; `Tab`/`Shift+Tab` cycle inside |
+| Popup | `Esc` or `Alt+↑` closes and returns focus to the input; `Tab`/`Shift+Tab` cycle inside |
 
 ## Focus management
 
