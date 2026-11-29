@@ -68,7 +68,6 @@ What is left:
 2. **The new language packs are drafts.** French, German, Italian and Portuguese need a native-speaker review.
 3. **Polish and parity (P3):** week numbers, an input mask, `Ctrl+↓`, a configurable two-digit-year pivot, a `min > max` warning, `panelClass`, and header/footer templates.
 4. **Small UX gaps:** a complete range can't be adjusted at the end only.
-5. **Documentation:** `mtr-multiview-calendar` and `mtr-infinite-calendar` aren't described in `docs/components.md`.
 
 **Verdict:** a credible single-date, month, year, range and multi-month picker for LTR and RTL Reactive and Template-driven forms. It matches Material on the main developer-experience features (`startView`, actions, `touchUi`), and PrimeNG and NG-ZORRO on multi-month ranges. It trails Kendo and Syncfusion on masked or segmented input and week numbers. Its accessibility is unconfirmed until a screen-reader pass.
 
@@ -193,7 +192,7 @@ See §6.
 | SSR | PARTIAL | No direct `window` access; `touchUi: 'auto'` guards `matchMedia`. Not tested. [V-code] |
 | Theming | FULL | `--mtr-*` tokens (including `--mtr-touch-cell-size`), runtime theme signal. |
 | Multiple-date selection | PARTIAL | Inline only (`mtr-multiview-calendar mode="multiple"`); no popup picker. |
-| Inline / alternative calendars | FULL (functional), PARTIAL (docs) | `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar`; the last two are missing from `docs/components.md`. |
+| Inline / alternative calendars | FULL | `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar`, each with a reference section in `docs/components.md`. |
 | Public API consistency | FULL | Popups open and close through `openPopup()`/`closePopup()` and `[(open)]`. These names are final: `open` is the two-way `model()`, so a method cannot share its name (decided 2026-11-29). `showToday` takes a boolean transform on every component, including the month/year/decade pickers. [V-code] |
 
 ---
@@ -286,7 +285,6 @@ Sources:
 
 **Technical debt [V-code]:**
 - Two implementations of period selection: the date picker's `selectionView` and the inline month/year/decade pickers.
-- `mtr-multiview-calendar` and `mtr-infinite-calendar` are missing from `docs/components.md`.
 
 ---
 
@@ -298,7 +296,6 @@ All P0–P2 code items from the first audit are done (§0). Open items:
 | --- | --- | --- | --- |
 | **P0** | Screen-reader pass: NVDA + Chrome/Firefox, VoiceOver + Safari (macOS and iOS), TalkBack for `touchUi` | Only way to confirm the ARIA semantics; needs a person | M |
 | P1 | Native-speaker review of the fr/de/it/pt packs | Drafts ship as UI text; needs people | S each |
-| P2 | Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` | Public components without reference docs | S |
 | P3 | Week numbers | Parity with PrimeNG, NG-ZORRO, Kendo, Syncfusion | M |
 | P3 | Input mask or full segmented editing | Parity with Kendo and Syncfusion | L |
 | P3 | `min > max` dev-mode warning; `Ctrl+↓` | Polish | S |
@@ -352,12 +349,11 @@ Covered since the first audit:
 
 1. Real screen-reader pass on the date picker, range picker, multiview calendar and the bottom sheet (P0, needs a person).
 2. Native-speaker review of the French, German, Italian and Portuguese strings (P1, needs people).
-3. Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` (P2).
-4. Playwright tests in Chromium, Firefox and WebKit, with axe colour-contrast checks (P2).
-5. Week numbers (P3).
-6. Input mask or segmented editing (P3).
-7. `min > max` warning and `Ctrl+↓` (P3).
-8. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
+3. Playwright tests in Chromium, Firefox and WebKit, with axe colour-contrast checks (P2).
+4. Week numbers (P3).
+5. Input mask or segmented editing (P3).
+6. `min > max` warning and `Ctrl+↓` (P3).
+7. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
 
 ## Top UX problems
 
