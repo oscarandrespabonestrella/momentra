@@ -23,13 +23,13 @@ export class ExampleComponent {
 }
 ```
 
-Components: `mtr-date-input`, `mtr-date-picker`, `mtr-time-picker`, `mtr-datetime-picker`, `mtr-calendar`, `mtr-month-picker`, `mtr-year-picker`, `mtr-decade-picker`, `mtr-date-range-picker`. Configure globally with `provideMomentra({ locale, firstDayOfWeek, theme, … })`.
+Components: `mtr-date-input`, `mtr-datetime-input`, `mtr-date-picker` (also as a month or year picker), `mtr-time-picker`, `mtr-datetime-picker`, `mtr-calendar`, `mtr-month-picker`, `mtr-year-picker`, `mtr-decade-picker`, `mtr-date-range-picker` (two-month popup), `mtr-multiview-calendar`, `mtr-infinite-calendar`. Configure globally with `provideMomentra({ locale, firstDayOfWeek, theme, … })`.
 
 Optional entry points: `@momentra/angular/date-fns` and `@momentra/angular/luxon` (install `date-fns` / `luxon` only if you use them).
 
 Peer dependencies: `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/cdk` (`^22.3.0`).
 
-Status: pre-release, published to the `next` dist-tag (`npm i @momentra/angular@next`). Tested in jsdom, not yet in real browsers or with screen readers.
+Status: pre-release, published to the `next` dist-tag (`npm i @momentra/angular@next`). Tested in jsdom and checked by hand in Chromium; not yet in Firefox or Safari or with screen readers.
 
 - [Documentation site](https://oscarandrespabonestrella.github.io/momentra/) with live demos of every component
 - [Repository and full README](https://github.com/oscarandrespabonestrella/momentra#readme), including known limitations

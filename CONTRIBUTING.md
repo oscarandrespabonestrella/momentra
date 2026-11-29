@@ -19,7 +19,7 @@ Requirements: a Node.js version supported by Angular 22 (`^22.22.3`, `^24.15.0` 
 | --- | --- |
 | `npm test` | Unit tests once (Vitest + jsdom, through `ng test`) |
 | `npm run test:watch` | Watch mode |
-| `npm run test:tz` | Tests in eight time zones — run it when touching date logic |
+| `npm run test:tz` | Tests in nine time zones — run it when touching date logic |
 | `npm run examples:check` | Compile `examples/` with the Angular compiler (strict templates) |
 | `npm run check:contrast` | WCAG contrast check of the default palette |
 | `npm run build` | Production library build to `dist/momentra` |

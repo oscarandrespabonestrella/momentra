@@ -13,27 +13,31 @@ Momentra is a modern, extensible Angular date and time component library providi
 - **No UI framework dependency.** Momentra owns its components and styling. It needs only Angular and the Angular CDK (overlay and a11y utilities).
 - **Bring your own date library.** The core talks to a `DateAdapter<TDate>`; native `Date` is the default, with optional date-fns and Luxon adapters in separate entry points.
 
-> **Status: 0.1.0-alpha.1, pre-release** (published to the `next` dist-tag: `npm i @momentra/angular@next`). The library is feature-complete for the scope listed below, is covered by an automated test suite, and builds and installs from the packed tarball. It has been tested in jsdom, not yet in real browsers or with real screen readers — see [Known limitations](#known-limitations) before using it in production.
+> **Status: 0.2.0-alpha.0, pre-release** (published to the `next` dist-tag: `npm i @momentra/angular@next`). The library is feature-complete for the scope listed below, is covered by an automated test suite, and builds and installs from the packed tarball. It has been tested in jsdom and checked by hand in Chromium, not yet in Firefox or Safari or with real screen readers — see [Known limitations](#known-limitations) before using it in production.
 
 ## Features
 
 | Component | Selector | What it does |
 | --- | --- | --- |
-| `DateInputComponent` | `<mtr-date-input>` | Text input: configurable format, parsing, validation, clear button, arrow-key stepping |
-| `DatePickerComponent` | `<mtr-date-picker>` | Date input + calendar popup, min/max, disabled dates, Today/Clear, custom day templates |
+| `DateInputComponent` | `<mtr-date-input>` | Text input: configurable format, several accepted input formats, validation, clear button, arrow-key stepping |
+| `DateTimeInputComponent` | `<mtr-datetime-input>` | Text input for a date and time |
+| `DatePickerComponent` | `<mtr-date-picker>` | Date input + calendar popup, min/max, disabled dates, Today/Clear, custom day templates; month or year mode, Cancel/Set buttons, open on focus, touch bottom sheet |
 | `TimePickerComponent` | `<mtr-time-picker>` | Hour/minute/(second)/AM-PM lists, 12/24-hour clock, intervals, min/max time |
 | `DateTimePickerComponent` | `<mtr-datetime-picker>` | Calendar and time lists in one popup, separate date/time formats |
 | `CalendarComponent` | `<mtr-calendar>` | Day, month, year and decade views, keyboard navigation, custom cell templates |
 | `MonthPickerComponent` | `<mtr-month-picker>` | Select a month |
 | `YearPickerComponent` | `<mtr-year-picker>` | Select a year |
 | `DecadePickerComponent` | `<mtr-decade-picker>` | Select a decade |
-| `DateRangePickerComponent` | `<mtr-date-range-picker>` | Start/end with live highlighting, presets, min/max length, incomplete ranges |
+| `DateRangePickerComponent` | `<mtr-date-range-picker>` | Start/end in a two-month popup, live highlighting, presets, min/max length, no disabled days inside (opt-in), incomplete ranges |
+| `MultiviewCalendarComponent` | `<mtr-multiview-calendar>` | Several months side by side; single, multiple or range selection |
+| `InfiniteCalendarComponent` | `<mtr-infinite-calendar>` | Vertically scrolling months with a month rail |
 
 Across the library:
 
 - **Angular Forms**: every input is a `ControlValueAccessor` *and* a `Validator`; works with `formControl`, `formControlName` and `ngModel`; honours disabled/touched/dirty state.
 - **Validation**: `MomentraValidators` (`minDate`, `maxDate`, `dateRange`, `minTime`, `minRangeLength`, …) plus rules the components apply on their own, with localizable messages.
-- **Localization**: locales for any `Intl` tag, a built-in English and Spanish locale, custom locale objects, per-component overrides.
+- **Localization**: locales for any `Intl` tag, UI strings for English, Spanish, French, German, Italian and Portuguese (the last four are drafts), more languages through `provideMomentra({ uiStrings })`, runtime locale switching, per-component overrides.
+- **Right-to-left**: mirrored keyboard, popups and layout under `dir="rtl"`.
 - **Theming**: light, dark and `auto` themes driven by documented `--mtr-*` CSS custom properties.
 - **Accessibility**: ARIA grid/listbox/dialog patterns (text field + dialog toggle), roving tabindex, focus trap and focus return, live regions, checked with axe-core in the test suite.
 - **Time-zone safe**: calendar dates never pass through UTC; see [Dates and time zones](docs/dates-and-time-zones.md).
@@ -160,7 +164,7 @@ Momentra targets the evergreen browsers supported by Angular 22 (current Chrome,
 ```bash
 npm install
 npm test                # unit tests (Vitest, jsdom)
-npm run test:tz         # unit tests in 8 time zones
+npm run test:tz         # unit tests in 9 time zones
 npm run examples:check  # compile the examples with the Angular compiler (strict templates)
 npm run build           # production library build -> dist/momentra
 npm run verify:package  # build, npm pack, install into a fresh Angular app, build that app
@@ -186,13 +190,12 @@ The workflow publishes with npm [trusted publishing](https://docs.npmjs.com/trus
 
 ## Known limitations
 
-- **Not yet verified in real browsers or with screen readers.** Automated checks (axe-core, keyboard and ARIA assertions) run in jsdom, which has no layout or colour engine: colour contrast, popup positioning and responsive CSS have not been visually verified, and no assistive technology has been tried.
-- The range picker shows one month at a time (no side-by-side months).
+- **Not yet verified with screen readers or in Firefox and Safari.** Automated checks (axe-core, keyboard and ARIA assertions) run in jsdom; layout, RTL, popups and the touch bottom sheet were checked by hand in Chromium only, and no assistive technology has been tried.
+- The French, German, Italian and Portuguese UI strings are drafts pending native-speaker review.
 - While the end of a range is being chosen, days that would break `minRangeLength`/`maxRangeLength` are disabled; to restart with a later day, clear the range or edit the start input.
 - Popups render in the CDK overlay container, so theme variables must be set on `:root`/`body`, not on an arbitrary ancestor.
-- The future-ready features (fiscal/holiday calendars, week and multiple-date selection, recurring selections, business-day calculations) are **not implemented**; see [Architecture](docs/architecture.md#extension-points) for what the design already supports.
+- Multiple-date selection is inline only (`mtr-multiview-calendar`). The future-ready features (fiscal/holiday calendars, week selection, recurring selections, business-day calculations) are **not implemented**; see [Architecture](docs/architecture.md#extension-points) for what the design already supports.
 - Locale-aware parsing works through the locale's patterns and names; it does not guess formats and does not parse free-form text ("next friday").
-- Right-to-left layouts are not specially handled.
 
 ## License
 
