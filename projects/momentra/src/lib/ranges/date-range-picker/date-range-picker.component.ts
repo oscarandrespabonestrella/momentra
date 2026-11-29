@@ -28,9 +28,8 @@ import { createDisabledPredicate, type DisabledDates } from '../../core/utils/di
 import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/range-utils';
 import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
-import { directionOf } from '../../core/utils/direction';
 import { parseWithFallbacks } from '../../core/utils/parse-text';
-import { POPUP_POSITIONS, POPUP_POSITIONS_RTL } from '../../inputs/shared/popup-control';
+import { PopupController } from '../../inputs/shared/popup-controller';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
 type Edge = 'start' | 'end';
@@ -69,8 +68,6 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
    * back to `false`), and `opened` / `closed` are emitted.
    */
   readonly open = model(false);
-  /** The popup's actual state; only {@link openPopup} and {@link closePopup} change it. */
-  protected readonly isOpen = signal(false);
 
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
@@ -122,6 +119,30 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   private readonly calendar = viewChild(CalendarComponent);
 
   protected readonly popupId = `${this.uid}-popup`;
+
+  protected readonly popup = new PopupController({
+    open: this.open,
+    opened: this.opened,
+    closed: this.closed,
+    interactive: this.isInteractive,
+    popupId: this.popupId,
+    anchor: () => this.shell().element,
+    beforeOpen: () => {
+      this.commitText();
+      const { start, end } = this.value();
+      this.popupAnchor.set(start ?? end ?? this.initialDate() ?? null);
+    },
+    afterClose: () => {
+      this.hoverDate.set(null);
+      this.commitText();
+      this.markTouched();
+    },
+    restoreFocus: () => this.focusStart(),
+  });
+  /** The popup's actual state. */
+  protected readonly isOpen = this.popup.isOpen;
+  protected readonly popupDir = this.popup.dir;
+  protected readonly positions = this.popup.positions;
   protected readonly startId = computed(() => this.inputId() ?? `${this.uid}-start`);
   protected readonly endId = `${this.uid}-end`;
   protected readonly startLabelId = `${this.uid}-start-label`;
@@ -142,9 +163,6 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly startLabelledby = computed(() => [...this.authorLabelIds(), this.startLabelId].join(' '));
   protected readonly endLabelledby = computed(() => [...this.authorLabelIds(), this.endLabelId].join(' '));
   protected readonly errorsId = `${this.uid}-errors`;
-  /** Direction of the popup, copied from the field when it opens (the overlay lives outside the field's DOM). */
-  protected readonly popupDir = signal<'ltr' | 'rtl'>('ltr');
-  protected readonly positions = computed(() => (this.popupDir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS));
 
   protected override readonly localeOverrides = computed<LocaleOverrides>(() => ({ dateFormat: this.format() }));
   protected readonly pattern = computed(() => this.effectiveLocale().dateFormat);
@@ -263,29 +281,6 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.effectiveLocale();
       untracked(() => this.syncText());
     });
-    // Requests written to `[(open)]` by the host go through the guarded methods.
-    effect(() => {
-      const requested = this.open();
-      untracked(() => {
-        if (requested === this.isOpen()) {
-          return;
-        }
-        if (requested) {
-          this.openPopup();
-          if (!this.isOpen()) {
-            this.open.set(false); // refused (disabled / read-only): revert the binding
-          }
-        } else {
-          this.closePopup(this.focusIsInPopup());
-        }
-      });
-    });
-    // A field that stops being interactive closes its popup.
-    effect(() => {
-      if (!this.isInteractive()) {
-        untracked(() => this.closePopup());
-      }
-    });
     // Find `<label for>` elements of the start input; give them ids so `aria-labelledby` can reference them.
     afterRenderEffect(() => {
       this.startId();
@@ -391,14 +386,10 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.isOpen()) {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closePopup(true);
-    } else if (event.key === 'ArrowDown' && event.altKey) {
-      event.preventDefault();
-      this.openPopup();
-    } else if (event.key === 'Enter') {
+    if (this.popup.handleFieldKeydown(event)) {
+      return;
+    }
+    if (event.key === 'Enter') {
       this.commitText();
     }
   }
@@ -426,37 +417,11 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   openPopup(): void {
-    if (!this.isInteractive() || this.isOpen()) {
-      return;
-    }
-    this.commitText();
-    const { start, end } = this.value();
-    this.popupDir.set(directionOf(this.shell().element));
-    this.popupAnchor.set(start ?? end ?? this.initialDate() ?? null);
-    this.isOpen.set(true);
-    this.open.set(true);
-    this.opened.emit();
+    this.popup.open();
   }
 
   closePopup(restoreFocus = false): void {
-    if (!this.isOpen()) {
-      return;
-    }
-    this.isOpen.set(false);
-    this.open.set(false);
-    this.hoverDate.set(null);
-    this.commitText();
-    this.markTouched();
-    this.closed.emit();
-    if (restoreFocus) {
-      this.focusStart();
-    }
-  }
-
-  /** Whether keyboard focus is inside this popup (so closing it should return focus to the field). */
-  private focusIsInPopup(): boolean {
-    const doc = this.shell().element.ownerDocument;
-    return !!doc.getElementById(this.popupId)?.contains(doc.activeElement);
+    this.popup.close(restoreFocus);
   }
 
   /** Moves focus to the start input. */
@@ -465,11 +430,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   protected togglePopup(): void {
-    if (this.isOpen()) {
-      this.closePopup();
-    } else {
-      this.openPopup();
-    }
+    this.popup.toggle();
   }
 
   protected onAttach(): void {
@@ -477,22 +438,17 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   protected onDetach(): void {
-    this.closePopup();
+    this.popup.onDetach();
   }
 
   protected onOutsideClick(event: MouseEvent): void {
-    if (!this.shell().element.contains(event.target as Node)) {
-      this.closePopup();
-    }
+    this.popup.onOutsideClick(event);
   }
 
   protected onOverlayKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closePopup(true);
-    }
+    this.popup.onOverlayKeydown(event);
   }
+
 
   // ----------------------------------------------------------------- calendar
 

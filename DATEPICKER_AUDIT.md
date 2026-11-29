@@ -90,7 +90,7 @@ Strengths are unchanged [V-code]: adapters need only primitives, so behaviour is
 
 Architectural debt [V-code]:
 - **Three grid implementations.** `mtr-calendar`, the multiview calendar and the infinite calendar each render their own grid and cells. ARIA and keyboard fixes land in one and not the others: the range-selection defect had to be fixed in all three separately.
-- The range picker still re-implements the popup logic instead of reusing `MomentraPopupControl`.
+- ~~The range picker re-implements the popup logic~~: fixed on `refactor/popup-controller`. `MomentraPopupControl` and the range picker now share a `PopupController` (`inputs/shared/popup-controller.ts`).
 - Global config is frozen, except `theme`, which is now a signal (`momentra-settings.ts:27, 32`).
 - Popup coordination between the two range calendars is approximate. Upstream's own note says keyboard focus crossing from the left month into the right one "pages both by a month instead of handing focus over" (`date-range-picker.component.ts:452`).
 
@@ -275,7 +275,6 @@ Sources:
 
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
-- The range picker duplicates the popup logic.
 - Approximate keyboard handover between the range months.
 - No ARIA or axe tests for the multiview and infinite calendars, or the datetime input.
 - `showToday` lacks a boolean transform on the month/year/decade pickers.
@@ -286,10 +285,10 @@ Sources:
 
 | Pri | Item | Status / impact | Effort |
 | --- | --- | --- | --- |
-| P0 | Error state follows `NgControl` | ✅ fixed (uncommitted) | – |
-| P0 | Range state exposed to AT in the range picker | ✅ fixed (uncommitted) | – |
-| P0 | Range input names keep the author's label | ✅ fixed (uncommitted) | – |
-| P0 | Multiview and infinite calendar selection exposed to AT, plus axe tests for both | ✅ fixed (uncommitted) | – |
+| P0 | Error state follows `NgControl` | ✅ fixed (merged, PR #7) | – |
+| P0 | Range state exposed to AT in the range picker | ✅ fixed (merged, PR #7) | – |
+| P0 | Range input names keep the author's label | ✅ fixed (merged, PR #7) | – |
+| P0 | Multiview and infinite calendar selection exposed to AT, plus axe tests for both | ✅ fixed (merged, PR #7) | – |
 | **P0** | Screen-reader pass (NVDA + Chrome/Firefox, VoiceOver + Safari macOS/iOS) | ⏳ open; needs a person | M |
 | P1 | RTL: mirrored keys, popup direction, logical CSS, mirrored chevrons | ✅ fixed on `fix/rtl-support` | – |
 | P1 | Resolve the combobox versus segment-stepping conflict | ✅ fixed on `fix/textbox-semantics` | – |
@@ -302,7 +301,7 @@ Sources:
 | P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | Data integrity | S–M |
 | P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | i18n | M |
-| P2 | Range picker on top of `MomentraPopupControl` | Debt | M |
+| P2 | Range picker on top of `MomentraPopupControl` | ✅ fixed on `refactor/popup-controller` (shared `PopupController`, composition rather than inheritance because the range picker has two fields) | – |
 | P3 | Week numbers, mask, header/footer templates, `panelClass`, year pivot, `min > max` warning, `showToday` transform, Ctrl+↓ | Polish | S–L |
 
 ## 10. Recommended public API improvements
@@ -359,7 +358,7 @@ Still missing:
 7. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
 8. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
 9. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
-10. Move the range picker onto the shared popup base class, removing the duplicated open/close logic (P2).
+10. A configurable two-digit-year cutoff and the remaining P3 polish (header/footer templates, `panelClass`, Ctrl+↓).
 
 ## Top 5 UX problems
 
