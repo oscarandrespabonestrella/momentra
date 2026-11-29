@@ -165,6 +165,21 @@ describe('CalendarComponent', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.mtr-today-btn')).toBeNull();
     });
+
+    it('accepts showToday as a static attribute on the month, year and decade pickers', async () => {
+      @Component({
+        imports: [MonthPickerComponent, YearPickerComponent, DecadePickerComponent],
+        template: `<mtr-month-picker class="m" showToday="false" /><mtr-year-picker class="y" showToday /><mtr-decade-picker class="d" showToday="false" />`,
+      })
+      class StaticHost {}
+      await TestBed.configureTestingModule({ imports: [StaticHost] }).compileComponents();
+      const fixture = TestBed.createComponent(StaticHost);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.m .mtr-today-btn')).toBeNull();
+      expect(el.querySelector('.y .mtr-today-btn')).not.toBeNull();
+      expect(el.querySelector('.d .mtr-today-btn')).toBeNull();
+    });
   });
 
   describe('navigation', () => {
