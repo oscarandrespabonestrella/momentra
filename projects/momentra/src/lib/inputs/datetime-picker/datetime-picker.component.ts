@@ -16,7 +16,7 @@ import { CalendarComponent, type MtrCellContext } from '../../calendar/calendar/
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
-import { normalizeStep, resolveTimePattern, snapToSteps } from '../../core/utils/time-engine';
+import { globalDateTimePattern, normalizeStep, resolveTimePattern, snapToSteps } from '../../core/utils/time-engine';
 import { validateDate } from '../../core/validators/validation';
 import { patternHasSeconds, patternUses12Hours } from '../../formatting/format-pattern';
 import { MtrThemeDirective } from '../../theming/theme.directive';
@@ -100,10 +100,13 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
     }),
   );
   protected readonly pattern = computed(
-    () => this.format() ?? `${this.effectiveLocale().dateFormat} ${this.timePattern()}`,
+    () =>
+      this.format() ??
+      globalDateTimePattern(this.settings.dateTimeFormat(), [this.dateFormat(), this.timeFormat(), this.hourFormat(), this.showSeconds()]) ??
+      `${this.effectiveLocale().dateFormat} ${this.timePattern()}`,
   );
-  protected readonly use12Hours = computed(() => patternUses12Hours(this.timePattern()));
-  protected readonly secondsVisible = computed(() => patternHasSeconds(this.timePattern()));
+  protected readonly use12Hours = computed(() => patternUses12Hours(this.pattern()));
+  protected readonly secondsVisible = computed(() => patternHasSeconds(this.pattern()));
   protected readonly calendarStart = computed(() => this.value() ?? this.initialDate() ?? null);
 
   private readonly steps = computed(() => ({

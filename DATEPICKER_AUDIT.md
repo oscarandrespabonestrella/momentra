@@ -102,7 +102,7 @@ The range picker uses it by composition because it has two fields [V-code].
 Strengths [V-code]: adapters need only primitives, so behaviour is identical with every adapter; `create()` never rolls over; ISO `yyyy-MM-dd` reads as a local day; components are standalone, `OnPush`, signal-based and generic over `TDate`.
 
 Architectural debt [V-code]:
-- **Static global options.** Formats, first day of the week and the other `provideMomentra` options are read once (`core/services/momentra-settings.ts`); only `theme` and `locale` are signals.
+- **Mostly static global options.** `theme`, `locale`, the formats and the first day of the week are signals in `MomentraSettings`; the other `provideMomentra` options are read once (`core/services/momentra-settings.ts`).
 - **Period selection on the date picker only.** `selectionView`/`startView` exist on `mtr-date-picker` only, not on the date-time or range pickers. The inline month, year and decade pickers (`calendar/shared/calendar-picker.base.ts`) are a separate implementation of period selection.
 
 ---
@@ -194,7 +194,7 @@ See §6.
 | Theming | FULL | `--mtr-*` tokens (including `--mtr-touch-cell-size`), runtime theme signal. |
 | Multiple-date selection | PARTIAL | Inline only (`mtr-multiview-calendar mode="multiple"`); no popup picker. |
 | Inline / alternative calendars | FULL (functional), PARTIAL (docs) | `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar`; the last two are missing from `docs/components.md`. |
-| Public API consistency | PARTIAL | `openPopup()`/`closePopup()` rather than `open()`/`close()`; `showToday` without a boolean transform on the month/year/decade pickers (`calendar/shared/calendar-picker.base.ts:37`), so the static attribute form (`showToday="false"`, or bare `showToday`) is rejected by strict templates, unlike on the other components. [V-code] |
+| Public API consistency | FULL | Popups open and close through `openPopup()`/`closePopup()` and `[(open)]`. These names are final: `open` is the two-way `model()`, so a method cannot share its name (decided 2026-11-29). `showToday` takes a boolean transform on every component, including the month/year/decade pickers. [V-code] |
 
 ---
 
@@ -219,7 +219,7 @@ Strengths: strict parsing with fallbacks, no rollover, DST-safe day arithmetic, 
 Remaining [V-code]:
 - **Two-digit years** always pivot at 70 (`format-pattern.ts:295`); a `twoDigitYearPivot` option would help historical and long-term dates.
 - **`min > max`** is not detected; every date is then invalid without a hint.
-- **Formats and first day of the week are static globals**; switching them at runtime would be an API change, best decided before 1.0.
+- ~~Formats and first day of the week are static globals.~~ Done: `MomentraSettings.dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` are writable signals (decided 2026-11-29).
 - **Own `mtr*` errors** always come from the component; other keys come from the control and refresh on every control event. A validator key without a message template marks the field invalid, but its message must come from `errorMessages`.
 
 ## 6. Accessibility assessment
@@ -287,9 +287,7 @@ Sources:
 - Options: a configurable two-digit-year pivot; `selectionView`/`startView` on the date-time and range pickers.
 
 **Technical debt [V-code]:**
-- Formats and first day of the week can't change at runtime (§5).
 - Two implementations of period selection: the date picker's `selectionView` and the inline month/year/decade pickers.
-- `showToday` without a boolean transform on the month/year/decade pickers.
 - `mtr-multiview-calendar` and `mtr-infinite-calendar` are missing from `docs/components.md`.
 
 ---
@@ -306,7 +304,7 @@ All P0–P2 code items from the first audit are done (§0). Open items:
 | P2 | Return focus to the field after an outside click that started inside the popup; return the range popup to the edge being edited | Keyboard and screen-reader users lose their place | S |
 | P3 | Week numbers | Parity with PrimeNG, NG-ZORRO, Kendo, Syncfusion | M |
 | P3 | Input mask or full segmented editing | Parity with Kendo and Syncfusion | L |
-| P3 | `min > max` dev-mode warning; `showToday` boolean transform on month/year/decade pickers; `Ctrl+↓` | Polish | S |
+| P3 | `min > max` dev-mode warning; `Ctrl+↓` | Polish | S |
 | P3 | `twoDigitYearPivot`, `panelClass`, header/footer templates | Extension points | S–M |
 | P3 | `selectionView`/`startView` on the date-time and range pickers; adjust the end of a complete range | Consistency | M |
 
@@ -316,10 +314,6 @@ All P0–P2 code items from the first audit are done (§0). Open items:
 // mtr-date-picker and the other pickers
 readonly panelClass = input<string | string[] | null>(null);
 readonly showWeekNumbers = input(false, { transform: booleanAttribute });
-open(): void; close(): void;            // keep openPopup/closePopup as deprecated aliases
-
-// mtr-month-picker / mtr-year-picker / mtr-decade-picker
-readonly showToday = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
 
 // mtr-date-range-picker
 readonly selectionView = input<'day' | 'month'>('day');   // month ranges
@@ -367,7 +361,7 @@ Covered since the first audit:
 6. Playwright tests in Chromium, Firefox and WebKit, with axe colour-contrast checks (P2).
 7. Week numbers (P3).
 8. Input mask or segmented editing (P3).
-9. `min > max` warning, `showToday` transform on the period pickers, `Ctrl+↓` (P3).
+9. `min > max` warning and `Ctrl+↓` (P3).
 10. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
 
 ## Top 5 UX problems

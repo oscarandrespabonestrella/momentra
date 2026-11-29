@@ -152,8 +152,8 @@ Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter,
 | --- | --- | --- | --- |
 | `locale` | `string \| MomentraLocale` | `'en-US'` | Code (built-in, registered or `Intl`) or object. |
 | `locales` | `MomentraLocale[]` | `[]` | Registers locales addressable by code. |
-| `dateFormat`, `timeFormat`, `dateTimeFormat` | `string` | locale's | Override the locale's patterns. |
-| `firstDayOfWeek` | `number` | locale's | |
+| `dateFormat`, `timeFormat`, `dateTimeFormat` | `string` | locale's | Override the locale's patterns. Writable at runtime through the `MomentraSettings` signals of the same name. |
+| `firstDayOfWeek` | `number` | locale's | 0 = Sunday … 6 = Saturday. Writable at runtime through `MomentraSettings.firstDayOfWeek`. |
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | |
 | `placeholder` | `string` | pattern | Placeholder for text inputs. |
 | `parseFormats` | `string[]` | – | Extra patterns accepted by all text inputs, after the display format. |

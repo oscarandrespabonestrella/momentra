@@ -1,7 +1,7 @@
 # Momentra — The Angular Date & Time Toolkit
 
 [![CI](https://github.com/oscarandrespabonestrella/momentra/actions/workflows/ci.yml/badge.svg)](https://github.com/oscarandrespabonestrella/momentra/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@momentra/angular?label=npm&color=cb3837)](https://www.npmjs.com/package/@momentra/angular)
+[![npm](https://img.shields.io/npm/v/@momentra/angular/next?label=npm%40next&color=cb3837)](https://www.npmjs.com/package/@momentra/angular)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-live%20demos-4C5BD4)](https://oscarandrespabonestrella.github.io/momentra/)
 
@@ -13,7 +13,7 @@ Momentra is a modern, extensible Angular date and time component library providi
 - **No UI framework dependency.** Momentra owns its components and styling. It needs only Angular and the Angular CDK (overlay and a11y utilities).
 - **Bring your own date library.** The core talks to a `DateAdapter<TDate>`; native `Date` is the default, with optional date-fns and Luxon adapters in separate entry points.
 
-> **Status: 0.2.0-alpha.0, pre-release** (published to the `next` dist-tag: `npm i @momentra/angular@next`). The library is feature-complete for the scope listed below, is covered by an automated test suite, and builds and installs from the packed tarball. It has been tested in jsdom and checked by hand in Chromium, not yet in Firefox or Safari or with real screen readers — see [Known limitations](#known-limitations) before using it in production.
+> **Status: 0.2.0-alpha.0, pre-release** (published to the `next` dist-tag: `npm i @momentra/angular@next`). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It has been tested in jsdom and checked by hand in Chromium, not yet in Firefox or Safari or with real screen readers — see [Known limitations](#known-limitations) before using it in production.
 
 ## Features
 
@@ -45,8 +45,10 @@ Across the library:
 ## Installation
 
 ```bash
-npm install @momentra/angular @angular/cdk
+npm install @momentra/angular@next @angular/cdk
 ```
+
+Momentra is in pre-release: `@next` installs the newest version (0.2.0-alpha.0). Without a tag, npm installs the `latest` dist-tag, which still points to the older 0.1.0-alpha.1.
 
 Peer dependencies: `@angular/core`, `@angular/common`, `@angular/forms` and `@angular/cdk` (all `^22.3.0`). `date-fns` and `luxon` are **optional** peers, needed only if you import `@momentra/angular/date-fns` or `@momentra/angular/luxon`.
 

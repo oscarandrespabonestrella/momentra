@@ -3,7 +3,7 @@ import type { ValidationErrors } from '@angular/forms';
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
-import { normalizeStep, resolveTimePattern } from '../../core/utils/time-engine';
+import { globalDateTimePattern, normalizeStep, resolveTimePattern } from '../../core/utils/time-engine';
 import { validateDate } from '../../core/validators/validation';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import { MtrFieldShell } from '../shared/field-shell.component';
@@ -47,6 +47,7 @@ export class DateTimeInputComponent<TDate = Date> extends MomentraTextControl<TD
   protected readonly pattern = computed(
     () =>
       this.format() ??
+      globalDateTimePattern(this.settings.dateTimeFormat(), [this.dateFormat(), this.timeFormat(), this.hourFormat(), this.showSeconds()]) ??
       `${this.effectiveLocale().dateFormat} ${resolveTimePattern({
         format: this.timeFormat(),
         hourFormat: this.hourFormat(),
