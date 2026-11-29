@@ -35,6 +35,10 @@ jobs:
       - name: Default palette contrast
         run: npm run check:contrast
 
+      # Server render of every component from dist/momentra, then hydration in jsdom.
+      - name: SSR and hydration
+        run: npm run check:ssr
+
       - name: Pack library
         run: npm pack ./dist/momentra --pack-destination ./dist
 

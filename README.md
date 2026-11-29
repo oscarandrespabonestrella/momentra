@@ -161,6 +161,8 @@ The [docs site](https://oscarandrespabonestrella.github.io/momentra/) has a live
 
 Momentra targets the evergreen browsers supported by Angular 22 (current Chrome, Edge, Firefox and Safari). Its styles use CSS custom properties, `:focus-visible`, `color-mix()`, `prefers-color-scheme` and `forced-colors` media queries. The test suite runs in jsdom; real-browser verification is listed under [Known limitations](#known-limitations).
 
+Server-side rendering: every component renders with `@angular/platform-server` and hydrates with `provideClientHydration()`. CI checks this on the built package (`npm run check:ssr`).
+
 ## Development
 
 ```bash

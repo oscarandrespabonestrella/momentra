@@ -19,7 +19,7 @@
 - `npm run test:tz`: all **9 time zones** pass (UTC, New York, São Paulo, Madrid, Kolkata, Auckland, Kiritimati, Pago Pago, Santiago).
 - `npm run examples:check`, `ng build momentra`, `ng build docs` and `npm run verify:package` are clean. GitHub CI on `main` is green for `4a641ac` (run 46243906992), and the Docs workflow deployed.
 - Checked by hand in Chromium (docs app): RTL, `openOn`, month/year pickers, `showActions`, `touchUi` at phone and desktop sizes, the shared grid cells.
-- Not run: real screen readers, Firefox, Safari, SSR.
+- Not run: real screen readers, Firefox, Safari. SSR and hydration run in CI since `npm run check:ssr`.
 
 Paths are relative to `projects/momentra/src/lib/` unless they start with `docs/` or `projects/`.
 
@@ -190,7 +190,7 @@ See §6.
 | Reactive / template-driven forms, CVA, disabled sync | FULL | [V-test] |
 | Popup positioning, responsive, touch | FULL | Flip and push; full width below 420px (`date-picker.component.scss:25`); `touchUi` bottom sheet. Chromium at 375×812 and desktop. |
 | *Cancel* / *Set* | FULL (date picker) | `showActions`. [V-test] `date-picker-actions.spec.ts` |
-| SSR | PARTIAL | No direct `window` access; `touchUi: 'auto'` guards `matchMedia`. Not tested. [V-code] |
+| SSR | FULL | Every component server-renders from the built package and hydrates in jsdom with no errors or mismatches, including `touchUi: 'auto'`, `openOn` and a `<label for>` range picker. [V-test] `scripts/ssr-smoke.mjs` (`npm run check:ssr`, CI) |
 | Theming | FULL | `--mtr-*` tokens (including `--mtr-touch-cell-size`), runtime theme signal. |
 | Multiple-date selection | PARTIAL | Inline only (`mtr-multiview-calendar mode="multiple"`); no popup picker. |
 | Inline / alternative calendars | FULL (functional), PARTIAL (docs) | `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar`; the last two are missing from `docs/components.md`. |
@@ -343,7 +343,6 @@ Covered since the first audit:
 | --- | --- |
 | Multiview / infinite keyboard | Home/End and PageUp/PageDown across months (only RTL ←/→ is tested today). |
 | Real browsers | Playwright in Chromium, Firefox and WebKit: real key events, `touchUi` on an emulated phone, axe with colour contrast. |
-| SSR | Server render plus hydration smoke test, including `touchUi: 'auto'` and the range label lookup. |
 | Assistive technology | Manual NVDA/VoiceOver/TalkBack checklist: selection, range ends, live title, stepped segments, bottom sheet. |
 
 ---
@@ -365,10 +364,9 @@ Covered since the first audit:
 2. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them.
 3. Default calendar cells (38×34px) are below the 44px touch guideline unless `touchUi` is on.
 
-## Top 5 technical risks
+## Top technical risks
 
 1. **Unverified assistive-technology behaviour:** jsdom axe passes don't show that announcements work.
 2. **Draft translations** ship in four languages until reviewed.
 3. **The forms bridge depends on `NgControl.events`** (Angular 18+; the peer dependency is ^22). It's resolved lazily in `ngDoCheck`, so future changes to how controls attach should keep `forms-state.spec.ts` green.
-4. **No real-browser or SSR tests:** layout features (`touchUi`, RTL anchoring, overlay positions) are checked by hand in Chromium only.
-5. **Static global formats:** making formats or the first day runtime-switchable later is an API change, best done before 1.0.
+4. **No real-browser tests:** layout features (`touchUi`, RTL anchoring, overlay positions) are checked by hand in Chromium only.
