@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { MtrCalendarCell, MtrGridcell } from '../shared/calendar-cell.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,7 +51,7 @@ const CHUNK = 12; // months added per scroll extension
   templateUrl: './infinite-calendar.component.html',
   styleUrl: './infinite-calendar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, MtrCalendarCell, MtrGridcell],
   hostDirectives: [{ directive: MtrThemeDirective, inputs: ['theme'] }],
   providers: [provideMomentraControl(() => InfiniteCalendarComponent)],
   host: { class: 'mtr-infinite-calendar', '[class.mtr-disabled]': 'isDisabled()' },

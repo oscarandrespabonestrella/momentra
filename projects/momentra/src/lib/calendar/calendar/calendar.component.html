@@ -65,23 +65,13 @@
         <tr>
           @for (cell of row; track cell.key) {
             @let selected = cellSelected(cell);
-            <td role="gridcell" [attr.aria-selected]="selected" [attr.aria-disabled]="cellAriaDisabled(cell)">
+            <td [mtrGridcell]="selected" [gridcellDisabled]="cell.disabled || isDisabled()">
               <button
-                type="button"
-                class="mtr-cell"
-                [class.mtr-selected]="cell.selected"
-                [class.mtr-today]="cell.today"
-                [class.mtr-outside]="cell.outside"
-                [class.mtr-disabled]="cell.disabled"
-                [class.mtr-in-range]="cell.inRange"
-                [class.mtr-range-start]="cell.rangeStart"
-                [class.mtr-range-end]="cell.rangeEnd"
-                [attr.tabindex]="cell.active ? 0 : -1"
+                [mtrCalendarCell]="cell"
+                [cellPressed]="selected"
+                [cellName]="cellName(cell)"
+                [cellControlDisabled]="isDisabled()"
                 [attr.cdkFocusInitial]="cell.active ? '' : null"
-                [attr.aria-label]="cellName(cell)"
-                [attr.aria-pressed]="selected"
-                [attr.aria-current]="cell.today ? 'date' : null"
-                [attr.aria-disabled]="cellAriaDisabled(cell)"
                 (click)="pick(cell)"
                 (mouseenter)="onCellEnter(cell)"
                 (focus)="onCellFocus(cell)"

@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { MtrCalendarCell, MtrGridcell } from '../shared/calendar-cell.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -62,7 +63,7 @@ export interface MtrCellContext<TDate> {
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, MtrCalendarCell, MtrGridcell],
   hostDirectives: [{ directive: MtrThemeDirective, inputs: ['theme'] }],
   providers: [provideMomentraControl(() => CalendarComponent)],
   host: { class: 'mtr-calendar', '[class.mtr-disabled]': 'isDisabled()' },
@@ -327,10 +328,6 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
       parts.push(this.labels().endDate);
     }
     return parts.join(', ');
-  }
-
-  protected cellAriaDisabled(cell: CalendarCell<TDate>): true | null {
-    return cell.disabled || this.isDisabled() ? true : null;
   }
 
   protected gridLabel(): string {
