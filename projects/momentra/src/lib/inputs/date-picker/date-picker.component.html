@@ -68,7 +68,7 @@
     [attr.data-mtr-theme]="effectiveTheme()"
   >
     <mtr-calendar
-      [value]="value()"
+      [value]="shownValue()"
       [view]="openingView()"
       [selectionView]="selectionView()"
       [initialDate]="calendarStart()"
@@ -81,5 +81,11 @@
       [showToday]="showToday()"
       (dateSelect)="onCalendarSelect($event)"
     />
+    @if (showActions()) {
+      <div class="mtr-popup-footer">
+        <button type="button" class="mtr-btn" (click)="cancelPending()">{{ labels().cancel }}</button>
+        <button type="button" class="mtr-btn mtr-btn-primary" (click)="applyPending()">{{ labels().set }}</button>
+      </div>
+    }
   </div>
 </ng-template>

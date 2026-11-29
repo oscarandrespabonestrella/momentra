@@ -16,6 +16,7 @@
 
 @include field.validation-message;
 @include field.popup;
+@include field.popup-footer;
 
 .mtr-popup {
   width: max-content;
