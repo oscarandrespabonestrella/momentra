@@ -29,7 +29,7 @@ jobs:
       - name: Tests, examples and library build
         run: npm run check
 
-      - name: Tests in eight time zones
+      - name: Tests in nine time zones
         run: npm run test:tz
 
       - name: Default palette contrast

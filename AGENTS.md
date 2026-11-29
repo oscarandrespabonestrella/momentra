@@ -16,7 +16,7 @@ Markdown docs live in `docs/`; compiled examples in `examples/`.
 | Command | When |
 | --- | --- |
 | `npm test` | Unit tests (Vitest + jsdom via `ng test`). Run after any change. |
-| `npm run test:tz` | Tests in eight time zones. Run when touching date logic. |
+| `npm run test:tz` | Tests in nine time zones. Run when touching date logic. |
 | `npm run examples:check` | Strict-template compile of `examples/`. |
 | `npm run check` | Tests + examples + library build. Must pass before a PR. |
 | `npm run verify:package` | Pack and install into a fresh app. For public API, packaging or style changes. |
