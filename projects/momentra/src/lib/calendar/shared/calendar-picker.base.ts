@@ -1,4 +1,4 @@
-import { Directive, computed, input, model } from '@angular/core';
+import { Directive, booleanAttribute, computed, input, model } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { MomentraFormControl } from '../../core/forms/momentra-form-control';
 import { isPeriodDisabled, representativeDate, type CalendarView } from '../../core/utils/calendar-engine';
@@ -34,7 +34,9 @@ export abstract class CalendarPickerBase<TDate> extends MomentraFormControl<TDat
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
   /** Shows the *Today* button (selects the current period). */
-  readonly showToday = input<boolean | null | undefined>(undefined);
+  readonly showToday = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
 
   /** The calendar view that selects (and is displayed first). */
   protected abstract readonly selectionView: CalendarView;

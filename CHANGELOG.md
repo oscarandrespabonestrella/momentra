@@ -4,6 +4,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+
+- **`showToday` on `mtr-month-picker`, `mtr-year-picker` and `mtr-decade-picker` accepts the static attribute form** (`showToday`, `showToday="false"`), like the other components. Strict templates used to reject it.
+
 ## [0.2.0-alpha.0] — 2026-11-29
 
 The fixes and features from the date picker audit (`DATEPICKER_AUDIT.md`), PRs #7–#24. Published to the `next` dist-tag. Two breaking changes for apps: picker inputs are no longer comboboxes, and complete `MomentraValidationMessages` objects need the new `mtrRangeIncludesDisabled` key.
