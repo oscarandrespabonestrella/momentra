@@ -27,6 +27,7 @@ import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { emptyRange, type DateRange, type DateRangePreset } from '../../core/models/date-range';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
 import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/range-utils';
+import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/forms/date-value';
 import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
 import { parseWithFallbacks } from '../../core/utils/parse-text';
@@ -73,6 +74,13 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
   /** Minimum number of days a range must span (inclusive: one day counts as 1). */
+  /**
+   * How the value is exchanged with Angular Forms: `'date'` (default: an adapter date at local
+   * midnight), `'iso'` (a `yyyy-MM-dd` string) or `'utc-date'` (a `Date` at UTC midnight of the
+   * day, for back ends that store dates that way). Defaults to the global `valueFormat`.
+   * Applies to both ends; `[(value)]` always holds adapter dates.
+   */
+  readonly valueFormat = input<DateValueFormat | null | undefined>(undefined);
   readonly minRangeLength = input<number | null | undefined>(null);
   /** Maximum number of days a range may span (inclusive). */
   readonly maxRangeLength = input<number | null | undefined>(null);
@@ -270,6 +278,10 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     }),
   );
 
+  protected readonly effectiveValueFormat = computed<DateValueFormat>(
+    () => this.valueFormat() ?? this.settings.config.valueFormat ?? 'date',
+  );
+
   protected readonly hint = computed(() => (this.selectingEnd() ? this.labels().selectingEnd : ''));
 
   private readonly rangeRules = computed(() => ({
@@ -311,7 +323,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     this.typing = null;
     this.startFailed.set(false);
     this.endFailed.set(false);
-    this.value.set({ start: this.adapter.deserialize(raw.start), end: this.adapter.deserialize(raw.end) });
+    const format = this.effectiveValueFormat();
+    this.value.set({ start: readDateValue(this.adapter, raw.start, format), end: readDateValue(this.adapter, raw.end, format) });
     this.syncText();
   }
 
@@ -360,7 +373,11 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     const current = this.value();
     if (!isSameRange(this.adapter, current, next)) {
       this.value.set(next);
-      this.notifyChange(next);
+      const format = this.effectiveValueFormat();
+      this.notifyChange({
+        start: writeDateValue(this.adapter, next.start, format),
+        end: writeDateValue(this.adapter, next.end, format),
+      });
     }
   }
 

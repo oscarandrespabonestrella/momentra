@@ -34,6 +34,7 @@ A text input for a calendar date. Value: `TDate | null` (local start of day).
 | `disabledDates` | `(date) => boolean \| TDate[]` | Dates that cannot be entered. |
 | `placeholder` | `string` | Default: global placeholder, else the pattern (`mm/dd/yyyy`). |
 | `parseFormats` | `string[]` | Extra patterns accepted when typing or pasting, tried after `format`; default global. ISO and `/` `-` `.` separators are always accepted. Also on the time, date-time and range pickers. |
+| `valueFormat` | `'date' \| 'iso' \| 'utc-date'` | Form value: adapter date at local midnight (default), `yyyy-MM-dd` string, or `Date` at UTC midnight; default global. Also on `mtr-date-picker`, `mtr-calendar` and `mtr-date-range-picker`. See [Dates and time zones](dates-and-time-zones.md#value-formats-for-angular-forms). |
 | `showClear` | `boolean` | Clear button; default global (`true`). |
 
 Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normalizes the text. Typing an unparsable or impossible date sets `mtrInvalidDate` and emits `null`; the text is kept for correction.
@@ -145,6 +146,7 @@ Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter,
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | |
 | `placeholder` | `string` | pattern | Placeholder for text inputs. |
 | `parseFormats` | `string[]` | – | Extra patterns accepted by all text inputs, after the display format. |
+| `valueFormat` | `'date' \| 'iso' \| 'utc-date'` | `'date'` | Default form value format of the date-only controls. |
 | `uiStrings` | `Record<string, MomentraUiStrings>` | – | Labels and validation messages to add a language or correct a bundled one, keyed by language (`ja`) or full code (`pt-PT`); partial entries allowed. See [Localization](localization.md#adding-or-correcting-languages). |
 | `dateAdapter` | `Type<DateAdapter<unknown>>` | `NativeDateAdapter` | |
 | `showTodayButton` | `boolean` | `true` | |

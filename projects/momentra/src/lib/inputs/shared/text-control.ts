@@ -113,8 +113,18 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   protected override applyExternalValue(value: unknown): void {
     this.typing = false;
     this.parseFailed.set(false);
-    this.value.set(this.adapter.deserialize(value));
+    this.value.set(this.readExternalValue(value));
     this.syncText();
+  }
+
+  /** Converts a value written by the forms API into the control's value. */
+  protected readExternalValue(value: unknown): TDate | null {
+    return this.adapter.deserialize(value);
+  }
+
+  /** Converts the control's value into the value handed to the forms API. */
+  protected toFormValue(value: TDate | null): unknown {
+    return value;
   }
 
   protected override validationDependencies(): unknown {
@@ -146,7 +156,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   protected commit(date: TDate | null): void {
     if (!this.adapter.isEqual(this.value(), date)) {
       this.value.set(date);
-      this.notifyChange(date);
+      this.notifyChange(this.toFormValue(date));
     }
   }
 

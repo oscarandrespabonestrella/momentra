@@ -167,7 +167,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | Locale configuration / first day of week | FULL | [V-test] |
 | UI strings for derived locales | **FULL** for en/es/fr/de/it/pt, PARTIAL for others | Packs picked by language subtag; other languages fall back to English with a dev-mode warning (`hasUiStrings`). fr/de/it/pt are drafts pending native-speaker review. Apps add or correct languages with `provideMomentra({ uiStrings })` (by language or full code, partial entries layered). [V-test] `ui-strings.spec.ts` |
 | Time zones (date-only) | FULL | Unchanged. [V-test] |
-| Normalizing written values | BUG (minor) | `applyExternalValue` keeps the time of day (`text-control.ts:107`); `commit` compares instants (`:140`). |
+| Normalizing written values | **FULL** (fixed on `feat/date-value-formats`) | `readDateValue` normalizes every written value to the start of its day (`core/forms/date-value.ts`). [V-test] `date-value.spec.ts` |
 | DST | FULL, with a test gap | Zones where midnight itself doesn't exist are missing from `test:tz`. |
 | **Δ** Runtime global changes | PARTIAL | `MomentraSettings.theme` is a writable signal, so the theme switches live (`momentra-settings.ts:32`). The global **locale** is still frozen at bootstrap (`:27`). |
 
@@ -299,7 +299,7 @@ Sources:
 | P2 | Focus handover between the two range months | ✅ fixed on `fix/range-month-focus` | – |
 | P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
 | P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
-| P2 | Normalize external values; ISO-string value mode; UTC-day input option | Data integrity | S–M |
+| P2 | Normalize external values; ISO-string value mode; UTC-day input option | ✅ fixed on `feat/date-value-formats` (`valueFormat: 'date' \| 'iso' \| 'utc-date'`; `test:tz` now also covers America/Santiago) | – |
 | P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | i18n | M |
 | P2 | Range picker on top of `MomentraPopupControl` | ✅ fixed on `refactor/popup-controller` (shared `PopupController`, composition rather than inheritance because the range picker has two fields) | – |
 | P3 | Week numbers, mask, header/footer templates, `panelClass`, year pivot, `min > max` warning, `showToday` transform, Ctrl+↓ | Polish | S–L |
@@ -352,13 +352,13 @@ Still missing:
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
 2. Unify the grid implementations so accessibility fixes land once (P2).
 3. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
-4. Normalize written values to the start of the day and add an ISO-string value mode for date-only controls (P2).
-5. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
-6. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
-7. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
-8. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
-9. A configurable two-digit-year cutoff and the remaining P3 polish (header/footer templates, `panelClass`, Ctrl+↓).
-10. `allowDisabledInRange` for the multiview calendar's range mode (P2).
+4. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
+5. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
+6. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
+7. Native-speaker review of the fr/de/it/pt packs, and more languages (P2).
+8. A configurable two-digit-year cutoff and the remaining P3 polish (header/footer templates, `panelClass`, Ctrl+↓).
+9. `allowDisabledInRange` for the multiview calendar's range mode (P2).
+10. A popup form for the month, year and decade pickers (card expiry, birth year) (P2).
 
 ## Top 5 UX problems
 

@@ -1,6 +1,7 @@
 import { makeEnvironmentProviders, type EnvironmentProviders, type Provider, type Type } from '@angular/core';
 import type { DateAdapter } from '../adapters/date-adapter';
 import type { MomentraLocale, MomentraUiStrings, MomentraValidationMessages } from '../../localization/locale';
+import type { DateValueFormat } from '../forms/date-value';
 import { MOMENTRA_CONFIG, MOMENTRA_DATE_ADAPTER, MOMENTRA_LOCALES } from '../tokens/tokens';
 
 export type MomentraTheme = 'light' | 'dark' | 'auto';
@@ -51,6 +52,11 @@ export interface MomentraConfig {
    * ```
    */
   uiStrings?: Readonly<Record<string, MomentraUiStrings>>;
+  /**
+   * Default value format of the date-only controls with Angular Forms: `'date'` (adapter date at
+   * local midnight, the default), `'iso'` (`yyyy-MM-dd` string) or `'utc-date'` (`Date` at UTC midnight).
+   */
+  valueFormat?: DateValueFormat;
 }
 
 export const DEFAULT_MOMENTRA_CONFIG: Readonly<MomentraConfig> = Object.freeze({

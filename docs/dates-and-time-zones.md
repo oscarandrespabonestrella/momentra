@@ -21,6 +21,24 @@ The type `MomentraValueKind` and the functions in `core/models/calendar-date.ts`
 - **Comparisons.** `min`/`max` on date-only controls compare **whole days** (a `min` of 10 Nov 15:00 still allows any time on 10 Nov). `mtr-datetime-picker` compares exact date-times. `mtr-time-picker` compares time of day only.
 - **Daylight saving time.** `addDays` keeps the wall-clock time (`Date#setDate`), and day differences are computed from calendar fields, so a "day" is always one calendar day even when it is 23 or 25 hours long. A wall-clock time that does not exist (the hour skipped at the start of DST) is shifted by the platform, as `Date` always does.
 
+## Value formats for Angular Forms
+
+Date-only controls (`mtr-date-input`, `mtr-date-picker`, `mtr-calendar`, `mtr-date-range-picker`) choose how their value reaches the form with `valueFormat` (per control, or globally with `provideMomentra({ valueFormat })`):
+
+| `valueFormat` | Form value | Use it when |
+| --- | --- | --- |
+| `'date'` (default) | adapter date at **local midnight** | you work with `Date`/`DateTime` objects in the app |
+| `'iso'` | `'2026-11-28'` | you send calendar dates to an API or store them as `date` columns. Nothing can shift the day. |
+| `'utc-date'` | `Date` at **UTC midnight** of the day | your back end stores calendar dates as UTC-midnight instants (`2026-11-28T00:00:00Z`). Incoming instants are read by their **UTC** calendar day, so they no longer show the previous day west of Greenwich. |
+
+```html
+<mtr-date-picker formControlName="birthday" valueFormat="iso" />
+```
+
+- Values written by the form are always normalized to the start of their day, so a `Date` with a time selects (and matches) that calendar day.
+- `[(value)]` always holds adapter dates; `valueFormat` only changes what the form receives. The range picker applies it to both ends: `{ start: '2026-11-28', end: '2026-11-30' }`.
+- `MomentraValidators` accept ISO strings, so `minDate`, `dateRange` and the rest work with `'iso'` values. With `'utc-date'`, prefer the components' own `min`/`max`/`disabledDates`, which validate the calendar day; a validator that reads the UTC-midnight `Date` in local time can be a day off west of Greenwich.
+
 ## Persisting calendar dates
 
 Do **not** serialize a date-only `Date` with `toISOString()` or `JSON.stringify`, which convert to UTC:

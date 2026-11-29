@@ -14,6 +14,7 @@ const DEFAULT_ZONES = [
   'Pacific/Auckland', // DST in the southern hemisphere
   'Pacific/Kiritimati', // +14:00
   'Pacific/Pago_Pago', // -11:00
+  'America/Santiago', // DST starts at midnight: that local midnight does not exist
 ];
 
 const zones = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_ZONES;
