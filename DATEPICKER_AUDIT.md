@@ -102,7 +102,7 @@ The range picker uses it by composition because it has two fields [V-code].
 Strengths [V-code]: adapters need only primitives, so behaviour is identical with every adapter; `create()` never rolls over; ISO `yyyy-MM-dd` reads as a local day; components are standalone, `OnPush`, signal-based and generic over `TDate`.
 
 Architectural debt [V-code]:
-- **Static global options.** Formats, first day of the week and the other `provideMomentra` options are read once (`core/services/momentra-settings.ts`); only `theme` and `locale` are signals.
+- **Mostly static global options.** `theme`, `locale`, the formats and the first day of the week are signals in `MomentraSettings`; the other `provideMomentra` options are read once (`core/services/momentra-settings.ts`).
 - **Period selection on the date picker only.** `selectionView`/`startView` exist on `mtr-date-picker` only, not on the date-time or range pickers. The inline month, year and decade pickers (`calendar/shared/calendar-picker.base.ts`) are a separate implementation of period selection.
 
 ---
@@ -220,7 +220,7 @@ Strengths: strict parsing with fallbacks, no rollover, DST-safe day arithmetic, 
 Remaining [V-code]:
 - **Two-digit years** always pivot at 70 (`format-pattern.ts:295`); a `twoDigitYearPivot` option would help historical and long-term dates.
 - **`min > max`** is not detected; every date is then invalid without a hint.
-- **Formats and first day of the week are static globals**; switching them at runtime would be an API change, best decided before 1.0.
+- ~~Formats and first day of the week are static globals.~~ Done: `MomentraSettings.dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` are writable signals (decided 2026-11-29).
 - **Own `mtr*` errors** always come from the component; other keys come from the control and refresh on every control event. A validator key without a message template marks the field invalid, but its message must come from `errorMessages`.
 
 ## 6. Accessibility assessment
@@ -288,7 +288,6 @@ Sources:
 - Options: a configurable two-digit-year pivot; `selectionView`/`startView` on the date-time and range pickers.
 
 **Technical debt [V-code]:**
-- Formats and first day of the week can't change at runtime (§5).
 - Two implementations of period selection: the date picker's `selectionView` and the inline month/year/decade pickers.
 - `mtr-multiview-calendar` and `mtr-infinite-calendar` are missing from `docs/components.md`.
 

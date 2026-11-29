@@ -2,6 +2,7 @@ import {
   applyTimeChoice,
   clampTime,
   fromSeconds,
+  globalDateTimePattern,
   hourOptions,
   meridiemOptions,
   minuteOptions,
@@ -112,6 +113,20 @@ describe('time engine', () => {
       expect(normalizeStep(61, 60)).toBe(1);
       expect(normalizeStep(15, 60)).toBe(15);
       expect(normalizeStep(null, 60)).toBe(1);
+    });
+  });
+
+  describe('globalDateTimePattern', () => {
+    it('applies the global pattern when the control sets no date or time options', () => {
+      expect(globalDateTimePattern('dd/MM/yyyy HH:mm', [undefined, null, null, undefined])).toBe('dd/MM/yyyy HH:mm');
+    });
+
+    it('steps aside when there is no global pattern or the control sets its own options', () => {
+      expect(globalDateTimePattern(undefined, [])).toBeUndefined();
+      expect(globalDateTimePattern('', [])).toBeUndefined();
+      expect(globalDateTimePattern('dd/MM/yyyy HH:mm', ['yyyy-MM-dd'])).toBeUndefined();
+      expect(globalDateTimePattern('dd/MM/yyyy HH:mm', [null, null, 12])).toBeUndefined();
+      expect(globalDateTimePattern('dd/MM/yyyy HH:mm', [null, null, null, false])).toBeUndefined();
     });
   });
 

@@ -22,7 +22,7 @@ const settings = inject(MomentraSettings);
 settings.locale.set('fr-FR'); // e.g. from a language menu
 ```
 
-The other global options (formats, first day of the week, …) stay as configured; per-component inputs still win.
+Formats and the first day of the week can be switched the same way (see [Overriding formats and week start](#overriding-formats-and-week-start)). Per-component inputs still win.
 
 A locale code is resolved in this order: locales registered with `provideMomentra({ locales })` → built-in `en-US` and `es-ES` → derived from `Intl` for any other tag.
 
@@ -104,6 +104,21 @@ Precedence (highest first): component input (`format`, `dateFormat`, `timeFormat
 <mtr-date-picker format="dd 'de' MMMM 'de' yyyy" locale="es-ES" />
 <mtr-datetime-picker dateFormat="yyyy-MM-dd" hourFormat="24" />
 ```
+
+### Changing formats and week start at runtime
+
+`MomentraSettings` has a writable signal for each global option: `dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek`. Each one starts with the value passed to `provideMomentra()`, or `undefined` if none was passed. Setting a signal updates every component that has no input of its own for that option: text is reformatted, placeholders change and calendars move their first column. Setting a signal back to `undefined` returns to the locale's own value.
+
+```ts
+const settings = inject(MomentraSettings);
+settings.dateFormat.set('yyyy-MM-dd');   // e.g. from a user preference
+settings.firstDayOfWeek.set(1);          // Monday
+settings.dateFormat.set(undefined);      // back to the locale's pattern
+```
+
+`firstDayOfWeek` takes an integer from 0 (Sunday) to 6 (Saturday). Any other value is ignored, the locale's first day applies, and dev mode logs a warning.
+
+The date-time input and picker use the global `dateTimeFormat` only when they set none of `format`, `dateFormat`, `timeFormat`, `hourFormat` or `showSeconds`. Otherwise their pattern is built from the date and time parts.
 
 ## Parsing
 

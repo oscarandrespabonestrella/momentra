@@ -185,3 +185,12 @@ export function resolveTimePattern(options: TimeFormatOptions): string {
   }
   return `${twelve ? 'hh' : 'HH'}:mm${seconds ? ':ss' : ''}${twelve ? ' a' : ''}`;
 }
+
+/**
+ * The global date-time pattern a date-time control uses, or `undefined` when there is none or the
+ * control sets any of its own date or time options (`dateFormat`, `timeFormat`, `hourFormat`,
+ * `showSeconds`), in which case the pattern is composed from the date and time parts.
+ */
+export function globalDateTimePattern(global: string | null | undefined, ownOptions: readonly unknown[]): string | undefined {
+  return global && ownOptions.every((option) => option == null || option === '') ? global : undefined;
+}
