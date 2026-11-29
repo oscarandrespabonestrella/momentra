@@ -83,6 +83,33 @@ export function validateDate<TDate>(
   return dateRuleError(adapter, value, rules);
 }
 
+/**
+ * Validates a value that stands for a whole period (`month` or `year`, as in a month or year picker):
+ * the period is out of bounds only when it ends before `min` or starts after `max`, so the month that
+ * contains `min` is allowed. `isDisabled` is not applied to periods. With `day` it is {@link validateDate}.
+ */
+export function validatePeriod<TDate>(
+  adapter: DateAdapter<TDate>,
+  value: TDate | null | undefined,
+  view: 'day' | 'month' | 'year',
+  rules: DateRules<TDate> & { required?: boolean } = {},
+): ValidationErrors | null {
+  if (view === 'day' || value == null || (value as unknown) === '' || !adapter.isValid(value)) {
+    return validateDate(adapter, value, rules);
+  }
+  const year = adapter.getYear(value);
+  const from = view === 'month' ? adapter.startOfMonth(value) : adapter.create(year, 0, 1);
+  const to = view === 'month' ? adapter.getLastDayOfMonth(value) : adapter.create(year, 11, 31);
+  const { min, max } = rules;
+  if (min && adapter.isValid(min) && adapter.compare(adapter.startOfDay(to), adapter.startOfDay(min)) < 0) {
+    return { mtrMinDate: { min, actual: value } };
+  }
+  if (max && adapter.isValid(max) && adapter.compare(adapter.startOfDay(from), adapter.startOfDay(max)) > 0) {
+    return { mtrMaxDate: { max, actual: value } };
+  }
+  return null;
+}
+
 /** Validates the time of day of a date value against `min`/`max` times (dates are ignored). */
 export function validateTime<TDate>(
   adapter: DateAdapter<TDate>,

@@ -43,7 +43,8 @@ export function isoPatternsFor(pattern: string): string[] {
     return ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm", 'yyyy-MM-dd HH:mm:ss', 'yyyy-MM-dd HH:mm', 'yyyy-MM-dd'];
   }
   if (hasDate) {
-    return ['yyyy-MM-dd'];
+    // Month fields (no day) also take `yyyy-MM`; a full ISO date is read as its month or year.
+    return kinds.includes('month') && !kinds.includes('day') ? ['yyyy-MM', 'yyyy-MM-dd'] : ['yyyy-MM-dd'];
   }
   return hasTime ? ['HH:mm:ss', 'HH:mm'] : [];
 }

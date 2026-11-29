@@ -25,6 +25,7 @@ export { MomentraSettings, type LocaleOverrides } from './lib/core/services/mome
 export { MomentraValidators, type Bound } from './lib/core/validators/momentra-validators';
 export {
   validateDate,
+  validatePeriod,
   validateTime,
   validateRange,
   getErrorMessages,
@@ -77,7 +78,8 @@ export { DecadePickerComponent } from './lib/calendar/decade-picker/decade-picke
 // Inputs
 export { DateInputComponent } from './lib/inputs/date-input/date-input.component';
 export { DateTimeInputComponent } from './lib/inputs/datetime-input/datetime-input.component';
-export { DatePickerComponent } from './lib/inputs/date-picker/date-picker.component';
+export { DatePickerComponent, type MtrSelectionView } from './lib/inputs/date-picker/date-picker.component';
+export { periodPattern, type PeriodView } from './lib/core/utils/period-pattern';
 export { TimePickerComponent } from './lib/inputs/time-picker/time-picker.component';
 export { DateTimePickerComponent } from './lib/inputs/datetime-picker/datetime-picker.component';
 

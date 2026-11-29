@@ -12,8 +12,8 @@ Validation has three layers that share one set of rules (`core/validators/valida
 | --- | --- | --- |
 | `required` | `true` | Empty and `required` (or `Validators.required` / `MomentraValidators.required`). |
 | `mtrInvalidDate` | `{ value }` | Text cannot be parsed, the date does not exist (30 Feb), or the value is an invalid date object. |
-| `mtrMinDate` | `{ min, actual }` | Before `min` (whole days; exact for the date-time picker). |
-| `mtrMaxDate` | `{ max, actual }` | After `max`. |
+| `mtrMinDate` | `{ min, actual }` | Before `min` (whole days; exact for the date-time picker; whole months or years for a date picker with `selectionView`). |
+| `mtrMaxDate` | `{ max, actual }` | After `max` (same granularity as `mtrMinDate`). |
 | `mtrDisabledDate` | `{ actual }` | The date is excluded by `disabledDates`. |
 | `mtrInvalidTime` | `{ value }` | Unparsable or invalid time. |
 | `mtrMinTime` | `{ min, actual }` | Time of day before `min`'s time of day. |

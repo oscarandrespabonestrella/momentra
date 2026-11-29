@@ -15,10 +15,17 @@ import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
 import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/forms/date-value';
-import { validateDate } from '../../core/validators/validation';
+import { validatePeriod } from '../../core/validators/validation';
+import { representativeDate, type CalendarView } from '../../core/utils/calendar-engine';
+import { periodPattern, type PeriodView } from '../../core/utils/period-pattern';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import { MtrFieldShell } from '../shared/field-shell.component';
 import { MomentraPopupControl } from '../shared/popup-control';
+
+/** What a date picker selects: a day (default), a month (its first day) or a year (1 January). */
+export type MtrSelectionView = PeriodView;
+
+const VIEW_ORDER: readonly CalendarView[] = ['day', 'month', 'year', 'decade'];
 
 /**
  * A date input with a calendar popup.
@@ -26,6 +33,10 @@ import { MomentraPopupControl } from '../shared/popup-control';
  * The value is the **local start of the selected day** (`Date` at 00:00 in the local zone), so the
  * calendar day never shifts with the time zone. Works with `formControl`, `formControlName` and
  * `ngModel`; it also accepts ISO `yyyy-MM-dd` strings written by the forms API.
+ *
+ * With `selectionView="month"` or `"year"` it is a month or year picker: the text shows the locale's
+ * pattern without the day (`MM/yyyy`, `yyyy`), the calendar opens on months or years, and the value is
+ * the first day of the period.
  *
  * @example
  * ```html
@@ -63,11 +74,33 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
   });
   /** Month to show when the popup opens with no value. Defaults to today. */
   readonly initialDate = input<TDate | null | undefined>(null);
+  /**
+   * What the picker selects: `'day'` (default), `'month'` or `'year'`. With a month or year, the value
+   * is the first day of the period, the text pattern drops the day (and month) from the locale's date
+   * pattern unless `format` is set, and `min`/`max` are checked per period (the month that contains
+   * `min` is allowed). `disabledDates` only applies to days.
+   */
+  readonly selectionView = input<MtrSelectionView>('day');
+  /**
+   * The calendar view the popup opens in: `'day'`, `'month'`, `'year'` or `'decade'`. Coarser views
+   * drill down to the selection view. Defaults to the selection view; a finer view than the selection
+   * view is ignored.
+   */
+  readonly startView = input<CalendarView | null | undefined>(undefined);
 
   private readonly calendar = viewChild(CalendarComponent);
 
   protected override readonly localeOverrides = computed<LocaleOverrides>(() => ({ dateFormat: this.format() }));
-  protected readonly pattern = computed(() => this.effectiveLocale().dateFormat);
+  protected readonly pattern = computed(() => {
+    const pattern = this.effectiveLocale().dateFormat;
+    return this.format() ? pattern : periodPattern(pattern, this.selectionView());
+  });
+  /** The view the calendar opens in: `startView`, never finer than the selection view. */
+  protected readonly openingView = computed<CalendarView>(() => {
+    const selection = this.selectionView();
+    const start = this.startView() ?? selection;
+    return VIEW_ORDER.indexOf(start) < VIEW_ORDER.indexOf(selection) ? selection : start;
+  });
   protected readonly calendarStart = computed(() => this.value() ?? this.initialDate() ?? null);
 
   protected readonly effectiveValueFormat = computed<DateValueFormat>(
@@ -75,7 +108,34 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
   );
 
   protected override readExternalValue(value: unknown): TDate | null {
-    return readDateValue(this.adapter, value, this.effectiveValueFormat());
+    return this.toPeriod(readDateValue(this.adapter, value, this.effectiveValueFormat()));
+  }
+
+  /** Typed months and years take their missing fields from 1 January, so `02/2026` parses on the 30th. */
+  protected override parseBase(): TDate | null {
+    return this.selectionView() === 'day' ? null : this.adapter.create(this.adapter.getYear(this.adapter.today()), 0, 1);
+  }
+
+  protected override stepValue(direction: 1 | -1, event: KeyboardEvent): TDate {
+    const view = this.selectionView();
+    if (view === 'day') {
+      return super.stepValue(direction, event);
+    }
+    const base = this.value() ?? this.adapter.today();
+    const coarse = event.shiftKey || event.ctrlKey || event.metaKey;
+    const stepped =
+      view === 'month' && !coarse ? this.adapter.addMonths(base, direction) : this.adapter.addYears(base, view === 'year' && coarse ? 10 * direction : direction);
+    return this.toPeriod(stepped) ?? stepped;
+  }
+
+  protected override clampToBounds(date: TDate): TDate {
+    return this.toPeriod(super.clampToBounds(date)) ?? date;
+  }
+
+  /** The first day of the selected period (the date itself when selecting days). */
+  private toPeriod(date: TDate | null): TDate | null {
+    const view = this.selectionView();
+    return date && view !== 'day' && this.adapter.isValid(date) ? representativeDate(this.adapter, view, date) : date;
   }
 
   protected override toFormValue(value: TDate | null): unknown {
@@ -83,7 +143,7 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
   }
 
   protected override validateValue(value: TDate | null): ValidationErrors | null {
-    return validateDate(this.adapter, value, {
+    return validatePeriod(this.adapter, value, this.selectionView(), {
       min: this.min(),
       max: this.max(),
       isDisabled: createDisabledPredicate(this.adapter, this.disabledDates()),
@@ -92,7 +152,7 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
   }
 
   protected override extraValidationDependencies(): unknown {
-    return this.disabledDates();
+    return [this.disabledDates(), this.selectionView()];
   }
 
   protected override focusPopup(): void {

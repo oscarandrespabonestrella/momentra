@@ -41,6 +41,15 @@ import { Demo } from '../demo';
       </ng-template>
     </doc-demo>
 
+    <h2>Month and year pickers</h2>
+    <p><code>selectionView</code> makes the picker select a month or a year: the text drops the day from the locale's pattern, the calendar opens on months or years, and the value is the first day of the period. <code>startView</code> opens a day picker on a coarser view.</p>
+    <doc-demo [code]="periodCode">
+      <mtr-date-picker ariaLabel="Card expiry" selectionView="month" [(value)]="month" />
+      <mtr-date-picker ariaLabel="Year" selectionView="year" />
+      <mtr-date-picker ariaLabel="Birth date" startView="decade" />
+      <span output>Month value: {{ month() ?? 'null' }}</span>
+    </doc-demo>
+
     <h2>Open on focus or click</h2>
     <p><code>openOn="focus"</code> opens the popup when the field gets focus, <code>openOn="click"</code> when it is clicked. Focus stays in the field so you can keep typing; <code>Alt+↓</code> moves it into the calendar, <code>Alt+↑</code> or <code>Escape</code> closes.</p>
     <doc-demo [code]="openOnCode">
@@ -61,6 +70,7 @@ import { Demo } from '../demo';
 export class DatePickerPage {
   readonly value = signal<Date | null>(null);
   readonly open = signal(false);
+  readonly month = signal<Date | null>(null);
   readonly last = signal('—');
   today = true; close = true; clear = true; disabled = false; readonly = false;
   readonly monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -73,6 +83,9 @@ export class DatePickerPage {
   readonly disabledCode = `<mtr-date-picker [min]="start" [max]="end" [disabledDates]="d => d.getDay() % 6 === 0" />`;
   readonly cellCode = `<mtr-date-picker [cellTemplate]="cell" />
 <ng-template #cell let-ctx>{{ ctx.$implicit.label }}</ng-template>`;
+  readonly periodCode = `<mtr-date-picker selectionView="month" [(value)]="month" />
+<mtr-date-picker selectionView="year" />
+<mtr-date-picker startView="decade" />`;
   readonly openOnCode = `<mtr-date-picker openOn="focus" />
 <mtr-date-picker openOn="click" />`;
   readonly eventsCode = `<mtr-date-picker [(open)]="open" (opened)="..." (closed)="..." />`;
@@ -85,6 +98,8 @@ export class DatePickerPage {
     ['disabledDates', '(d) => boolean | TDate[]', 'Unselectable days.'],
     ['showToday / closeOnSelect / showClear', 'boolean', 'Behaviour toggles (default true).'],
     ['initialDate', 'TDate', 'Month shown when empty.'],
+    ['selectionView', "'day' | 'month' | 'year'", 'Month or year picker; the value is the first day of the period, min/max checked per period.'],
+    ['startView', "'day' | 'month' | 'year' | 'decade'", 'View the popup opens in (default: the selection view).'],
     ['cellTemplate', 'TemplateRef<MtrCellContext>', 'Custom day content.'],
     ['opened / closed', 'output', 'Popup events.'],
     ['openPopup() / closePopup(restoreFocus?) / focusInput() / focus() / blur()', 'methods', 'Programmatic control.'],
