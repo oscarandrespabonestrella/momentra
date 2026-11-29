@@ -1,9 +1,9 @@
 import { computed, effect, signal, untracked, type ModelSignal, type OutputEmitterRef, type Signal } from '@angular/core';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
-import type { MtrPopupOpenOn } from '../../core/config/momentra-config';
+import type { MtrPopupOpenOn, MtrTouchUi } from '../../core/config/momentra-config';
 import { directionOf, mirrorPositions } from '../../core/utils/direction';
 
-export type { MtrPopupOpenOn } from '../../core/config/momentra-config';
+export type { MtrPopupOpenOn, MtrTouchUi } from '../../core/config/momentra-config';
 
 /** Preferred popup positions: below the field, flipping above or aligning to the end edge when space is short. */
 export const POPUP_POSITIONS: ConnectedPosition[] = [
@@ -16,6 +16,15 @@ export const POPUP_POSITIONS: ConnectedPosition[] = [
 /** {@link POPUP_POSITIONS} for a right-to-left field: aligned to its right (start) edge first. */
 export const POPUP_POSITIONS_RTL: ConnectedPosition[] = mirrorPositions(POPUP_POSITIONS);
 
+/**
+ * Position used in touch mode. The bottom sheet is placed by CSS (`position: fixed`), so this only
+ * needs no offset (an offset would make CDK set a `transform`, which would anchor the sheet to the pane).
+ */
+export const TOUCH_POSITIONS: ConnectedPosition[] = [{ originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' }];
+
+/** Media query of `touchUi: 'auto'`. */
+export const TOUCH_UI_QUERY = '(pointer: coarse) and (max-width: 640px)';
+
 /** What a component with a popup supplies to {@link PopupController}. */
 export interface PopupHost {
   /** The component's two-way `[(open)]` model. */
@@ -26,6 +35,8 @@ export interface PopupHost {
   readonly interactive: Signal<boolean>;
   /** What opens the popup besides the toggle button and `Alt+ArrowDown`. */
   readonly openOn: Signal<MtrPopupOpenOn>;
+  /** Whether the popup is a bottom sheet (`'auto'`: on small touch screens). */
+  readonly touchUi: Signal<MtrTouchUi>;
   /** Id of the popup element, used to tell whether focus is inside it. */
   readonly popupId: string;
   /** The field the popup is anchored to. */
@@ -53,7 +64,11 @@ export class PopupController {
    * copies the field's direction (read when it opens) instead of inheriting it.
    */
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
-  readonly positions = computed(() => (this.dir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS));
+  /** Whether the open popup is shown as a bottom sheet (`touchUi`, resolved when it opens). */
+  readonly touch = signal(false);
+  readonly positions = computed(() =>
+    this.touch() ? TOUCH_POSITIONS : this.dir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS,
+  );
 
   /**
    * Whether focus should move into the popup once it is attached. `false` when it was opened by
@@ -96,6 +111,7 @@ export class PopupController {
     }
     this.focusOnAttach = moveFocus;
     this.dir.set(directionOf(this.host.anchor()));
+    this.touch.set(this.resolveTouch());
     this.host.beforeOpen?.();
     this.isOpen.set(true);
     this.host.open.set(true);
@@ -164,6 +180,11 @@ export class PopupController {
     }
   }
 
+  /** The bottom sheet's backdrop was clicked. */
+  onBackdropClick(): void {
+    this.close();
+  }
+
   /** The overlay detached for any reason (e.g. scrolled away). */
   onDetach(): void {
     this.close();
@@ -210,6 +231,15 @@ export class PopupController {
       return true;
     }
     return false;
+  }
+
+  private resolveTouch(): boolean {
+    const setting = this.host.touchUi();
+    if (setting !== 'auto') {
+      return setting;
+    }
+    const view = this.host.anchor().ownerDocument.defaultView;
+    return typeof view?.matchMedia === 'function' && view.matchMedia(TOUCH_UI_QUERY).matches;
   }
 
   /** Whether keyboard focus is inside this popup (so closing it should return focus to the field). */

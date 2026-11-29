@@ -1,7 +1,7 @@
 import { Directive, Injector, afterNextRender, booleanAttribute, computed, inject, input, model, output, viewChild } from '@angular/core';
 import { MomentraTextControl } from './text-control';
 import { MtrFieldShell } from './field-shell.component';
-import { PopupController, type MtrPopupOpenOn } from './popup-controller';
+import { PopupController, type MtrPopupOpenOn, type MtrTouchUi } from './popup-controller';
 
 export { POPUP_POSITIONS, POPUP_POSITIONS_RTL } from './popup-controller';
 
@@ -28,6 +28,14 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
    * the field keeps focus in it. Defaults to the global `openOn`, else `'toggle'`.
    */
   readonly openOn = input<MtrPopupOpenOn | null | undefined>(undefined);
+  /**
+   * Shows the popup as a bottom sheet over a backdrop, with larger touch targets: `true`, `false` or
+   * `'auto'` (small touch screens, checked when the popup opens). Defaults to the global `touchUi`, else `false`.
+   */
+  readonly touchUi = input<MtrTouchUi | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : v === 'auto' ? 'auto' : booleanAttribute(v)),
+  });
+  protected readonly effectiveTouchUi = computed<MtrTouchUi>(() => this.touchUi() ?? this.settings.config.touchUi ?? false);
   protected readonly effectiveOpenOn = computed<MtrPopupOpenOn>(() => this.openOn() ?? this.settings.config.openOn ?? 'toggle');
 
   /** Emits when the popup opens. */
@@ -45,6 +53,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     closed: this.closed,
     interactive: this.isInteractive,
     openOn: this.effectiveOpenOn,
+    touchUi: this.effectiveTouchUi,
     popupId: this.popupId,
     anchor: () => this.shell().element,
     beforeOpen: () => this.commitText(),
@@ -60,6 +69,8 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   protected readonly isOpen = this.popup.isOpen;
   protected readonly popupDir = this.popup.dir;
   protected readonly positions = this.popup.positions;
+  /** Whether the open popup is a bottom sheet. */
+  protected readonly popupTouch = this.popup.touch;
 
   protected get shouldCloseOnSelect(): boolean {
     return this.closeOnSelect() ?? this.settings.config.closeOnSelect;
@@ -108,6 +119,10 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   /** Called by the overlay when it detaches for any reason (e.g. scrolled away). */
   protected onDetach(): void {
     this.popup.onDetach();
+  }
+
+  protected onBackdropClick(): void {
+    this.popup.onBackdropClick();
   }
 
   protected onOutsideClick(event: MouseEvent): void {

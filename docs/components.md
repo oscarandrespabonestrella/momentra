@@ -53,6 +53,7 @@ Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normali
 | `selectionView` | `'day' \| 'month' \| 'year'` | What is selected (default `'day'`). With `'month'`/`'year'` it is a month or year picker with a text field: the value is the first day of the period, the text pattern is the locale's date pattern without the day (and month), e.g. `MM/yyyy` or `yyyy` (`yyyy-MM` is accepted too), unless `format` is set, and `min`/`max` are checked per period. `disabledDates` only applies to days. |
 | `startView` | `'day' \| 'month' \| 'year' \| 'decade'` | View the popup opens in (default: the selection view). Coarser views drill down; a view finer than `selectionView` is ignored. |
 | `closeOnSelect` | `boolean` | Close after picking (default global `true`). |
+| `touchUi` | `boolean \| 'auto'` | Shows the popup as a bottom sheet over a backdrop, with 44px cells (`--mtr-touch-cell-size`); a click on the backdrop closes it. `'auto'` uses it on a coarse pointer with a viewport up to 640px wide, checked when the popup opens. Default global `false`. Also on the time, date-time and range pickers. |
 | `showActions` | `boolean` | *Cancel* and *Set* buttons in the popup (default `false`). A pick, or *Today*, is then pending and shown as selected; the value changes only on *Set*. *Cancel*, `Escape` and an outside click discard it. `closeOnSelect` does not apply. |
 | `openOn` | `'toggle' \| 'click' \| 'focus'` | What opens the popup besides the toggle button and `Alt+↓`: nothing else (`'toggle'`, default global), clicking the field, or focusing or clicking it. A popup opened from the field keeps focus in the field, so typing still works; `Alt+↓` then moves focus into it, and tabbing away closes it. Returning focus to the field (after `Escape` or a selection) does not reopen it. Also on the time, date-time and range pickers. |
 | `open` (model) | `boolean` | Popup state. Writing it from the host goes through the same checks as the toggle button: a disabled or read-only field does not open (the binding is set back to `false`), and `opened`/`closed` are emitted. The popup also closes when the field becomes disabled or read-only. |
@@ -74,7 +75,7 @@ Value: a `TDate` whose **time of day** is the time. Its date part is the previou
 | `min`, `max` | `TDate` | Time-of-day limits (the date part is ignored). |
 | `baseDate` | `TDate` | Date for values created from scratch (default today). |
 
-The popup has `listbox` columns; `↑`/`↓`/`Home`/`End` change *and* select, `←`/`→` move between columns. *Now* snaps the current time to the steps; *Done* closes. Keyboard stepping in the text input moves minutes (`Shift` hours, `Ctrl` seconds). Inherits `open`, `openOn`, `opened`, `closed`, `placeholder`, `showClear`, `openPopup()`, `closePopup()`, `focus()`, `blur()`.
+The popup has `listbox` columns; `↑`/`↓`/`Home`/`End` change *and* select, `←`/`→` move between columns. *Now* snaps the current time to the steps; *Done* closes. Keyboard stepping in the text input moves minutes (`Shift` hours, `Ctrl` seconds). Inherits `open`, `openOn`, `touchUi`, `opened`, `closed`, `placeholder`, `showClear`, `openPopup()`, `closePopup()`, `focus()`, `blur()`.
 
 ## `mtr-datetime-picker`
 
@@ -136,6 +137,7 @@ Value: `DateRange<TDate>` = `{ start: TDate | null; end: TDate | null }` (both l
 | `cellTemplate`, `showToday`, `showClear`, `closeOnSelect`, `initialDate` | | As elsewhere. |
 | `open` (model), `opened`, `closed` | | Popup state and events; `[(open)]` behaves as on `mtr-date-picker` (guarded, emits events, reverts when refused). |
 | `openOn` | `'toggle' \| 'click' \| 'focus'` | As on the date picker; applies to both inputs. |
+| `touchUi` | `boolean \| 'auto'` | As on the date picker. |
 | `openPopup()`, `closePopup(restoreFocus?)`, `focusStart()` (alias `focus()`), `focusEnd()`, `blur()` | methods | |
 
 Selecting: the first click sets `start` (the value becomes an **incomplete range**, reported as `mtrRangeIncomplete`); the second click on or after `start` completes it; a click before `start` restarts it; a click after a complete range starts a new one. Hovering or keyboard-focusing days previews the range. While the end is chosen, days that would break the length limits are disabled.
@@ -162,6 +164,7 @@ Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter,
 | `showClearButton` | `boolean` | `true` | |
 | `closeOnSelect` | `boolean` | `true` | Date picker and range picker. |
 | `openOn` | `'toggle' \| 'click' \| 'focus'` | `'toggle'` | What opens a picker's popup besides its toggle button. |
+| `touchUi` | `boolean \| 'auto'` | `false` | Picker popups as bottom sheets (`'auto'`: small touch screens). |
 | `fixedWeeks` | `boolean` | `false` | Always six weeks in the day view. |
 | `validationMessages` | `Partial<MomentraValidationMessages>` | — | Message templates. |
 

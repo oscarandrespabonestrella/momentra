@@ -68,6 +68,7 @@ export class DateRangePage {
     ['cellTemplate / showToday / showClear / closeOnSelect / initialDate', '…', 'As elsewhere.'],
     ['open (model) / opened / closed', '…', 'Popup state.'],
     ['openOn', "'toggle' | 'click' | 'focus'", 'As on the date picker; both inputs.'],
+    ['touchUi', "boolean | 'auto'", 'Bottom sheet over a backdrop (as on the date picker).'],
     ['openPopup() / closePopup() / focusStart() (focus()) / focusEnd() / blur()', 'methods', 'Programmatic control.'],
     ...COMMON,
   ];

@@ -21,6 +21,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
+- **`touchUi`** on the date, time, date-time and range pickers (and globally): the popup becomes a bottom sheet across the viewport over a backdrop, with 44px cells (new `--mtr-touch-cell-size` property); a click on the backdrop closes it. `'auto'` uses it on a coarse pointer with a viewport up to 640px wide, checked when the popup opens. New `MtrTouchUi` type. Needs the CDK overlay styles (`@angular/cdk/overlay-prebuilt.css`) for the backdrop, like any CDK overlay.
 - **`showActions`** on `mtr-date-picker`: *Cancel* and *Set* buttons in the popup. A pick (or *Today*) is pending and shown as selected until *Set*; *Cancel*, `Escape` and an outside click discard it, and the form never sees the pending value.
 - **Month and year pickers with a text field**: `selectionView="month" | "year"` on `mtr-date-picker`. The text pattern is the locale's date pattern without the day (and month), e.g. `MM/yyyy`, `MM.yyyy`, `yyyy年M月`, `yyyy` (`yyyy-MM` is also accepted), the popup opens on months or years, the value is the first day of the period (values written by the form are normalized to it), arrow keys step by month or year, and `min`/`max` are checked per period. New `periodPattern()` and `validatePeriod()` helpers and `MtrSelectionView` type.
 - **`startView`** on `mtr-date-picker`: the calendar view the popup opens in (`'day'`, `'month'`, `'year'`, `'decade'`), e.g. a birth-date picker that starts on decades.

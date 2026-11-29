@@ -48,6 +48,33 @@
     @include mtr.dark-tokens;
   }
 
+  // touchUi: a bottom sheet across the viewport. `position: fixed` works because the overlay pane gets
+  // no transform in touch mode (no offsets, no push).
+  .mtr-popup.mtr-touch {
+    --mtr-cell-size: var(--mtr-touch-cell-size, 44px);
+    --mtr-cell-height: var(--mtr-touch-cell-size, 44px);
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 85vh;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    border-width: 1px 0 0;
+    border-radius: calc(var(--_mtr-radius) + 8px) calc(var(--_mtr-radius) + 8px) 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    > * {
+      max-width: 100%;
+    }
+
+    .mtr-popup-footer {
+      align-self: stretch;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
     .mtr-popup[data-mtr-theme='auto'] {
       @include mtr.dark-tokens;

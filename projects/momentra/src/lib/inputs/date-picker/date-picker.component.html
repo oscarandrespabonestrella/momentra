@@ -50,7 +50,10 @@
   [cdkConnectedOverlayOrigin]="shell().element"
   [cdkConnectedOverlayOpen]="isOpen()"
   [cdkConnectedOverlayPositions]="positions()"
-  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayPush]="!popupTouch()"
+  [cdkConnectedOverlayHasBackdrop]="popupTouch()"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-dark-backdrop"
+  (backdropClick)="onBackdropClick()"
   [cdkConnectedOverlayViewportMargin]="8"
   (overlayOutsideClick)="onOutsideClick($event)"
   (overlayKeydown)="onOverlayKeydown($event)"
@@ -59,6 +62,7 @@
 >
   <div
     class="mtr-popup"
+    [class.mtr-touch]="popupTouch()"
     [attr.dir]="popupDir()"
     role="dialog"
     aria-modal="true"

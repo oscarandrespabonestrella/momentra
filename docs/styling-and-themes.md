@@ -50,6 +50,7 @@ Override any of these on `:root` (or `body`):
 | `--mtr-spacing` | `12px` | | Calendar padding unit |
 | `--mtr-cell-size` | `38px` | | Calendar column width |
 | `--mtr-cell-height` | `34px` | | Calendar cell height |
+| `--mtr-touch-cell-size` | `44px` | | Cell width and height in `touchUi` bottom sheets |
 | `--mtr-field-width` | `14rem` (time `12rem`, date-time `18rem`, range `22rem`) | | Width of the input fields (all are `inline-block`, capped at 100% of the container). Set `width: 100%` on a field's host element to make it fill its container. |
 | `--mtr-spinner-width` | `26px` | | Up/down spinner buttons |
 | `--mtr-infinite-width` / `--mtr-infinite-height` / `--mtr-infinite-rail-width` | `auto` / `300px` / `76px` | | `mtr-infinite-calendar` sizing |
