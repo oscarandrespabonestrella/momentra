@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { MomentraFormControl } from '../../core/forms/momentra-form-control';
-import { parseWithFallbacks } from '../../core/utils/parse-text';
+import { canTypeMoreDigits, parseWithFallbacks } from '../../core/utils/parse-text';
 import { tokenizePattern } from '../../formatting/format-pattern';
 
 /** A field of the pattern (year, month, hour, ...) and where it sits in the displayed text. */
@@ -31,8 +31,10 @@ interface TextSegment {
  * Shared behaviour of the text-based controls (date input, date/time/time pickers): the text the
  * user types is parsed against a pattern, and the parsed date is the control's value.
  *
- * - While typing, a successfully parsed value is emitted immediately; unparsable text emits `null`
- *   and the control reports a `mtrInvalidDate` (or `mtrInvalidTime`) error, so forms see it.
+ * - While typing, a parsed value is emitted once it is complete: when no digit typed at the caret
+ *   could still turn it into another date (`2026-11-2` waits, `2026-11-28` is emitted). An
+ *   incomplete value is emitted on blur, `Enter` or when the popup opens. Unparsable text emits
+ *   `null` at once and the control reports a `mtrInvalidDate` (or `mtrInvalidTime`) error.
  * - On blur / `Enter` the text is reformatted to the canonical pattern.
  * - `ArrowUp`/`ArrowDown` step the segment under the caret (day, month, year, hour, minute...).
  */
@@ -83,6 +85,8 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   protected readonly parseErrorKey: 'mtrInvalidDate' | 'mtrInvalidTime' = 'mtrInvalidDate';
 
   private typing = false;
+  /** Text that parses but could still change with another digit; committed by {@link commitText}. */
+  private pendingText: string | null = null;
   private readonly textInjector = inject(Injector);
   private readonly fieldEl = viewChild<ElementRef<HTMLInputElement>>('field');
 
@@ -122,6 +126,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
 
   protected override applyExternalValue(value: unknown): void {
     this.typing = false;
+    this.pendingText = null;
     this.parseFailed.set(false);
     this.value.set(this.readExternalValue(value));
     this.syncText();
@@ -170,25 +175,45 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
     }
   }
 
-  /** Handles raw text typed by the user. */
-  protected onInput(text: string): void {
+  private parseText(text: string): TDate | null {
+    return parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
+      formats: this.parseFormats() ?? this.settings.config.parseFormats,
+      base: this.parseBase(),
+    });
+  }
+
+  /**
+   * Handles raw text typed by the user. `caret` is the caret position after the edit (default: the
+   * end); a value that another digit there could still change is held back until {@link commitText}.
+   */
+  protected onInput(text: string, caret?: number | null): void {
     this.typing = true;
+    this.pendingText = null;
     this.text.set(text);
     if (text.trim() === '') {
       this.parseFailed.set(false);
       this.commit(null);
       return;
     }
-    const parsed = parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
-      formats: this.parseFormats() ?? this.settings.config.parseFormats,
-      base: this.parseBase(),
-    });
+    const parsed = this.parseText(text);
     this.parseFailed.set(parsed === null);
+    if (parsed !== null && canTypeMoreDigits(text, caret, (candidate) => this.parseText(candidate) !== null)) {
+      this.pendingText = text;
+      return;
+    }
     this.commit(parsed);
   }
 
-  /** Reformats valid text to the canonical pattern; leaves unparsable text for the user to fix. */
+  /**
+   * Commits a held-back value and reformats valid text to the canonical pattern; leaves unparsable
+   * text for the user to fix.
+   */
   protected commitText(): void {
+    if (this.pendingText !== null) {
+      const parsed = this.parseText(this.pendingText);
+      this.pendingText = null;
+      this.commit(parsed);
+    }
     this.typing = false;
     if (!this.parseFailed()) {
       this.syncText();
@@ -205,6 +230,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
       return;
     }
     this.typing = false;
+    this.pendingText = null;
     this.parseFailed.set(false);
     this.commit(null);
     this.text.set('');
@@ -220,6 +246,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   /** Sets the value from a non-text source (popup selection, stepping). */
   protected setFromUi(date: TDate | null): void {
     this.typing = false;
+    this.pendingText = null;
     this.parseFailed.set(false);
     this.commit(date);
     this.syncText();
@@ -354,6 +381,9 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
     }
     if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !event.altKey) {
       event.preventDefault();
+      if (this.pendingText !== null) {
+        this.commitText(); // step from the date the user typed, not the previous value
+      }
       if (!event.shiftKey && !event.ctrlKey && !event.metaKey && this.stepActiveSegment(event.key === 'ArrowUp' ? 1 : -1)) {
         return;
       }

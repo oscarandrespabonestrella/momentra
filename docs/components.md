@@ -181,3 +181,5 @@ Precedence for the effective locale of a component: component inputs → global 
 | `dateSelect`, `dateHover`, `activeDateChange` | `mtr-calendar` |
 
 Changes to a control's value are also delivered through Angular Forms (`valueChanges`, `ngModelChange`).
+
+Typed text reaches the value once it is complete: while the user types, a date is emitted only when no further digit at the caret could turn it into another date. `2026-11-2` waits, because it may become `2026-11-28`. `2026-11-28` and `2026-02-3` (there is no 30 February) are emitted at once. A date held back this way is emitted on blur, on `Enter` or when the popup opens. The same holds for each edge of the range picker.
