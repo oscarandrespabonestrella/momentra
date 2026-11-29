@@ -5,7 +5,7 @@
 **[Documentation and live demos](https://oscarandrespabonestrella.github.io/momentra/)** · [GitHub](https://github.com/oscarandrespabonestrella/momentra)
 
 ```bash
-npm install @momentra/angular @angular/cdk
+npm install @momentra/angular@next @angular/cdk
 ```
 
 ```ts
@@ -29,7 +29,7 @@ Optional entry points: `@momentra/angular/date-fns` and `@momentra/angular/luxon
 
 Peer dependencies: `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/cdk` (`^22.3.0`).
 
-Status: pre-release, published to the `next` dist-tag (`npm i @momentra/angular@next`). Tested in jsdom and checked by hand in Chromium; not yet in Firefox or Safari or with screen readers.
+Status: pre-release, published to the `next` dist-tag (`npm i @momentra/angular@next`); without a tag, npm installs the older `latest` pre-release. Tested in jsdom and checked by hand in Chromium; not yet in Firefox or Safari or with screen readers.
 
 - [Documentation site](https://oscarandrespabonestrella.github.io/momentra/) with live demos of every component
 - [Repository and full README](https://github.com/oscarandrespabonestrella/momentra#readme), including known limitations
