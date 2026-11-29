@@ -13,6 +13,17 @@ provideMomentra({ locale: 'es-ES' });                 // global
 <mtr-date-picker [locale]="myLocale" />               <!-- or a locale object -->
 ```
 
+### Switching the language at runtime
+
+`MomentraSettings.locale` is a writable signal, seeded from `provideMomentra({ locale })`. Setting it switches every component that has no `locale` input of its own: labels, names, formats and placeholders update, and typed dates are reformatted.
+
+```ts
+const settings = inject(MomentraSettings);
+settings.locale.set('fr-FR'); // e.g. from a language menu
+```
+
+The other global options (formats, first day of the week, …) stay as configured; per-component inputs still win.
+
 A locale code is resolved in this order: locales registered with `provideMomentra({ locales })` → built-in `en-US` and `es-ES` → derived from `Intl` for any other tag.
 
 ### What `Intl`-derived locales provide

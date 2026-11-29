@@ -62,7 +62,7 @@ With the P0 fixes in place, including the multiview and infinite calendars, whic
 2. ~~No right-to-left support~~ **Fixed** on branch `fix/rtl-support`: mirrored ←/→ in every grid and time list, popups copy their field's direction, logical CSS, flipped chevrons (§0b).
 3. **Parsing is strict but rigid:** one pattern, no ISO fallback when pasting, no mask. Segment stepping helps keyboard editing, though.
 4. **The input is announced as a combo box but ↑/↓ edit the date.** Segment stepping makes this more deliberate, but the conflict with what the role promises remains.
-5. **Smaller defects:** ~~the `open` model bypasses the open/close guards~~ (fixed on `fix/open-model`); ~~derived locales mix English UI strings with localized names~~ (fixed on `feat/locale-packs` for fr/de/it/pt/es-*); the global locale can't be changed at runtime (theme now can); ~~ranges may span disabled days~~ (fixed on `feat/no-disabled-in-range` via `allowDisabledInRange`).
+5. **Smaller defects:** ~~the `open` model bypasses the open/close guards~~ (fixed on `fix/open-model`); ~~derived locales mix English UI strings with localized names~~ (fixed on `feat/locale-packs` for fr/de/it/pt/es-*); ~~the global locale can't be changed at runtime~~ (fixed on `feat/runtime-locale`); ~~ranges may span disabled days~~ (fixed on `feat/no-disabled-in-range` via `allowDisabledInRange`).
 6. **Three separate grid implementations** (calendar, multiview, infinite): the range-selection defect had to be fixed three times, and the next accessibility or keyboard fix will too, unless they share cell markup.
 
 **Verdict:** with the P0 fixes it's a credible single-date, range and multi-month picker for LTR and RTL Reactive/Template forms, and it is now competitive with PrimeNG and NG-ZORRO on multi-month ranges. It still trails Material, Kendo and Syncfusion on RTL, input formats and masking.
@@ -169,7 +169,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | Time zones (date-only) | FULL | Unchanged. [V-test] |
 | Normalizing written values | **FULL** (fixed on `feat/date-value-formats`) | `readDateValue` normalizes every written value to the start of its day (`core/forms/date-value.ts`). [V-test] `date-value.spec.ts` |
 | DST | FULL, with a test gap | Zones where midnight itself doesn't exist are missing from `test:tz`. |
-| **Δ** Runtime global changes | PARTIAL | `MomentraSettings.theme` is a writable signal, so the theme switches live (`momentra-settings.ts:32`). The global **locale** is still frozen at bootstrap (`:27`). |
+| **Δ** Runtime global changes | **FULL** for theme and locale (`feat/runtime-locale`) | `MomentraSettings.theme` and `MomentraSettings.locale` are writable signals; locale resolution reads the signal, so components without a `locale` input re-render. Other global options (formats, first day) stay static. [V-test] `runtime-locale.spec.ts` |
 
 ### G. Accessibility
 
@@ -300,7 +300,7 @@ Sources:
 | P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
 | P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | ✅ fixed on `feat/date-value-formats` (`valueFormat: 'date' \| 'iso' \| 'utc-date'`; `test:tz` now also covers America/Santiago) | – |
-| P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | i18n | M |
+| P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | ✅ fixed on `feat/runtime-locale` | – |
 | P2 | Range picker on top of `MomentraPopupControl` | ✅ fixed on `refactor/popup-controller` (shared `PopupController`, composition rather than inheritance because the range picker has two fields) | – |
 | P3 | Week numbers, mask, header/footer templates, `panelClass`, year pivot, `min > max` warning, `showToday` transform, Ctrl+↓ | Polish | S–L |
 
@@ -351,7 +351,7 @@ Still missing:
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
 2. Unify the grid implementations so accessibility fixes land once (P2).
-3. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode, runtime locale (P2).
+3. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode (P2).
 4. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
 5. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
 6. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).
@@ -374,4 +374,4 @@ Still missing:
 2. **Unverified assistive-technology behaviour**: jsdom axe passes don't show that announcements work.
 3. **The forms bridge depends on `NgControl.events`** (Angular 18 and later; the peer dependency is ^22, so fine today). It's resolved lazily in `ngDoCheck`, so any future change to how controls are attached should keep `forms-state.spec.ts` green.
 4. **Date/time edge cases**: non-normalized external values, UTC-midnight strings, DST midnight gaps, SSR versus client `today()`. None are tested.
-5. **Global config frozen apart from `theme`**: making locale and formats runtime-switchable later is an API change, best done before 1.0.
+5. **Global formats frozen at bootstrap** (theme and locale are now signals): making formats or the first day runtime-switchable later is an API change, best done before 1.0.
