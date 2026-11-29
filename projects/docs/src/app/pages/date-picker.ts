@@ -41,6 +41,13 @@ import { Demo } from '../demo';
       </ng-template>
     </doc-demo>
 
+    <h2>Open on focus or click</h2>
+    <p><code>openOn="focus"</code> opens the popup when the field gets focus, <code>openOn="click"</code> when it is clicked. Focus stays in the field so you can keep typing; <code>Alt+↓</code> moves it into the calendar, <code>Alt+↑</code> or <code>Escape</code> closes.</p>
+    <doc-demo [code]="openOnCode">
+      <mtr-date-picker ariaLabel="Opens on focus" openOn="focus" />
+      <mtr-date-picker ariaLabel="Opens on click" openOn="click" />
+    </doc-demo>
+
     <h2>Open state and events</h2>
     <doc-demo [code]="eventsCode">
       <mtr-date-picker ariaLabel="Events" [(open)]="open" (opened)="log('opened')" (closed)="log('closed')" />
@@ -66,10 +73,13 @@ export class DatePickerPage {
   readonly disabledCode = `<mtr-date-picker [min]="start" [max]="end" [disabledDates]="d => d.getDay() % 6 === 0" />`;
   readonly cellCode = `<mtr-date-picker [cellTemplate]="cell" />
 <ng-template #cell let-ctx>{{ ctx.$implicit.label }}</ng-template>`;
+  readonly openOnCode = `<mtr-date-picker openOn="focus" />
+<mtr-date-picker openOn="click" />`;
   readonly eventsCode = `<mtr-date-picker [(open)]="open" (opened)="..." (closed)="..." />`;
   readonly api = [
     ['value (model)', 'TDate | null', 'Selected date.'],
     ['open (model)', 'boolean', 'Popup state.'],
+    ['openOn', "'toggle' | 'click' | 'focus'", 'What else opens the popup: nothing (default), a click on the field, or focus. Focus stays in the field.'],
     ['format / placeholder', 'string', 'As in DateInput.'],
     ['min / max', 'TDate', 'Bounds.'],
     ['disabledDates', '(d) => boolean | TDate[]', 'Unselectable days.'],
@@ -77,7 +87,7 @@ export class DatePickerPage {
     ['initialDate', 'TDate', 'Month shown when empty.'],
     ['cellTemplate', 'TemplateRef<MtrCellContext>', 'Custom day content.'],
     ['opened / closed', 'output', 'Popup events.'],
-    ['openPopup() / closePopup(restoreFocus?) / focusInput()', 'methods', 'Programmatic control.'],
+    ['openPopup() / closePopup(restoreFocus?) / focusInput() / focus() / blur()', 'methods', 'Programmatic control.'],
     ...COMMON,
   ];
 }

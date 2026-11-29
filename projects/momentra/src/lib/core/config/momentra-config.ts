@@ -31,6 +31,12 @@ export interface MomentraConfig {
   showClearButton: boolean;
   /** Close popups right after a selection is made (date picker and range picker). */
   closeOnSelect: boolean;
+  /**
+   * What opens a picker's popup besides its toggle button and `Alt+ArrowDown`: `'toggle'` (nothing
+   * else, the default), `'click'` (clicking the text field) or `'focus'` (focusing or clicking it).
+   * Popups opened from the field keep focus in it, so typing still works.
+   */
+  openOn?: MtrPopupOpenOn;
   /** Always render 6 weeks in the day view so the popup height never changes. */
   fixedWeeks: boolean;
   /** Overrides validation message templates, on top of those of the active locale. */
@@ -58,6 +64,9 @@ export interface MomentraConfig {
    */
   valueFormat?: DateValueFormat;
 }
+
+/** What opens a picker's popup besides its toggle button; see {@link MomentraConfig.openOn}. */
+export type MtrPopupOpenOn = 'toggle' | 'focus' | 'click';
 
 export const DEFAULT_MOMENTRA_CONFIG: Readonly<MomentraConfig> = Object.freeze({
   locale: 'en-US',

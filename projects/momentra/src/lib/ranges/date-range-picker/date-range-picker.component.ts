@@ -31,7 +31,7 @@ import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/
 import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
 import { parseWithFallbacks } from '../../core/utils/parse-text';
-import { PopupController } from '../../inputs/shared/popup-controller';
+import { PopupController, type MtrPopupOpenOn } from '../../inputs/shared/popup-controller';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
 type Edge = 'start' | 'end';
@@ -116,6 +116,13 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   readonly closeOnSelect = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
   });
+  /**
+   * What opens the popup besides the toggle button and `Alt+ArrowDown`: `'toggle'` (nothing else),
+   * `'click'` (clicking either input) or `'focus'` (focusing or clicking one). A popup opened from an
+   * input keeps focus in it. Defaults to the global `openOn`, else `'toggle'`.
+   */
+  readonly openOn = input<MtrPopupOpenOn | null | undefined>(undefined);
+  private readonly effectiveOpenOn = computed<MtrPopupOpenOn>(() => this.openOn() ?? this.settings.config.openOn ?? 'toggle');
   /** Month to show when the popup opens with no value. Defaults to today. */
   readonly initialDate = input<TDate | null | undefined>(null);
 
@@ -136,6 +143,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     opened: this.opened,
     closed: this.closed,
     interactive: this.isInteractive,
+    openOn: this.effectiveOpenOn,
     popupId: this.popupId,
     anchor: () => this.shell().element,
     beforeOpen: () => {
@@ -150,6 +158,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.markTouched();
     },
     restoreFocus: () => this.focusStart(),
+    focusPopup: () => this.calendar()?.focusActiveCell(),
   });
   /** The popup's actual state. */
   protected readonly isOpen = this.popup.isOpen;
@@ -432,7 +441,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     this.hoverDate.set(null);
     this.markTouched();
     this.closePopup();
-    this.focusStart();
+    this.popup.focusFieldQuietly();
   }
 
   // ----------------------------------------------------------------- popup
@@ -450,8 +459,28 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   /** Moves focus to the start input. */
-  focusStart(): void {
-    this.shell().element.querySelector<HTMLInputElement>('input')?.focus();
+  focusStart(options?: FocusOptions): void {
+    this.inputs()[0]?.focus(options);
+  }
+
+  /** Moves focus to the start input (same as {@link focusStart}). */
+  focus(options?: FocusOptions): void {
+    this.focusStart(options);
+  }
+
+  /** Moves focus to the end input. */
+  focusEnd(options?: FocusOptions): void {
+    this.inputs()[1]?.focus(options);
+  }
+
+  /** Removes focus from whichever input has it. */
+  blur(): void {
+    const active = this.shell().element.ownerDocument.activeElement;
+    this.inputs().find((input) => input === active)?.blur();
+  }
+
+  private inputs(): HTMLInputElement[] {
+    return Array.from(this.shell().element.querySelectorAll<HTMLInputElement>('input.mtr-input'));
   }
 
   protected togglePopup(): void {
@@ -459,6 +488,9 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   protected onAttach(): void {
+    if (!this.popup.focusOnAttach) {
+      return; // opened from an input (`openOn`): focus stays there
+    }
     afterNextRender(() => this.calendar()?.focusActiveCell(), { injector: this.injector });
   }
 

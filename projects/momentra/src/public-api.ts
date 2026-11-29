@@ -16,6 +16,7 @@ export {
   DEFAULT_MOMENTRA_CONFIG,
   type MomentraConfig,
   type MomentraTheme,
+  type MtrPopupOpenOn,
 } from './lib/core/config/momentra-config';
 export { MOMENTRA_CONFIG, MOMENTRA_DATE_ADAPTER, MOMENTRA_LOCALES } from './lib/core/tokens/tokens';
 export { MomentraSettings, type LocaleOverrides } from './lib/core/services/momentra-settings';

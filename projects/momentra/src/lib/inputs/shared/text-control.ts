@@ -108,6 +108,16 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
     });
   }
 
+  /** Moves focus to the text field. */
+  focus(options?: FocusOptions): void {
+    this.fieldEl()?.nativeElement.focus(options);
+  }
+
+  /** Removes focus from the text field. */
+  blur(): void {
+    this.fieldEl()?.nativeElement.blur();
+  }
+
   // ----------------------------------------------------------------- forms plumbing
 
   protected override applyExternalValue(value: unknown): void {

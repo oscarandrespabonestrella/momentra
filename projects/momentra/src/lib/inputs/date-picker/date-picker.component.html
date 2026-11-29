@@ -1,4 +1,5 @@
 <mtr-field
+  (focusout)="onFieldFocusout($event)"
   [theme]="effectiveTheme()"
   [invalid]="invalid()"
   [disabled]="isDisabled()"
@@ -31,6 +32,8 @@
     [attr.aria-describedby]="errorMessageList().length ? errorsId : null"
     (input)="onInput(field.value)"
     (keydown)="onKeydown($event)"
+    (focus)="onFieldFocus()"
+    (click)="onFieldClick()"
     (blur)="onBlur()"
   />
 </mtr-field>

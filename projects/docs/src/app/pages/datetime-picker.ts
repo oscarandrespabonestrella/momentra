@@ -53,6 +53,7 @@ export class DateTimePickerPage {
     ['min / max', 'TDate', 'Exact date-times.'],
     ['disabledDates / cellTemplate / showToday / initialDate', '…', 'As in DatePicker.'],
     ['open (model) / opened / closed', '…', 'Popup state; closeOnSelect does not apply.'],
+    ['openOn', "'toggle' | 'click' | 'focus'", 'As on the date picker.'],
     ...COMMON,
   ];
 }

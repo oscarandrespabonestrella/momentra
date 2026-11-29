@@ -168,6 +168,9 @@ export class MtrTimeSelector<TDate = Date> {
   }
 
   protected onKeydown(event: KeyboardEvent, column: TimeColumn): void {
+    if (event.altKey) {
+      return; // Alt+↑ closes the popup
+    }
     const target = event.target as HTMLElement;
     const enabled = column.options.filter((o) => !o.disabled);
     const focusedValue = Number(target.dataset['value']);

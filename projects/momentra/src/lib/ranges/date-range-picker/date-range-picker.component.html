@@ -1,4 +1,5 @@
 <mtr-field
+  (focusout)="popup.onFieldFocusout($event)"
   [theme]="effectiveTheme()"
   [invalid]="invalid()"
   [disabled]="isDisabled()"
@@ -36,6 +37,8 @@
       [attr.aria-describedby]="errorMessageList().length ? errorsId : null"
       (input)="onTextInput('start', startField.value)"
       (keydown)="onInputKeydown($event)"
+      (focus)="popup.onFieldFocus()"
+      (click)="popup.onFieldClick()"
       (blur)="onInputBlur()"
     />
     <span class="mtr-separator" aria-hidden="true">–</span>
@@ -56,6 +59,8 @@
       [attr.aria-describedby]="errorMessageList().length ? errorsId : null"
       (input)="onTextInput('end', endField.value)"
       (keydown)="onInputKeydown($event)"
+      (focus)="popup.onFieldFocus()"
+      (click)="popup.onFieldClick()"
       (blur)="onInputBlur()"
     />
     <!-- Edge names referenced by aria-labelledby (hidden elements still name what references them). -->

@@ -104,7 +104,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 
 | Requirement | Status | Evidence | Tests |
 | --- | --- | --- | --- |
-| Programmatic `focus()` | PARTIAL | `focusInput()` is public (`inputs/shared/popup-control.ts:65`); the range picker has only `focusStart()` (`date-range-picker.component.ts:397`). | Indirect [V-test] |
+| Programmatic `focus()` | **FULL** (`feat/open-on-and-focus`) | `focus()`/`blur()` on `MomentraTextControl` (every text control and picker); the range picker adds `focusEnd()` and `blur()`. | [V-test] `open-on.spec.ts` |
 | Programmatic `blur()` | MISSING | – | – |
 | Open on input focus or click | MISSING | No option; the input binds only `input`, `keydown` and `blur` (`date-picker.component.html:36-38`). | – |
 | Programmatic `open()`/`close()` | **FULL** (fixed on `fix/open-model`) | `openPopup()`/`closePopup()` are guarded, and `[(open)]` now goes through them: a separate `isOpen` state drives the overlay; an effect routes host writes through the guarded methods, reverts the binding when opening is refused, and closes the popup when the field stops being interactive (`popup-control.ts`, range picker likewise). [V-test] `inputs/shared/open-model.spec.ts`; Chromium (docs "Open state and events" demo). |
@@ -121,7 +121,7 @@ Status: **FULL** = FULLY_SUPPORTED, **PARTIAL** = PARTIALLY_SUPPORTED, **MISSING
 | --- | --- | --- | --- |
 | Arrows / Home / End / PageUp / PageDown (+Shift) | **FULL (LTR and RTL)** | `moveFocus` (`core/utils/calendar-engine.ts:287`); ←/→ are mapped through `logicalArrowKey` (`core/utils/direction.ts`) in `mtr-calendar`, multiview and infinite calendars. [V-test] `testing/rtl.spec.ts`, checked in Chromium. **Δ** ↑/↓ in the month view now move 4 cells, matching the new 4-column layout. | [V-test] |
 | Enter/Space select, Escape, Alt+↓ | FULL | Native buttons; `popup-control.ts:103`. | [V-test] |
-| Alt+↑ closes; Ctrl+↓ drills down | MISSING | Only Ctrl+↑ (`calendar.component.ts:224`). | – |
+| Alt+↑ closes; Ctrl+↓ drills down | PARTIAL | Alt+↑ closes from the field or the popup (`feat/open-on-and-focus`, `popup-controller.ts`). Ctrl+↓ is still missing; only Ctrl+↑ (`calendar.component.ts`). | [V-test] `open-on.spec.ts` |
 | Focus stays inside min/max | FULL | `clampToRules` (`calendar-engine.ts:369`). | [V-test] |
 | **Δ** ↑/↓ in the text input | PARTIAL / UX | They now step the **segment under the caret** (`text-control.ts:328`), and Shift/Ctrl fall back to month/year stepping (`:202`). Optional spinner buttons are labelled "Increase"/"Decrease", have `tabindex="-1"` and are pointer-only by design. This is still at odds with `role="combobox"` (§4). | [V-test] `extended-calendars.spec` |
 
@@ -198,8 +198,8 @@ See §6.
 2. ~~**The `open` model bypasses the guards**~~ **Fixed** on `fix/open-model`.
 3. **Outside click drops focus to `<body>`** when it was inside the popup.
 4. ~~**RTL**~~: **fixed** (§0b).
-5. **Range popup:** focus doesn't cross between the two months; closing always focuses the start input; there is no `focusEnd()` and no Alt+↑.
-6. **Missing conveniences:** `openOnFocus`/`openOnClick`, `focus()`/`blur()` under standard names, Ctrl+↓. Open-on-focus is a common request (see the sources in §7).
+5. **Range popup:** focus doesn't cross between the two months; closing always focuses the start input; there is no `focusEnd()` and no Alt+↑ (`focusEnd()` and Alt+↑ added on `feat/open-on-and-focus`).
+6. **Missing conveniences:** ~~`openOnFocus`/`openOnClick`, `focus()`/`blur()` under standard names~~ (added as `openOn` and `focus()`/`blur()` on `feat/open-on-and-focus`), Ctrl+↓. Open-on-focus is a common request (see the sources in §7).
 
 ## 5. Date handling and validation analysis
 
@@ -271,7 +271,7 @@ Sources:
 
 ## 8. Missing features and technical debt
 
-**Missing features:** an input mask; `openOnFocus`/`openOnClick`; `focus()`/`blur()`; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Alt+↑; Ctrl+↓.
+**Missing features:** an input mask; `startView` and month/year popups with an input; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Ctrl+↓.
 
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
@@ -298,7 +298,7 @@ Sources:
 | P1 | `allowDisabledInRange` | ✅ fixed on `feat/no-disabled-in-range` | – |
 | P2 | Focus handover between the two range months | ✅ fixed on `fix/range-month-focus` | – |
 | P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
-| P2 | `openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑, `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
+| P2 | ~~`openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑~~ (✅ `feat/open-on-and-focus`), `startView`, month/year popups, actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | ✅ fixed on `feat/date-value-formats` (`valueFormat: 'date' \| 'iso' \| 'utc-date'`; `test:tz` now also covers America/Santiago) | – |
 | P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | ✅ fixed on `feat/runtime-locale` | – |
 | P2 | `allowDisabledInRange` for the multiview calendar's range mode | ✅ fixed on `feat/multiview-disabled-in-range` | – |
@@ -352,7 +352,7 @@ Still missing:
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
 2. Unify the grid implementations so accessibility fixes land once (P2).
-3. Developer-experience features: `openOn`, `focus()`/`blur()`, `startView`, an actions slot, a touch/adaptive mode (P2).
+3. Developer-experience features: `startView`, an actions slot, a touch/adaptive mode (P2).
 4. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
 5. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
 6. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).

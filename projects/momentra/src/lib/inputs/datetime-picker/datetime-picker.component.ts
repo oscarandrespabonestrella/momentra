@@ -3,12 +3,9 @@ import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
-  Injector,
   TemplateRef,
-  afterNextRender,
   booleanAttribute,
   computed,
-  inject,
   input,
   signal,
   viewChild,
@@ -50,7 +47,6 @@ import { MtrTimeSelector } from '../shared/time-selector.component';
   host: { class: 'mtr-datetime-picker', '[class.mtr-invalid]': 'invalid()', '[class.mtr-open]': 'open()' },
 })
 export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<TDate> {
-  private readonly injector = inject(Injector);
 
   /** Full date-time pattern. Overrides `dateFormat`, `timeFormat`, `hourFormat` and `showSeconds`. */
   readonly format = input<string | null | undefined>(undefined);
@@ -179,11 +175,15 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
     );
   }
 
-  protected onAttach(): void {
+  protected override onAttach(): void {
     this.previous = this.value();
     this.timeChosen.set(this.previous != null);
     this.tab.set('date');
-    afterNextRender(() => this.calendar()?.focusActiveCell(), { injector: this.injector });
+    super.onAttach();
+  }
+
+  protected override focusPopup(): void {
+    this.calendar()?.focusActiveCell();
   }
 
   protected onCalendarSelect(day: TDate): void {

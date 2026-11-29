@@ -1,6 +1,9 @@
 import { computed, effect, signal, untracked, type ModelSignal, type OutputEmitterRef, type Signal } from '@angular/core';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
+import type { MtrPopupOpenOn } from '../../core/config/momentra-config';
 import { directionOf, mirrorPositions } from '../../core/utils/direction';
+
+export type { MtrPopupOpenOn } from '../../core/config/momentra-config';
 
 /** Preferred popup positions: below the field, flipping above or aligning to the end edge when space is short. */
 export const POPUP_POSITIONS: ConnectedPosition[] = [
@@ -21,6 +24,8 @@ export interface PopupHost {
   readonly closed: OutputEmitterRef<void>;
   /** Whether the field accepts interaction (not disabled or read-only). */
   readonly interactive: Signal<boolean>;
+  /** What opens the popup besides the toggle button and `Alt+ArrowDown`. */
+  readonly openOn: Signal<MtrPopupOpenOn>;
   /** Id of the popup element, used to tell whether focus is inside it. */
   readonly popupId: string;
   /** The field the popup is anchored to. */
@@ -31,12 +36,14 @@ export interface PopupHost {
   afterClose?(): void;
   /** Moves focus back to the field. */
   restoreFocus(): void;
+  /** Moves focus into the open popup (its active cell or first control). */
+  focusPopup(): void;
 }
 
 /**
  * The popup behaviour shared by every picker: open/closed state, `[(open)]` routed through the same
  * checks as the toggle button, direction and anchor positions copied from the field, outside-click,
- * Escape and Alt+↓ handling. Create it in a field initializer (it registers effects).
+ * Escape, Alt+↓ / Alt+↑ handling and the `openOn` triggers (focus or click on the field). Create it in a field initializer (it registers effects).
  */
 export class PopupController {
   /** The popup's actual state; only {@link open} and {@link close} change it. */
@@ -47,6 +54,14 @@ export class PopupController {
    */
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly positions = computed(() => (this.dir() === 'rtl' ? POPUP_POSITIONS_RTL : POPUP_POSITIONS));
+
+  /**
+   * Whether focus should move into the popup once it is attached. `false` when it was opened by
+   * focusing or clicking the field (`openOn`), so the user can keep typing.
+   */
+  focusOnAttach = true;
+  /** Set while focus is returned to the field, so that focus does not reopen the popup. */
+  private returningFocus = false;
 
   constructor(private readonly host: PopupHost) {
     // Requests written to `[(open)]` by the host go through the guarded methods.
@@ -74,10 +89,12 @@ export class PopupController {
     });
   }
 
-  open(): void {
+  /** Opens the popup. `moveFocus` moves focus into it once attached (the toggle button, `Alt+↓`). */
+  open(moveFocus = true): void {
     if (!this.host.interactive() || this.isOpen()) {
       return;
     }
+    this.focusOnAttach = moveFocus;
     this.dir.set(directionOf(this.host.anchor()));
     this.host.beforeOpen?.();
     this.isOpen.set(true);
@@ -95,7 +112,47 @@ export class PopupController {
     this.host.afterClose?.();
     this.host.closed.emit();
     if (restoreFocus) {
+      this.focusFieldQuietly();
+    }
+  }
+
+  /** Moves focus to the field without letting `openOn: 'focus'` reopen the popup. */
+  focusFieldQuietly(): void {
+    this.returningFocus = true;
+    try {
       this.host.restoreFocus();
+    } finally {
+      this.returningFocus = false;
+    }
+  }
+
+  /** Focus landed on the field. */
+  onFieldFocus(): void {
+    if (this.host.openOn() === 'focus' && !this.returningFocus) {
+      this.open(false);
+    }
+  }
+
+  /** The field was clicked. */
+  onFieldClick(): void {
+    if (this.host.openOn() !== 'toggle') {
+      this.open(false);
+    }
+  }
+
+  /**
+   * Focus left an element of the field (`focusout` on the field shell). When it moves to another part
+   * of the page (not the popup, not the rest of the field) the popup closes, e.g. tabbing away from a
+   * popup opened on focus.
+   */
+  onFieldFocusout(event: FocusEvent | undefined): void {
+    const next = event?.relatedTarget as Node | null | undefined;
+    if (!this.isOpen() || !next || this.host.anchor().contains(next)) {
+      return;
+    }
+    const doc = this.host.anchor().ownerDocument;
+    if (!doc.getElementById(this.host.popupId)?.contains(next)) {
+      this.close();
     }
   }
 
@@ -119,7 +176,7 @@ export class PopupController {
   }
 
   onOverlayKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' || (event.key === 'ArrowUp' && event.altKey)) {
       event.preventDefault();
       event.stopPropagation();
       this.close(true);
@@ -127,7 +184,8 @@ export class PopupController {
   }
 
   /**
-   * Popup keys pressed in the field: `Escape` closes an open popup, `Alt+↓` opens it.
+   * Popup keys pressed in the field: `Escape` and `Alt+↑` close an open popup, `Alt+↓` opens it (or
+   * moves focus into it when it is already open).
    * Returns `true` when the key was handled.
    */
   handleFieldKeydown(event: KeyboardEvent): boolean {
@@ -139,7 +197,16 @@ export class PopupController {
     }
     if (event.key === 'ArrowDown' && event.altKey) {
       event.preventDefault();
-      this.open();
+      if (this.isOpen()) {
+        this.host.focusPopup();
+      } else {
+        this.open();
+      }
+      return true;
+    }
+    if (event.key === 'ArrowUp' && event.altKey) {
+      event.preventDefault();
+      this.close(true);
       return true;
     }
     return false;

@@ -37,6 +37,8 @@ A text input for a calendar date. Value: `TDate | null` (local start of day).
 | `valueFormat` | `'date' \| 'iso' \| 'utc-date'` | Form value: adapter date at local midnight (default), `yyyy-MM-dd` string, or `Date` at UTC midnight; default global. Also on `mtr-date-picker`, `mtr-calendar` and `mtr-date-range-picker`. See [Dates and time zones](dates-and-time-zones.md#value-formats-for-angular-forms). |
 | `showClear` | `boolean` | Clear button; default global (`true`). |
 
+Methods: `focus(options?)` and `blur()` move focus to and from the text field (on every text control and picker).
+
 Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normalizes the text. Typing an unparsable or impossible date sets `mtrInvalidDate` and emits `null`; the text is kept for correction.
 
 ## `mtr-date-picker`
@@ -49,11 +51,12 @@ Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normali
 | `showToday` | `boolean` | *Today* button (default global `true`). |
 | `initialDate` | `TDate` | Month to show when there is no value. |
 | `closeOnSelect` | `boolean` | Close after picking (default global `true`). |
+| `openOn` | `'toggle' \| 'click' \| 'focus'` | What opens the popup besides the toggle button and `Alt+↓`: nothing else (`'toggle'`, default global), clicking the field, or focusing or clicking it. A popup opened from the field keeps focus in the field, so typing still works; `Alt+↓` then moves focus into it, and tabbing away closes it. Returning focus to the field (after `Escape` or a selection) does not reopen it. Also on the time, date-time and range pickers. |
 | `open` (model) | `boolean` | Popup state. Writing it from the host goes through the same checks as the toggle button: a disabled or read-only field does not open (the binding is set back to `false`), and `opened`/`closed` are emitted. The popup also closes when the field becomes disabled or read-only. |
 | `opened`, `closed` | `void` | Popup events. |
-| `openPopup()`, `closePopup(restoreFocus?)`, `focusInput()` | methods | Programmatic control. |
+| `openPopup()`, `closePopup(restoreFocus?)`, `focusInput()`, `focus()`, `blur()` | methods | Programmatic control. |
 
-Keyboard: `Alt+↓` opens; `Escape` closes and returns focus to the input; arrow keys, `PageUp`/`PageDown`, `Home`/`End` navigate the calendar; `Enter`/`Space` select.
+Keyboard: `Alt+↓` opens (or moves focus into an open popup); `Escape` or `Alt+↑` closes and returns focus to the input; arrow keys, `PageUp`/`PageDown`, `Home`/`End` navigate the calendar; `Enter`/`Space` select.
 
 ## `mtr-time-picker`
 
@@ -68,7 +71,7 @@ Value: a `TDate` whose **time of day** is the time. Its date part is the previou
 | `min`, `max` | `TDate` | Time-of-day limits (the date part is ignored). |
 | `baseDate` | `TDate` | Date for values created from scratch (default today). |
 
-The popup has `listbox` columns; `↑`/`↓`/`Home`/`End` change *and* select, `←`/`→` move between columns. *Now* snaps the current time to the steps; *Done* closes. Keyboard stepping in the text input moves minutes (`Shift` hours, `Ctrl` seconds). Inherits `open`, `opened`, `closed`, `placeholder`, `showClear`, `openPopup()`, `closePopup()`.
+The popup has `listbox` columns; `↑`/`↓`/`Home`/`End` change *and* select, `←`/`→` move between columns. *Now* snaps the current time to the steps; *Done* closes. Keyboard stepping in the text input moves minutes (`Shift` hours, `Ctrl` seconds). Inherits `open`, `openOn`, `opened`, `closed`, `placeholder`, `showClear`, `openPopup()`, `closePopup()`, `focus()`, `blur()`.
 
 ## `mtr-datetime-picker`
 
@@ -127,7 +130,8 @@ Value: `DateRange<TDate>` = `{ start: TDate | null; end: TDate | null }` (both l
 | `format`, `placeholder` | `string` | For both inputs. |
 | `cellTemplate`, `showToday`, `showClear`, `closeOnSelect`, `initialDate` | | As elsewhere. |
 | `open` (model), `opened`, `closed` | | Popup state and events; `[(open)]` behaves as on `mtr-date-picker` (guarded, emits events, reverts when refused). |
-| `openPopup()`, `closePopup(restoreFocus?)`, `focusStart()` | methods | |
+| `openOn` | `'toggle' \| 'click' \| 'focus'` | As on the date picker; applies to both inputs. |
+| `openPopup()`, `closePopup(restoreFocus?)`, `focusStart()` (alias `focus()`), `focusEnd()`, `blur()` | methods | |
 
 Selecting: the first click sets `start` (the value becomes an **incomplete range**, reported as `mtrRangeIncomplete`); the second click on or after `start` completes it; a click before `start` restarts it; a click after a complete range starts a new one. Hovering or keyboard-focusing days previews the range. While the end is chosen, days that would break the length limits are disabled.
 
@@ -152,6 +156,7 @@ Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter,
 | `showTodayButton` | `boolean` | `true` | |
 | `showClearButton` | `boolean` | `true` | |
 | `closeOnSelect` | `boolean` | `true` | Date picker and range picker. |
+| `openOn` | `'toggle' \| 'click' \| 'focus'` | `'toggle'` | What opens a picker's popup besides its toggle button. |
 | `fixedWeeks` | `boolean` | `false` | Always six weeks in the day view. |
 | `validationMessages` | `Partial<MomentraValidationMessages>` | — | Message templates. |
 
