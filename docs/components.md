@@ -144,6 +144,64 @@ Selecting: the first click sets `start` (the value becomes an **incomplete range
 
 Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter, n)`, `thisWeekRange(adapter, firstDayOfWeek)`, `thisMonthRange`, `lastMonthRange`, `resolvePreset`, `emptyRange`, `isCompleteRange`.
 
+## `mtr-multiview-calendar`
+
+Several consecutive months side by side under one header, inline (no popup). The value is always an array, whatever the mode:
+
+| `mode` | Value |
+| --- | --- |
+| `'single'` (default) | `[date]`, or `[]` |
+| `'multiple'` | any number of dates, in the order they were picked; clicking a selected day removes it |
+| `'range'` | `[start]` while the end is being picked, then `[start, end]` |
+
+| Input / Output | Type | Description |
+| --- | --- | --- |
+| `value` (model) | `TDate[]` | The selection, as above. |
+| `mode` | `MtrMultiviewMode` | `'single' \| 'multiple' \| 'range'`. |
+| `views` | `number` | Months shown, at least 1 (default `2`). |
+| `min`, `max` | `TDate` | Bounds; days outside are disabled. |
+| `disabledDates` | `(date) => boolean \| TDate[]` | Unselectable days. |
+| `allowDisabledInRange` | `boolean` | `range` mode. Default `true`. With `false`, after a start is picked the days past the next disabled one are disabled, and a written range that crosses one reports `mtrRangeIncludesDisabled`. |
+| `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | As on `mtr-calendar`. |
+| `initialDate` | `TDate` | First month shown when nothing is selected (default: the current month). |
+| `dateSelect` | `TDate` | The day that was just clicked. |
+
+Selecting a range: the first click sets the start; the second click completes the range, and a second click before the start becomes the start (the two are swapped); the next click starts a new range. Hovering previews the range; the preview is visual only, and only committed days are announced as selected.
+
+Keyboard: one tab stop for all months. `←→↑↓` move by day and week, `PageUp`/`PageDown` by month (`Shift`: year), `Home`/`End` to the start/end of the week, crossing between the visible months (and paging them when focus leaves them); `Enter`/`Space` select. `←`/`→` are mirrored under `dir="rtl"`.
+
+Validation: each selected date is checked against `min`, `max` and `disabledDates`; `required` with an empty array reports `required`. Spacing between months: `--mtr-multiview-gap`.
+
+```html
+<mtr-multiview-calendar [views]="3" mode="multiple" [(value)]="holidays" ariaLabel="Holidays" />
+<mtr-multiview-calendar mode="range" [allowDisabledInRange]="false" [disabledDates]="booked" [formControl]="stay" />
+```
+
+## `mtr-infinite-calendar`
+
+A single-date calendar whose months scroll continuously, with a header that follows the month in view and an optional rail of months to jump with. Value: `TDate | null`, like `mtr-calendar`.
+
+| Input / Output | Type | Description |
+| --- | --- | --- |
+| `value` (model) | `TDate \| null` | Selected day. |
+| `min`, `max` | `TDate` | Bounds; days outside are disabled. |
+| `disabledDates` | `(date) => boolean \| TDate[]` | Unselectable days. |
+| `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | As on `mtr-calendar`. |
+| `initialDate` | `TDate` | Month shown first when nothing is selected (default: the current month). |
+| `monthRail` | `boolean` | Column of months next to the calendar; click one to scroll there (default `true`). |
+| `showToday` | `boolean` | *Today* button, which scrolls to and selects today. Defaults from global config. |
+| `dateSelect` | `TDate` | The day that was just clicked. |
+
+Months are added as the user scrolls in either direction. The rendered window only grows, so very long scroll sessions (hundreds of months) keep more DOM than needed.
+
+Keyboard: as on `mtr-multiview-calendar`; moving focus to a month that is not in view scrolls it into view.
+
+Sizing: `--mtr-infinite-height` (default `300px`), `--mtr-infinite-width` and `--mtr-infinite-rail-width`.
+
+```html
+<mtr-infinite-calendar [(value)]="date" ariaLabel="Appointment day" style="--mtr-infinite-height: 360px" />
+```
+
 ## Global configuration
 
 `provideMomentra(config)` — all options are optional.

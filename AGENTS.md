@@ -20,6 +20,7 @@ Markdown docs live in `docs/`; compiled examples in `examples/`.
 | `npm run examples:check` | Strict-template compile of `examples/`. |
 | `npm run check` | Tests + examples + library build. Must pass before a PR. |
 | `npm run verify:package` | Pack and install into a fresh app. For public API, packaging or style changes. |
+| `npm run check:ssr` | Server-render every component from `dist/momentra` and hydrate it (after a build). For changes that touch the DOM, `document`/`window` or lifecycle. |
 | `npm run e2e` | Playwright smoke tests in Chromium, Firefox, WebKit and emulated phones (`e2e/`, against the docs app). For focus, popup, layout or keyboard changes. |
 | `npm run pack:lib` | Build and write the npm tarball to `dist/`. |
 | `npm run docs:serve` | Docs app on a dev server. |

@@ -6,6 +6,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
+- **SSR and hydration smoke test** (`npm run check:ssr`, in CI and the Release workflow). It server-renders every component from the built package with `@angular/platform-server` and hydrates the HTML, failing on any error or hydration mismatch. No library changes were needed.
 - **Real-browser smoke tests** (`npm run e2e`, Playwright, in CI): keyboard, focus return, popups, typing, RTL and axe with colour contrast in both themes, in Chromium, Firefox and WebKit, plus the `touchUi` bottom sheet on emulated Android and iOS phones. They run against the docs app.
 - **Runtime global formats and first day of the week.** `MomentraSettings.dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` are writable signals (like `locale` and `theme`). Each starts with the value passed to `provideMomentra()`, or `undefined`. Setting one updates every component without its own input for that option, and `undefined` returns to the locale's value. An out-of-range `firstDayOfWeek` (not an integer from 0 to 6) is ignored, with a dev-mode warning. New `globalDateTimePattern()` helper.
 

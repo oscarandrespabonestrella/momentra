@@ -20,7 +20,7 @@
 - `npm run examples:check`, `ng build momentra`, `ng build docs` and `npm run verify:package` are clean. GitHub CI on `main` is green for `4a641ac` (run 46243906992), and the Docs workflow deployed.
 - Checked by hand in Chromium (docs app): RTL, `openOn`, month/year pickers, `showActions`, `touchUi` at phone and desktop sizes, the shared grid cells.
 - Playwright smoke tests (`npm run e2e`, CI) in Chromium, Firefox, WebKit and emulated Android/iOS phones: keyboard, focus return, typing, RTL, the bottom sheet, axe with colour contrast.
-- Not run: real screen readers, SSR.
+- Not run: real screen readers. SSR and hydration run in CI (`npm run check:ssr`).
 
 Paths are relative to `projects/momentra/src/lib/` unless they start with `docs/` or `projects/`.
 
@@ -69,7 +69,6 @@ What is left:
 2. **The new language packs are drafts.** French, German, Italian and Portuguese need a native-speaker review.
 3. **Polish and parity (P3):** week numbers, an input mask, `Ctrl+↓`, a configurable two-digit-year pivot, a `min > max` warning, `panelClass`, and header/footer templates.
 4. **Small UX gaps:** a complete range can't be adjusted at the end only.
-5. **Documentation:** `mtr-multiview-calendar` and `mtr-infinite-calendar` aren't described in `docs/components.md`.
 
 **Verdict:** a credible single-date, month, year, range and multi-month picker for LTR and RTL Reactive and Template-driven forms. It matches Material on the main developer-experience features (`startView`, actions, `touchUi`), and PrimeNG and NG-ZORRO on multi-month ranges. It trails Kendo and Syncfusion on masked or segmented input and week numbers. Its accessibility is unconfirmed until a screen-reader pass.
 
@@ -191,10 +190,10 @@ See §6.
 | Reactive / template-driven forms, CVA, disabled sync | FULL | [V-test] |
 | Popup positioning, responsive, touch | FULL | Flip and push; full width below 420px (`date-picker.component.scss:25`); `touchUi` bottom sheet. Chromium at 375×812 and desktop. |
 | *Cancel* / *Set* | FULL (date picker) | `showActions`. [V-test] `date-picker-actions.spec.ts` |
-| SSR | PARTIAL | No direct `window` access; `touchUi: 'auto'` guards `matchMedia`. Not tested. [V-code] |
+| SSR | FULL | Every component server-renders from the built package and hydrates in jsdom with no errors or mismatches, including `touchUi: 'auto'`, `openOn` and a `<label for>` range picker. [V-test] `scripts/ssr-smoke.mjs` (`npm run check:ssr`, CI) |
 | Theming | FULL | `--mtr-*` tokens (including `--mtr-touch-cell-size`), runtime theme signal. |
 | Multiple-date selection | PARTIAL | Inline only (`mtr-multiview-calendar mode="multiple"`); no popup picker. |
-| Inline / alternative calendars | FULL (functional), PARTIAL (docs) | `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar`; the last two are missing from `docs/components.md`. |
+| Inline / alternative calendars | FULL | `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar`, each with a reference section in `docs/components.md`. |
 | Public API consistency | FULL | Popups open and close through `openPopup()`/`closePopup()` and `[(open)]`. These names are final: `open` is the two-way `model()`, so a method cannot share its name (decided 2026-11-29). `showToday` takes a boolean transform on every component, including the month/year/decade pickers. [V-code] |
 
 ---
@@ -287,7 +286,6 @@ Sources:
 
 **Technical debt [V-code]:**
 - Two implementations of period selection: the date picker's `selectionView` and the inline month/year/decade pickers.
-- `mtr-multiview-calendar` and `mtr-infinite-calendar` are missing from `docs/components.md`.
 
 ---
 
@@ -299,7 +297,6 @@ All P0–P2 code items from the first audit are done (§0). Open items:
 | --- | --- | --- | --- |
 | **P0** | Screen-reader pass: NVDA + Chrome/Firefox, VoiceOver + Safari (macOS and iOS), TalkBack for `touchUi` | Only way to confirm the ARIA semantics; needs a person | M |
 | P1 | Native-speaker review of the fr/de/it/pt packs | Drafts ship as UI text; needs people | S each |
-| P2 | Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` | Public components without reference docs | S |
 | P3 | Week numbers | Parity with PrimeNG, NG-ZORRO, Kendo, Syncfusion | M |
 | P3 | Input mask or full segmented editing | Parity with Kendo and Syncfusion | L |
 | P3 | `min > max` dev-mode warning; `Ctrl+↓` | Polish | S |
@@ -343,7 +340,6 @@ Covered since the first audit:
 | Gap | Suggested test |
 | --- | --- |
 | Multiview / infinite keyboard | Home/End and PageUp/PageDown across months (only RTL ←/→ is tested today). |
-| SSR | Server render plus hydration smoke test, including `touchUi: 'auto'` and the range label lookup. |
 | Assistive technology | Manual NVDA/VoiceOver/TalkBack checklist: selection, range ends, live title, stepped segments, bottom sheet. |
 
 ---
@@ -352,11 +348,10 @@ Covered since the first audit:
 
 1. Real screen-reader pass on the date picker, range picker, multiview calendar and the bottom sheet (P0, needs a person).
 2. Native-speaker review of the French, German, Italian and Portuguese strings (P1, needs people).
-3. Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` (P2).
-4. Week numbers (P3).
-5. Input mask or segmented editing (P3).
-6. `min > max` warning and `Ctrl+↓` (P3).
-7. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
+3. Week numbers (P3).
+4. Input mask or segmented editing (P3).
+5. `min > max` warning and `Ctrl+↓` (P3).
+6. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
 
 ## Top UX problems
 
@@ -364,10 +359,8 @@ Covered since the first audit:
 2. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them.
 3. Default calendar cells (38×34px) are below the 44px touch guideline unless `touchUi` is on.
 
-## Top 5 technical risks
+## Top technical risks
 
 1. **Unverified assistive-technology behaviour:** jsdom axe passes don't show that announcements work.
 2. **Draft translations** ship in four languages until reviewed.
 3. **The forms bridge depends on `NgControl.events`** (Angular 18+; the peer dependency is ^22). It's resolved lazily in `ngDoCheck`, so future changes to how controls attach should keep `forms-state.spec.ts` green.
-4. **No SSR tests.** Real-browser behaviour runs in Playwright; overlay positions are still only checked by eye.
-5. **Static global formats:** making formats or the first day runtime-switchable later is an API change, best done before 1.0.

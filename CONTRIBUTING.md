@@ -24,6 +24,7 @@ Requirements: a Node.js version supported by Angular 22 (`^22.22.3`, `^24.15.0` 
 | `npm run check:contrast` | WCAG contrast check of the default palette |
 | `npm run build` | Production library build to `dist/momentra` |
 | `npm run verify:package` | Build, `npm pack`, install into a fresh Angular app, build it |
+| `npm run check:ssr` | After a build: server-render every component with `@angular/platform-server`, then hydrate the HTML in jsdom; fails on any error or hydration mismatch |
 | `npm run e2e` | Playwright smoke tests in Chromium, Firefox, WebKit and two emulated phones, against the docs app (`e2e/`). First run: `npx playwright install chromium firefox webkit` |
 | `npm run check` | Tests + examples + build |
 
