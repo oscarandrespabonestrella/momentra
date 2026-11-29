@@ -49,8 +49,8 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 ## Focus management
 
 - Opening the popup moves focus to the active day (or the first time list); the calendar has exactly one tab stop.
-- Closing with `Esc` or after a selection returns focus to the input.
-- Closing by clicking elsewhere does **not** move focus back (the user chose to go elsewhere).
+- Closing with `Esc` or after a selection returns focus to the input. In the range picker, that is the input the user was last in (start or end).
+- Clicking outside closes the popup. If focus was inside the popup and the click lands on plain content (focus would fall to `<body>`, or to a container such as `<main tabindex="-1">`), focus returns to the input instead, so keyboard and screen-reader users keep their place. If the click lands on something focusable (another field, a button), focus stays there. When focus was in the input rather than the popup, or the popup is a bottom sheet (`touchUi`), the click does not move focus. On touch screens, refocusing would bring up the on-screen keyboard.
 - The control is marked touched when the popup closes or the field blurs without a popup open, so focus moving *into* the popup does not trigger validation messages.
 - Focus rings use `:focus-visible` with a configurable colour and a forced-colors fallback.
 

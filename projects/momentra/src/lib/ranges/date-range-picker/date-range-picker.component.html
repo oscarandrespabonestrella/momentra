@@ -37,7 +37,7 @@
       [attr.aria-describedby]="errorMessageList().length ? errorsId : null"
       (input)="onTextInput('start', startField.value, startField.selectionStart)"
       (keydown)="onInputKeydown($event)"
-      (focus)="popup.onFieldFocus()"
+      (focus)="onEdgeFocus('start')"
       (click)="popup.onFieldClick()"
       (blur)="onInputBlur()"
     />
@@ -59,7 +59,7 @@
       [attr.aria-describedby]="errorMessageList().length ? errorsId : null"
       (input)="onTextInput('end', endField.value, endField.selectionStart)"
       (keydown)="onInputKeydown($event)"
-      (focus)="popup.onFieldFocus()"
+      (focus)="onEdgeFocus('end')"
       (click)="popup.onFieldClick()"
       (blur)="onInputBlur()"
     />

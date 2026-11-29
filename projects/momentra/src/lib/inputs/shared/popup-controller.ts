@@ -1,4 +1,4 @@
-import { computed, effect, signal, untracked, type ModelSignal, type OutputEmitterRef, type Signal } from '@angular/core';
+import { DestroyRef, computed, effect, inject, signal, untracked, type ModelSignal, type OutputEmitterRef, type Signal } from '@angular/core';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import type { MtrPopupOpenOn, MtrTouchUi } from '../../core/config/momentra-config';
 import { directionOf, mirrorPositions } from '../../core/utils/direction';
@@ -21,6 +21,16 @@ export const POPUP_POSITIONS_RTL: ConnectedPosition[] = mirrorPositions(POPUP_PO
  * needs no offset (an offset would make CDK set a `transform`, which would anchor the sheet to the pane).
  */
 export const TOUCH_POSITIONS: ConnectedPosition[] = [{ originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' }];
+
+/**
+ * Elements a click can usefully leave focus on. A focused element that matches none of these and is
+ * only programmatically focusable (`tabindex="-1"`, e.g. a `<main>` used as a skip-link target) is
+ * where a click on plain content puts focus; for the popup that counts as focus being lost.
+ */
+const INTERACTIVE =
+  'a[href], area[href], button, input, select, textarea, summary, iframe, [contenteditable]:not([contenteditable="false"]), ' +
+  '[role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], ' +
+  '[role="menuitem"], [role="gridcell"], [role="treeitem"], [role="slider"], [role="spinbutton"], [role="textbox"], [role="combobox"]';
 
 /** Media query of `touchUi: 'auto'`. */
 export const TOUCH_UI_QUERY = '(pointer: coarse) and (max-width: 640px)';
@@ -77,6 +87,21 @@ export class PopupController {
   focusOnAttach = true;
   /** Set while focus is returned to the field, so that focus does not reopen the popup. */
   private returningFocus = false;
+  /**
+   * Whether focus was last inside the popup (tracked while it is open). An outside click then drops
+   * focus on `<body>`, so the field takes it back.
+   */
+  private focusWasInPopup = false;
+  private trackedDocument: Document | null = null;
+  private readonly onDocumentFocusin = (event: FocusEvent): void => {
+    const target = event.target as Node;
+    if (this.popupElement()?.contains(target)) {
+      this.focusWasInPopup = true;
+    } else if (this.host.anchor().contains(target)) {
+      this.focusWasInPopup = false;
+    }
+    // Focus landing elsewhere is the outside click itself; onOutsideClick decides what it means.
+  };
 
   constructor(private readonly host: PopupHost) {
     // Requests written to `[(open)]` by the host go through the guarded methods.
@@ -102,6 +127,7 @@ export class PopupController {
         untracked(() => this.close());
       }
     });
+    inject(DestroyRef).onDestroy(() => this.stopTrackingFocus());
   }
 
   /** Opens the popup. `moveFocus` moves focus into it once attached (the toggle button, `Alt+↓`). */
@@ -113,6 +139,7 @@ export class PopupController {
     this.dir.set(directionOf(this.host.anchor()));
     this.touch.set(this.resolveTouch());
     this.host.beforeOpen?.();
+    this.startTrackingFocus();
     this.isOpen.set(true);
     this.host.open.set(true);
     this.host.opened.emit();
@@ -124,6 +151,7 @@ export class PopupController {
       return;
     }
     this.isOpen.set(false);
+    this.stopTrackingFocus();
     this.host.open.set(false);
     this.host.afterClose?.();
     this.host.closed.emit();
@@ -190,10 +218,17 @@ export class PopupController {
     this.close();
   }
 
+  /**
+   * A click outside the field and the popup closes it. When focus was in the popup and the click
+   * left it nowhere (on `<body>`), it returns to the field, so keyboard and screen-reader users keep
+   * their place; a click on something focusable keeps focus there. The bottom sheet never refocuses
+   * the field, which would bring up the on-screen keyboard.
+   */
   onOutsideClick(event: MouseEvent): void {
-    if (!this.host.anchor().contains(event.target as Node)) {
-      this.close();
+    if (this.host.anchor().contains(event.target as Node)) {
+      return;
     }
+    this.close(this.focusWasInPopup && !this.touch() && this.focusIsLost());
   }
 
   onOverlayKeydown(event: KeyboardEvent): void {
@@ -244,7 +279,35 @@ export class PopupController {
 
   /** Whether keyboard focus is inside this popup (so closing it should return focus to the field). */
   private focusIsInPopup(): boolean {
+    return !!this.popupElement()?.contains(this.host.anchor().ownerDocument.activeElement);
+  }
+
+  /**
+   * Whether focus is nowhere useful: on `<body>`, on a non-interactive container that is only
+   * programmatically focusable, or inside the popup that is about to go.
+   */
+  private focusIsLost(): boolean {
     const doc = this.host.anchor().ownerDocument;
-    return !!doc.getElementById(this.host.popupId)?.contains(doc.activeElement);
+    const active = doc.activeElement as HTMLElement | null;
+    if (!active || active === doc.body || this.focusIsInPopup()) {
+      return true;
+    }
+    return active.tabIndex < 0 && !active.matches(INTERACTIVE);
+  }
+
+  private popupElement(): HTMLElement | null {
+    return this.host.anchor().ownerDocument.getElementById(this.host.popupId);
+  }
+
+  private startTrackingFocus(): void {
+    this.stopTrackingFocus();
+    this.focusWasInPopup = false;
+    this.trackedDocument = this.host.anchor().ownerDocument;
+    this.trackedDocument.addEventListener('focusin', this.onDocumentFocusin, true);
+  }
+
+  private stopTrackingFocus(): void {
+    this.trackedDocument?.removeEventListener('focusin', this.onDocumentFocusin, true);
+    this.trackedDocument = null;
   }
 }
