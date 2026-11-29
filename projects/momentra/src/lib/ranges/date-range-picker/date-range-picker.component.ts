@@ -30,7 +30,7 @@ import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/rang
 import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/forms/date-value';
 import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
-import { parseWithFallbacks } from '../../core/utils/parse-text';
+import { canTypeMoreDigits, parseWithFallbacks } from '../../core/utils/parse-text';
 import { PopupController, type MtrPopupOpenOn, type MtrTouchUi } from '../../inputs/shared/popup-controller';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
@@ -207,6 +207,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly startFailed = signal(false);
   protected readonly endFailed = signal(false);
   private typing: Edge | null = null;
+  /** Typed text that parses but could still change with another digit; committed by {@link commitText}. */
+  private pending: { edge: Edge; text: string } | null = null;
 
   /** The day under the pointer / focus while the end of the range is being chosen. */
   protected readonly hoverDate = signal<TDate | null>(null);
@@ -341,6 +343,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected override applyExternalValue(value: unknown): void {
     const raw = (value ?? {}) as { start?: unknown; end?: unknown };
     this.typing = null;
+    this.pending = null;
     this.startFailed.set(false);
     this.endFailed.set(false);
     const format = this.effectiveValueFormat();
@@ -401,24 +404,47 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     }
   }
 
-  protected onTextInput(edge: Edge, text: string): void {
-    this.typing = edge;
-    (edge === 'start' ? this.startText : this.endText).set(text);
-    const failed = edge === 'start' ? this.startFailed : this.endFailed;
-    const current = this.value();
-    if (text.trim() === '') {
-      failed.set(false);
-      this.commit(edge === 'start' ? { start: null, end: current.end } : { start: current.start, end: null });
-      return;
-    }
-    const parsed = parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
+  private parseText(text: string): TDate | null {
+    return parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
       formats: this.parseFormats() ?? this.settings.config.parseFormats,
     });
-    failed.set(parsed === null);
-    this.commit(edge === 'start' ? { start: parsed, end: current.end } : { start: current.start, end: parsed });
   }
 
+  private commitEdge(edge: Edge, date: TDate | null): void {
+    const current = this.value();
+    this.commit(edge === 'start' ? { start: date, end: current.end } : { start: current.start, end: date });
+  }
+
+  /**
+   * Handles text typed into one edge. `caret` is the caret position after the edit (default: the
+   * end); a date that another digit there could still change is held back until {@link commitText}.
+   */
+  protected onTextInput(edge: Edge, text: string, caret?: number | null): void {
+    this.typing = edge;
+    this.pending = null;
+    (edge === 'start' ? this.startText : this.endText).set(text);
+    const failed = edge === 'start' ? this.startFailed : this.endFailed;
+    if (text.trim() === '') {
+      failed.set(false);
+      this.commitEdge(edge, null);
+      return;
+    }
+    const parsed = this.parseText(text);
+    failed.set(parsed === null);
+    if (parsed !== null && canTypeMoreDigits(text, caret, (candidate) => this.parseText(candidate) !== null)) {
+      this.pending = { edge, text };
+      return;
+    }
+    this.commitEdge(edge, parsed);
+  }
+
+  /** Commits a held-back edge and reformats the text. */
   protected commitText(): void {
+    if (this.pending) {
+      const { edge, text } = this.pending;
+      this.pending = null;
+      this.commitEdge(edge, this.parseText(text));
+    }
     this.typing = null;
     this.syncText();
   }
@@ -444,6 +470,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       return;
     }
     this.typing = null;
+    this.pending = null;
     this.startFailed.set(false);
     this.endFailed.set(false);
     this.commit(emptyRange());
@@ -522,6 +549,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   protected onCalendarSelect(date: TDate): void {
     this.typing = null;
+    this.pending = null;
     this.startFailed.set(false);
     this.endFailed.set(false);
     const next = pickRangeDate(this.adapter, this.value(), date);
@@ -586,6 +614,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     }
     const range = resolvePreset(preset);
     this.typing = null;
+    this.pending = null;
     this.startFailed.set(false);
     this.endFailed.set(false);
     this.commit({ start: this.adapter.startOfDay(range.start), end: this.adapter.startOfDay(range.end) });

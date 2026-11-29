@@ -12,8 +12,8 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 - **The global `dateTimeFormat` now applies to `mtr-datetime-input` and `mtr-datetime-picker`.** It was documented but ignored: both built their pattern from the date and time patterns. It applies when the component sets none of `format`, `dateFormat`, `timeFormat`, `hourFormat` or `showSeconds`.
 - **The time lists of `mtr-datetime-picker` follow the pattern in use.** With a `format` (or global `dateTimeFormat`) such as `yyyy-MM-dd HH:mm`, the lists showed the locale's 12-hour clock while the text used 24 hours. They now follow the pattern's clock and seconds.
-
 - **`showToday` on `mtr-month-picker`, `mtr-year-picker` and `mtr-decade-picker` accepts the static attribute form** (`showToday`, `showToday="false"`), like the other components. Strict templates used to reject it.
+- **Typing a date no longer hands the form the dates it passes through.** Typing `2026-11-28` key by key used to emit 2 November first. While typing, the text, date-time and range fields now emit a date only when no further digit at the caret could change it. Otherwise they emit it on blur, on `Enter`, when the popup opens, or before arrow-key stepping. Unparsable text still emits `null` and `mtrInvalidDate` at once. New `canTypeMoreDigits()` helper.
 
 ## [0.2.0-alpha.0] — 2026-11-29
 

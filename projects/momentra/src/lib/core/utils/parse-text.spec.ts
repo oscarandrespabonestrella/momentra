@@ -1,6 +1,6 @@
 import { NativeDateAdapter } from '../adapters/native-date-adapter';
 import { EN_US_LOCALE, ES_ES_LOCALE } from '../../localization/locale';
-import { isoPatternsFor, normalizeSeparators, parseWithFallbacks } from './parse-text';
+import { canTypeMoreDigits, isoPatternsFor, normalizeSeparators, parseWithFallbacks } from './parse-text';
 
 const adapter = new NativeDateAdapter();
 const ymd = (d: Date | null) => (d ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : null);
@@ -72,5 +72,25 @@ describe('fallback helpers', () => {
     expect(normalizeSeparators('28.11.2026 10:30', 'dd/MM/yyyy HH:mm')).toBe('28/11/2026 10:30');
     expect(normalizeSeparators('28 Nov 2026', 'dd MMM yyyy')).toBeNull();
     expect(normalizeSeparators('2026-11/28', "yyyy-MM'/'dd")).toBeNull();
+  });
+});
+
+describe('canTypeMoreDigits', () => {
+  const parses = (pattern: string) => (text: string) => parseWithFallbacks(adapter, text, pattern, EN_US_LOCALE) !== null;
+
+  it('is true while another digit would still give a date', () => {
+    expect(canTypeMoreDigits('2026-11-2', null, parses('MM/dd/yyyy'))).toBe(true);
+    expect(canTypeMoreDigits('14:3', null, parses('HH:mm'))).toBe(true);
+  });
+
+  it('is false once no digit can follow', () => {
+    expect(canTypeMoreDigits('2026-11-28', null, parses('MM/dd/yyyy'))).toBe(false);
+    expect(canTypeMoreDigits('2026-02-3', null, parses('MM/dd/yyyy'))).toBe(false); // no 30 or 31 February
+    expect(canTypeMoreDigits('14:35', null, parses('HH:mm'))).toBe(false);
+  });
+
+  it('tries the digit at the caret', () => {
+    expect(canTypeMoreDigits('11/2/2026', 4, parses('MM/dd/yyyy'))).toBe(true); // 11/2|/2026 -> 11/28/2026
+    expect(canTypeMoreDigits('11/2/2026', 9, parses('MM/dd/yyyy'))).toBe(false);
   });
 });
