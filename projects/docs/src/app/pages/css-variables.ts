@@ -34,6 +34,7 @@ const STRUCTURE: string[][] = [
   ['--mtr-spacing', '12px', 'Calendar padding unit'],
   ['--mtr-cell-size', '38px', 'Calendar column width (calendar width = 7 × cell + 2 × spacing)'],
   ['--mtr-cell-height', '34px', 'Calendar cell height'],
+  ['--mtr-touch-cell-size', '44px', 'Cell width and height in touchUi bottom sheets'],
   ['--mtr-shadow', 'two-layer soft shadow', 'Popup elevation'],
   ['--mtr-shadow-sm', '0 1px 2px …', 'Field elevation'],
 ];

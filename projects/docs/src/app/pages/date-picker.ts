@@ -57,6 +57,13 @@ import { Demo } from '../demo';
       <span output>Value: {{ confirmed() ?? 'null' }}</span>
     </doc-demo>
 
+    <h2>Touch mode</h2>
+    <p><code>touchUi</code> shows the popup as a bottom sheet over a backdrop, with larger cells. <code>touchUi="auto"</code> does so only on small touch screens.</p>
+    <doc-demo [code]="touchCode">
+      <mtr-date-picker ariaLabel="Bottom sheet" touchUi />
+      <mtr-date-picker ariaLabel="Adaptive" touchUi="auto" />
+    </doc-demo>
+
     <h2>Open on focus or click</h2>
     <p><code>openOn="focus"</code> opens the popup when the field gets focus, <code>openOn="click"</code> when it is clicked. Focus stays in the field so you can keep typing; <code>Alt+↓</code> moves it into the calendar, <code>Alt+↑</code> or <code>Escape</code> closes.</p>
     <doc-demo [code]="openOnCode">
@@ -95,6 +102,8 @@ export class DatePickerPage {
 <mtr-date-picker selectionView="year" />
 <mtr-date-picker startView="decade" />`;
   readonly actionsCode = `<mtr-date-picker showActions [(value)]="date" />`;
+  readonly touchCode = `<mtr-date-picker touchUi />
+<mtr-date-picker touchUi="auto" />`;
   readonly openOnCode = `<mtr-date-picker openOn="focus" />
 <mtr-date-picker openOn="click" />`;
   readonly eventsCode = `<mtr-date-picker [(open)]="open" (opened)="..." (closed)="..." />`;
@@ -108,6 +117,7 @@ export class DatePickerPage {
     ['showToday / closeOnSelect / showClear', 'boolean', 'Behaviour toggles (default true).'],
     ['initialDate', 'TDate', 'Month shown when empty.'],
     ['selectionView', "'day' | 'month' | 'year'", 'Month or year picker; the value is the first day of the period, min/max checked per period.'],
+    ['touchUi', "boolean | 'auto'", 'Bottom sheet over a backdrop; auto: small touch screens.'],
     ['showActions', 'boolean', 'Cancel / Set buttons; picks stay pending until Set.'],
     ['startView', "'day' | 'month' | 'year' | 'decade'", 'View the popup opens in (default: the selection view).'],
     ['cellTemplate', 'TemplateRef<MtrCellContext>', 'Custom day content.'],

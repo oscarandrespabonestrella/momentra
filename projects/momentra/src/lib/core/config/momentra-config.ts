@@ -37,6 +37,11 @@ export interface MomentraConfig {
    * Popups opened from the field keep focus in it, so typing still works.
    */
   openOn?: MtrPopupOpenOn;
+  /**
+   * Shows picker popups as a bottom sheet over a backdrop, with larger touch targets: `true`, `false`
+   * (default) or `'auto'` (on a coarse pointer with a viewport up to 640px wide, checked when the popup opens).
+   */
+  touchUi?: MtrTouchUi;
   /** Always render 6 weeks in the day view so the popup height never changes. */
   fixedWeeks: boolean;
   /** Overrides validation message templates, on top of those of the active locale. */
@@ -67,6 +72,9 @@ export interface MomentraConfig {
 
 /** What opens a picker's popup besides its toggle button; see {@link MomentraConfig.openOn}. */
 export type MtrPopupOpenOn = 'toggle' | 'focus' | 'click';
+
+/** Touch mode of a picker popup; see {@link MomentraConfig.touchUi}. */
+export type MtrTouchUi = boolean | 'auto';
 
 export const DEFAULT_MOMENTRA_CONFIG: Readonly<MomentraConfig> = Object.freeze({
   locale: 'en-US',

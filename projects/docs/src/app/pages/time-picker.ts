@@ -55,6 +55,7 @@ export class TimePickerPage {
     ['baseDate', 'TDate', 'Date part for new values (default today).'],
     ['open (model) / opened / closed', '…', 'Popup state and events.'],
     ['openOn', "'toggle' | 'click' | 'focus'", 'As on the date picker.'],
+    ['touchUi', "boolean | 'auto'", 'Bottom sheet over a backdrop (as on the date picker).'],
     ['placeholder / showClear', '…', 'As in DateInput.'],
     ['openPopup() / closePopup() / focus() / blur()', 'methods', 'Programmatic control.'],
     ...COMMON,

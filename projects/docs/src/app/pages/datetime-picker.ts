@@ -54,6 +54,7 @@ export class DateTimePickerPage {
     ['disabledDates / cellTemplate / showToday / initialDate', '…', 'As in DatePicker.'],
     ['open (model) / opened / closed', '…', 'Popup state; closeOnSelect does not apply.'],
     ['openOn', "'toggle' | 'click' | 'focus'", 'As on the date picker.'],
+    ['touchUi', "boolean | 'auto'", 'Bottom sheet over a backdrop (as on the date picker).'],
     ...COMMON,
   ];
 }

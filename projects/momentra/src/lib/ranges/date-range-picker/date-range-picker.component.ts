@@ -31,7 +31,7 @@ import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/
 import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
 import { parseWithFallbacks } from '../../core/utils/parse-text';
-import { PopupController, type MtrPopupOpenOn } from '../../inputs/shared/popup-controller';
+import { PopupController, type MtrPopupOpenOn, type MtrTouchUi } from '../../inputs/shared/popup-controller';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 
 type Edge = 'start' | 'end';
@@ -122,6 +122,14 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
    * input keeps focus in it. Defaults to the global `openOn`, else `'toggle'`.
    */
   readonly openOn = input<MtrPopupOpenOn | null | undefined>(undefined);
+  /**
+   * Shows the popup as a bottom sheet over a backdrop, with larger touch targets: `true`, `false` or
+   * `'auto'` (small touch screens, checked when the popup opens). Defaults to the global `touchUi`, else `false`.
+   */
+  readonly touchUi = input<MtrTouchUi | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : v === 'auto' ? 'auto' : booleanAttribute(v)),
+  });
+  private readonly effectiveTouchUi = computed<MtrTouchUi>(() => this.touchUi() ?? this.settings.config.touchUi ?? false);
   private readonly effectiveOpenOn = computed<MtrPopupOpenOn>(() => this.openOn() ?? this.settings.config.openOn ?? 'toggle');
   /** Month to show when the popup opens with no value. Defaults to today. */
   readonly initialDate = input<TDate | null | undefined>(null);
@@ -144,6 +152,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     closed: this.closed,
     interactive: this.isInteractive,
     openOn: this.effectiveOpenOn,
+    touchUi: this.effectiveTouchUi,
     popupId: this.popupId,
     anchor: () => this.shell().element,
     beforeOpen: () => {
@@ -164,6 +173,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly isOpen = this.popup.isOpen;
   protected readonly popupDir = this.popup.dir;
   protected readonly positions = this.popup.positions;
+  /** Whether the open popup is a bottom sheet. */
+  protected readonly popupTouch = this.popup.touch;
   protected readonly startId = computed(() => this.inputId() ?? `${this.uid}-start`);
   protected readonly endId = `${this.uid}-end`;
   protected readonly startLabelId = `${this.uid}-start-label`;
