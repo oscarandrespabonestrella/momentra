@@ -250,7 +250,7 @@ Cells marked † come from my existing knowledge of the libraries and were **not
 | Week numbers | ❌ | ❌† | ✅ `showWeek` | ✅ `nzShowWeekNumber` | ✅ `weekNumber` | ✅ `weekNumber` |
 | Start view / month or year mode | ✅ `startView`, `selectionView` (`feat/start-view`) | ✅ `startView` | ✅† | ✅ `nzMode`† | ✅† | ✅† |
 | Touch / adaptive mode | ⚠️ responsive width only | ✅ `touchUi` | ✅ `touchUI` | ❌† | ✅ adaptive ActionSheet | ⚠️† |
-| Apply / Cancel actions | ❌ (labels exist; used by the time pickers) | ✅ `matDatepickerActions`† | ⚠️† | ✅† | ⚠️† | ❌† |
+| Apply / Cancel actions | ✅ `showActions` (`feat/date-picker-actions`) | ✅ `matDatepickerActions`† | ⚠️† | ✅† | ⚠️† | ❌† |
 | Several input formats | ✅ `parseFormats` + ISO + separators | ⚠️ adapter† | ❌† | ⚠️† | ✅ input/display format | ✅ `inputFormats` |
 | **Δ** Segment editing / mask | ⚠️ segment stepping, no mask | ❌† | ❌† | ❌† | ✅ DateInput segments | ✅ `enableMask` |
 | RTL | ✅ (`dir` attribute) | ✅† | ✅† | ✅† | ✅† | ✅ `enableRtl` |
@@ -271,7 +271,7 @@ Sources:
 
 ## 8. Missing features and technical debt
 
-**Missing features:** an input mask; week numbers; a touch/adaptive mode; Apply/Cancel on the date picker; a multiple-date *popup* picker; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Ctrl+↓.
+**Missing features:** an input mask; week numbers; a touch/adaptive mode; a multiple-date *popup* picker; separate start/end form controls; header and footer templates; `panelClass`; a configurable two-digit-year pivot; a runtime global locale; translated labels beyond en and es; Ctrl+↓.
 
 **Technical debt [V-code]:**
 - Three separate grid implementations (calendar, multiview, infinite).
@@ -298,7 +298,7 @@ Sources:
 | P1 | `allowDisabledInRange` | ✅ fixed on `feat/no-disabled-in-range` | – |
 | P2 | Focus handover between the two range months | ✅ fixed on `fix/range-month-focus` | – |
 | P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
-| P2 | ~~`openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑~~ (✅ `feat/open-on-and-focus`), ~~`startView`, month/year popups~~ (✅ `feat/start-view`), actions slot, touch/adaptive mode | Developer experience and parity | S–M each |
+| P2 | ~~`openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑~~ (✅ `feat/open-on-and-focus`), ~~`startView`, month/year popups~~ (✅ `feat/start-view`), ~~actions slot~~ (✅ `showActions`, `feat/date-picker-actions`), touch/adaptive mode | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | ✅ fixed on `feat/date-value-formats` (`valueFormat: 'date' \| 'iso' \| 'utc-date'`; `test:tz` now also covers America/Santiago) | – |
 | P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | ✅ fixed on `feat/runtime-locale` | – |
 | P2 | `allowDisabledInRange` for the multiview calendar's range mode | ✅ fixed on `feat/multiview-disabled-in-range` | – |
@@ -352,7 +352,7 @@ Still missing:
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
 2. Unify the grid implementations so accessibility fixes land once (P2).
-3. Developer-experience features: an actions slot, a touch/adaptive mode (P2).
+3. Developer-experience features: a touch/adaptive mode (P2).
 4. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
 5. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
 6. A `min > max` dev-mode warning and `showToday`/`disabledDates` parity on the month, year and decade pickers (P3).

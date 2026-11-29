@@ -7,6 +7,7 @@ import {
   booleanAttribute,
   computed,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
@@ -87,6 +88,20 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
    * view is ignored.
    */
   readonly startView = input<CalendarView | null | undefined>(undefined);
+  /**
+   * Shows *Cancel* and *Set* buttons in the popup. A pick (or *Today*) is then only pending: the value
+   * changes when *Set* is pressed, and *Cancel*, `Escape` or an outside click discard it.
+   * `closeOnSelect` does not apply.
+   */
+  readonly showActions = input(false, { transform: booleanAttribute });
+
+  /** The pick waiting for *Set* (`undefined`: nothing pending). */
+  private readonly pending = signal<TDate | null | undefined>(undefined);
+  /** What the calendar shows as selected: the pending pick, else the value. */
+  protected readonly shownValue = computed(() => {
+    const pending = this.pending();
+    return pending === undefined ? this.value() : pending;
+  });
 
   private readonly calendar = viewChild(CalendarComponent);
 
@@ -159,7 +174,33 @@ export class DatePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
     this.calendar()?.focusActiveCell();
   }
 
+  protected override onAttach(): void {
+    this.pending.set(undefined);
+    super.onAttach();
+  }
+
+  /** *Set*: commits the pending pick and closes. */
+  protected applyPending(): void {
+    const pending = this.pending();
+    this.pending.set(undefined);
+    if (pending !== undefined) {
+      this.setFromUi(pending);
+    }
+    this.markTouched();
+    this.closePopup(true);
+  }
+
+  /** *Cancel*: discards the pending pick and closes. */
+  protected cancelPending(): void {
+    this.pending.set(undefined);
+    this.closePopup(true);
+  }
+
   protected onCalendarSelect(date: TDate): void {
+    if (this.showActions()) {
+      this.pending.set(date);
+      return;
+    }
     this.setFromUi(date);
     this.markTouched();
     if (this.shouldCloseOnSelect) {
