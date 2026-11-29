@@ -1,8 +1,17 @@
 # Changelog
 
-All notable changes to `@momentra/angular` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project follows [Semantic Versioning](https://semver.org/) (breaking changes may occur in minor releases while the version is `0.x`).
+All notable changes to `@momentra/angular` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project follows [Semantic Versioning](https://semver.org/) (breaking changes may occur in minor releases while the version is `0.x`). From `1.0.0-beta.0` the public API is frozen: until `1.0.0`, a breaking change is made only to fix a bug, and each one is called out here.
 
 ## [Unreleased]
+
+## [1.0.0-beta.0] — 2026-11-29
+
+First beta of 1.0, published to the `next` dist-tag. The public API is frozen from here: see `docs/release-and-publishing.md` for what counts as public API. No breaking API changes since `0.2.0-alpha.0`, but two behaviour changes may be visible to apps:
+
+- Typed dates reach the form once they are complete, or on blur, `Enter` or opening the popup, instead of on every keystroke (`2026-11-2` is held back on the way to `2026-11-28`). Code that relied on per-keystroke values, such as autosave on `valueChanges`, now sees one value instead of the intermediate ones.
+- After an outside click that started with focus in the popup, focus returns to the field instead of falling to `<body>`.
+
+Since 0.2.0-alpha.0 the library is also tested in real browsers (Chromium, Firefox, WebKit and emulated phones) and for server-side rendering with hydration. Real screen readers are still untested; see the README's known limitations.
 
 ### Added
 

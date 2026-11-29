@@ -4,7 +4,7 @@
 
 Key facts for code generation:
 
-- Install: `npm i @momentra/angular@next @angular/cdk` (pre-release; the `latest` tag is older). No global stylesheet to import; component styles are encapsulated.
+- Install: `npm i @momentra/angular@next @angular/cdk` (1.0.0-beta.0; the `latest` tag is older). No global stylesheet to import; component styles are encapsulated.
 - Configure once: `provideMomentra({ theme: 'auto', locale: 'en-US' })` in `bootstrapApplication` providers.
 - Components are standalone; import the class (e.g. `DatePickerComponent`) into your component's `imports`.
 - Selectors use the `mtr-` prefix: `mtr-date-input`, `mtr-date-picker`, `mtr-time-picker`, `mtr-datetime-picker`, `mtr-datetime-input`, `mtr-date-range-picker`, `mtr-calendar`, `mtr-infinite-calendar`, `mtr-multiview-calendar`, `mtr-month-picker`, `mtr-year-picker`, `mtr-decade-picker`.
