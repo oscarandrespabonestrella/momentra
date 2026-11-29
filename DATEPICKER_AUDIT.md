@@ -67,7 +67,7 @@ What is left:
 1. **No real screen-reader testing** (P0). Every selection state follows the ARIA spec and passes axe in jsdom, but nobody has listened to it with NVDA or VoiceOver.
 2. **The new language packs are drafts.** French, German, Italian and Portuguese need a native-speaker review.
 3. **Polish and parity (P3):** week numbers, an input mask, `Ctrl+↓`, a configurable two-digit-year pivot, a `min > max` warning, `panelClass`, and header/footer templates.
-4. **Small UX gaps:** an outside click drops focus to `<body>`; typing a date briefly commits partial values; a complete range can't be adjusted at the end only.
+4. **Small UX gaps:** typing a date briefly commits partial values; a complete range can't be adjusted at the end only.
 5. **Documentation:** `mtr-multiview-calendar` and `mtr-infinite-calendar` aren't described in `docs/components.md`.
 
 **Verdict:** a credible single-date, month, year, range and multi-month picker for LTR and RTL Reactive and Template-driven forms. It matches Material on the main developer-experience features (`startView`, actions, `touchUi`), and PrimeNG and NG-ZORRO on multi-month ranges. It trails Kendo and Syncfusion on masked or segmented input and week numbers. Its accessibility is unconfirmed until a screen-reader pass.
@@ -120,11 +120,11 @@ Status: **FULL**, **PARTIAL**, **MISSING**, **BUG**, **N/A**.
 | Programmatic `open()`/`close()` | FULL | `openPopup()`/`closePopup()` and `[(open)]`, all through the guards. [V-test] `inputs/shared/open-model.spec.ts` |
 | Focus returns to the input after selection | FULL | `close(true)` → `focusFieldQuietly()` (`inputs/shared/popup-controller.ts`). [V-test] |
 | Focus moves into the popup on open | FULL | Toggle and `Alt+↓` move focus to the active cell; popups opened by `openOn` keep it in the field. [V-test] |
-| Focus after an outside click | PARTIAL | `onOutsideClick` closes without restoring focus (`popup-controller.ts:193`), so focus falls to `<body>` when it was inside the popup. [V-code] |
+| Focus after an outside click | FULL | When focus was in the popup and the click leaves it on `<body>`, it returns to the field; a click on something focusable keeps it there; the bottom sheet never refocuses (`popup-controller.ts`, `onOutsideClick`). [V-test] `inputs/shared/focus-return.spec.ts` |
 | Tab inside the popup / Escape | FULL | `cdkTrapFocus` (`date-picker.component.html:69`); `Escape` and `Alt+↑` close from the field or the popup. [V-test] |
 | Focus leaving the field closes a field-opened popup | FULL | `focusout` on the field shell (`popup-controller.ts`, `onFieldFocusout`). [V-test]; Chromium |
 | Focus across the two range months | FULL | `focusElsewhere` on `mtr-calendar`. [V-test] `range-month-focus.spec.ts` |
-| Range picker: focus returns to the edge being edited | PARTIAL | Closing always focuses the start input (`restoreFocus: () => this.focusStart()`, `date-range-picker.component.ts:169`). [V-code] |
+| Range picker: focus returns to the edge being edited | FULL | Closing focuses the input the user was last in (`activeEdge`, `date-range-picker.component.ts`). [V-test] `focus-return.spec.ts` |
 
 ### B. Keyboard navigation
 
@@ -208,10 +208,8 @@ See §6.
 - **Range popup:** arrows cross between its two months.
 
 **Open problems [V-code]:**
-1. **Outside click drops focus to `<body>`** when focus was inside the popup (`popup-controller.ts:193`). APG leaves this to the author; returning focus to the field when it was inside the popup would be friendlier.
-2. **Range picker closes to the start input** even when the end was being edited (`date-range-picker.component.ts:169`).
-3. **No `Ctrl+↓`** to drill down to a finer view; `Enter` on a month or year cell does it.
-4. **Typed partial values are committed** while typing (§3 C); keyboard users editing a form with value listeners see extra changes.
+1. **No `Ctrl+↓`** to drill down to a finer view; `Enter` on a month or year cell does it.
+2. **Typed partial values are committed** while typing (§3 C); keyboard users editing a form with value listeners see extra changes.
 
 ## 5. Date handling and validation analysis
 
@@ -303,7 +301,6 @@ All P0–P2 code items from the first audit are done (§0). Open items:
 | P1 | Native-speaker review of the fr/de/it/pt packs | Drafts ship as UI text; needs people | S each |
 | P2 | Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` | Public components without reference docs | S |
 | P2 | Don't commit partial typed values (commit on a complete match of the pattern's field widths, or debounce until blur/Enter) | Forms see intermediate dates | S–M |
-| P2 | Return focus to the field after an outside click that started inside the popup; return the range popup to the edge being edited | Keyboard and screen-reader users lose their place | S |
 | P3 | Week numbers | Parity with PrimeNG, NG-ZORRO, Kendo, Syncfusion | M |
 | P3 | Input mask or full segmented editing | Parity with Kendo and Syncfusion | L |
 | P3 | `min > max` dev-mode warning; `Ctrl+↓` | Polish | S |
@@ -348,7 +345,6 @@ Covered since the first audit:
 | --- | --- |
 | Multiview / infinite keyboard | Home/End and PageUp/PageDown across months (only RTL ←/→ is tested today). |
 | Partial typing | Typing `2026-11-28` key by key emits one value (after the fix). |
-| Outside click focus | Focus returns to the field after an outside click that started inside the popup (after the fix). |
 | Real browsers | Playwright in Chromium, Firefox and WebKit: real key events, `touchUi` on an emulated phone, axe with colour contrast. |
 | SSR | Server render plus hydration smoke test, including `touchUi: 'auto'` and the range label lookup. |
 | Assistive technology | Manual NVDA/VoiceOver/TalkBack checklist: selection, range ends, live title, stepped segments, bottom sheet. |
@@ -361,20 +357,18 @@ Covered since the first audit:
 2. Native-speaker review of the French, German, Italian and Portuguese strings (P1, needs people).
 3. Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` (P2).
 4. Stop committing partial typed dates (P2).
-5. Return focus to the field after an outside click, and to the edited edge in the range picker (P2).
 6. Playwright tests in Chromium, Firefox and WebKit, with axe colour-contrast checks (P2).
 7. Week numbers (P3).
 8. Input mask or segmented editing (P3).
 9. `min > max` warning and `Ctrl+↓` (P3).
 10. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
 
-## Top 5 UX problems
+## Top UX problems
 
 1. Typing a date commits intermediate values (`2026-11-2` before `2026-11-28`), which form listeners and validation messages react to.
-2. An outside click drops focus to `<body>` when focus was in the popup.
-3. In the range picker, a complete range can't be adjusted at the end only: the next pick starts a new range, and closing focuses the start input.
-4. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them.
-5. Default calendar cells (38×34px) are below the 44px touch guideline unless `touchUi` is on.
+2. In the range picker, a complete range can't be adjusted at the end only: the next pick starts a new range.
+3. Languages without a bundled pack (e.g. Japanese, Dutch) show English UI strings until the app supplies them.
+4. Default calendar cells (38×34px) are below the 44px touch guideline unless `touchUi` is on.
 
 ## Top 5 technical risks
 

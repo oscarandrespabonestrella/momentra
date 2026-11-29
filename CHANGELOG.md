@@ -10,6 +10,8 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Fixed
 
+- **Focus returns to the field after an outside click** that started with focus inside the popup (date, time, date-time and range pickers). It used to fall to `<body>`. A click on something focusable keeps focus there, and the bottom sheet (`touchUi`) never refocuses the field.
+- **The range picker returns focus to the input the user was last in** when its popup closes (`Escape`, `Alt+↑`, a selection or an outside click), instead of always the start input.
 - **The global `dateTimeFormat` now applies to `mtr-datetime-input` and `mtr-datetime-picker`.** It was documented but ignored: both built their pattern from the date and time patterns. It applies when the component sets none of `format`, `dateFormat`, `timeFormat`, `hourFormat` or `showSeconds`.
 - **The time lists of `mtr-datetime-picker` follow the pattern in use.** With a `format` (or global `dateTimeFormat`) such as `yyyy-MM-dd HH:mm`, the lists showed the locale's 12-hour clock while the text used 24 hours. They now follow the pattern's clock and seconds.
 

@@ -66,7 +66,7 @@ Decision: the components **provide validators themselves** rather than injecting
 
 ## Popups
 
-Popups use the Angular CDK `CdkConnectedOverlay`, anchored to the field (`<mtr-field>`), with four fallback positions and viewport push. Focus management is explicit: focus moves into the popup (the active day or the first list) when it attaches, `CdkTrapFocus` keeps Tab inside, and Escape or a selection closes it and returns focus to the input. An outside click closes it *without* stealing focus.
+Popups use the Angular CDK `CdkConnectedOverlay`, anchored to the field (`<mtr-field>`), with four fallback positions and viewport push. Focus management is explicit: focus moves into the popup (the active day or the first list) when it attaches, `CdkTrapFocus` keeps Tab inside, and Escape or a selection closes it and returns focus to the input. An outside click closes it; focus returns to the input only when it was in the popup and the click left it on plain content (`<body>` or a non-interactive `tabindex="-1"` container), never in touch mode.
 
 ## Styling
 

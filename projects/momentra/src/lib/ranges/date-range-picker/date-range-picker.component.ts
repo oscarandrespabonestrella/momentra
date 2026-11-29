@@ -166,7 +166,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
       this.commitText();
       this.markTouched();
     },
-    restoreFocus: () => this.focusStart(),
+    restoreFocus: () => (this.activeEdge === 'end' ? this.focusEnd() : this.focusStart()),
     focusPopup: () => this.calendar()?.focusActiveCell(),
   });
   /** The popup's actual state. */
@@ -207,6 +207,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly startFailed = signal(false);
   protected readonly endFailed = signal(false);
   private typing: Edge | null = null;
+  /** The input the user was last in; focus returns to it when the popup closes. */
+  private activeEdge: Edge = 'start';
 
   /** The day under the pointer / focus while the end of the range is being chosen. */
   protected readonly hoverDate = signal<TDate | null>(null);
@@ -452,10 +454,16 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     this.hoverDate.set(null);
     this.markTouched();
     this.closePopup();
+    this.activeEdge = 'start'; // an empty range starts over from the start input
     this.popup.focusFieldQuietly();
   }
 
   // ----------------------------------------------------------------- popup
+
+  protected onEdgeFocus(edge: Edge): void {
+    this.activeEdge = edge;
+    this.popup.onFieldFocus();
+  }
 
   protected get shouldCloseOnSelect(): boolean {
     return this.closeOnSelect() ?? this.settings.config.closeOnSelect;
