@@ -19,7 +19,8 @@
 - `npm run test:tz`: all **9 time zones** pass (UTC, New York, São Paulo, Madrid, Kolkata, Auckland, Kiritimati, Pago Pago, Santiago).
 - `npm run examples:check`, `ng build momentra`, `ng build docs` and `npm run verify:package` are clean. GitHub CI on `main` is green for `4a641ac` (run 46243906992), and the Docs workflow deployed.
 - Checked by hand in Chromium (docs app): RTL, `openOn`, month/year pickers, `showActions`, `touchUi` at phone and desktop sizes, the shared grid cells.
-- Not run: real screen readers, Firefox, Safari, SSR.
+- Playwright smoke tests (`npm run e2e`, CI) in Chromium, Firefox, WebKit and emulated Android/iOS phones: keyboard, focus return, typing, RTL, the bottom sheet, axe with colour contrast.
+- Not run: real screen readers, SSR.
 
 Paths are relative to `projects/momentra/src/lib/` unless they start with `docs/` or `projects/`.
 
@@ -342,7 +343,6 @@ Covered since the first audit:
 | Gap | Suggested test |
 | --- | --- |
 | Multiview / infinite keyboard | Home/End and PageUp/PageDown across months (only RTL ←/→ is tested today). |
-| Real browsers | Playwright in Chromium, Firefox and WebKit: real key events, `touchUi` on an emulated phone, axe with colour contrast. |
 | SSR | Server render plus hydration smoke test, including `touchUi: 'auto'` and the range label lookup. |
 | Assistive technology | Manual NVDA/VoiceOver/TalkBack checklist: selection, range ends, live title, stepped segments, bottom sheet. |
 
@@ -353,11 +353,10 @@ Covered since the first audit:
 1. Real screen-reader pass on the date picker, range picker, multiview calendar and the bottom sheet (P0, needs a person).
 2. Native-speaker review of the French, German, Italian and Portuguese strings (P1, needs people).
 3. Document `mtr-multiview-calendar` and `mtr-infinite-calendar` in `docs/components.md` (P2).
-4. Playwright tests in Chromium, Firefox and WebKit, with axe colour-contrast checks (P2).
-5. Week numbers (P3).
-6. Input mask or segmented editing (P3).
-7. `min > max` warning and `Ctrl+↓` (P3).
-8. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
+4. Week numbers (P3).
+5. Input mask or segmented editing (P3).
+6. `min > max` warning and `Ctrl+↓` (P3).
+7. `twoDigitYearPivot`, `panelClass` and header/footer templates (P3).
 
 ## Top UX problems
 
@@ -370,5 +369,5 @@ Covered since the first audit:
 1. **Unverified assistive-technology behaviour:** jsdom axe passes don't show that announcements work.
 2. **Draft translations** ship in four languages until reviewed.
 3. **The forms bridge depends on `NgControl.events`** (Angular 18+; the peer dependency is ^22). It's resolved lazily in `ngDoCheck`, so future changes to how controls attach should keep `forms-state.spec.ts` green.
-4. **No real-browser or SSR tests:** layout features (`touchUi`, RTL anchoring, overlay positions) are checked by hand in Chromium only.
+4. **No SSR tests.** Real-browser behaviour runs in Playwright; overlay positions are still only checked by eye.
 5. **Static global formats:** making formats or the first day runtime-switchable later is an API change, best done before 1.0.

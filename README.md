@@ -13,7 +13,7 @@ Momentra is a modern, extensible Angular date and time component library providi
 - **No UI framework dependency.** Momentra owns its components and styling. It needs only Angular and the Angular CDK (overlay and a11y utilities).
 - **Bring your own date library.** The core talks to a `DateAdapter<TDate>`; native `Date` is the default, with optional date-fns and Luxon adapters in separate entry points.
 
-> **Status: 0.2.0-alpha.0, pre-release** (published to the `next` dist-tag: `npm i @momentra/angular@next`). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It has been tested in jsdom and checked by hand in Chromium, not yet in Firefox or Safari or with real screen readers — see [Known limitations](#known-limitations) before using it in production.
+> **Status: 0.2.0-alpha.0, pre-release** (published to the `next` dist-tag: `npm i @momentra/angular@next`). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), but not yet with real screen readers — see [Known limitations](#known-limitations) before using it in production.
 
 ## Features
 
@@ -159,7 +159,7 @@ The [docs site](https://oscarandrespabonestrella.github.io/momentra/) has a live
 
 ## Browser compatibility
 
-Momentra targets the evergreen browsers supported by Angular 22 (current Chrome, Edge, Firefox and Safari). Its styles use CSS custom properties, `:focus-visible`, `color-mix()`, `prefers-color-scheme` and `forced-colors` media queries. The test suite runs in jsdom; real-browser verification is listed under [Known limitations](#known-limitations).
+Momentra targets the evergreen browsers supported by Angular 22 (current Chrome, Edge, Firefox and Safari). Its styles use CSS custom properties, `:focus-visible`, `color-mix()`, `prefers-color-scheme` and `forced-colors` media queries. The unit tests run in jsdom; Playwright smoke tests (`npm run e2e`) cover keyboard, focus, popups, RTL, the touch bottom sheet and axe colour contrast in Chromium, Firefox and WebKit.
 
 ## Development
 
@@ -192,7 +192,7 @@ The workflow publishes with npm [trusted publishing](https://docs.npmjs.com/trus
 
 ## Known limitations
 
-- **Not yet verified with screen readers or in Firefox and Safari.** Automated checks (axe-core, keyboard and ARIA assertions) run in jsdom; layout, RTL, popups and the touch bottom sheet were checked by hand in Chromium only, and no assistive technology has been tried.
+- **Not yet verified with screen readers.** Automated checks (axe-core, keyboard and ARIA assertions) run in jsdom, and Playwright smoke tests run in Chromium, Firefox and WebKit, but no assistive technology has been tried.
 - The French, German, Italian and Portuguese UI strings are drafts pending native-speaker review.
 - While the end of a range is being chosen, days that would break `minRangeLength`/`maxRangeLength` are disabled; to restart with a later day, clear the range or edit the start input.
 - Popups render in the CDK overlay container, so theme variables must be set on `:root`/`body`, not on an arbitrary ancestor.
