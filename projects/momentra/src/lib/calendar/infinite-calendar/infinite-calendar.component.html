@@ -45,19 +45,11 @@
               @for (row of month.rows; track $index) {
                 <tr>
                   @for (cell of row; track cell.key) {
-                    <td role="gridcell" [attr.aria-selected]="cell.outside ? null : cell.selected">
+                    <td [mtrGridcell]="cell.outside ? null : cell.selected" [gridcellDisabled]="!cell.outside && (cell.disabled || isDisabled())">
                       @if (!cell.outside) {
                         <button
-                          type="button"
-                          class="mtr-cell"
-                          [class.mtr-selected]="cell.selected"
-                          [class.mtr-today]="cell.today"
-                          [class.mtr-disabled]="cell.disabled"
-                          [attr.tabindex]="cell.active ? 0 : -1"
-                          [attr.aria-label]="cell.ariaLabel"
-                          [attr.aria-pressed]="cell.selected"
-                          [attr.aria-current]="cell.today ? 'date' : null"
-                          [attr.aria-disabled]="cell.disabled || isDisabled() ? true : null"
+                          [mtrCalendarCell]="cell"
+                          [cellControlDisabled]="isDisabled()"
                           (click)="pick(cell)"
                         >
                           @if (cellTemplate(); as tpl) {

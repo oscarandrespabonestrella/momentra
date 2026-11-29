@@ -33,22 +33,12 @@
             @for (row of panel.rows; track $index) {
               <tr>
                 @for (cell of row; track cell.key) {
-                  <td role="gridcell" [attr.aria-selected]="cell.outside ? null : cell.announced">
+                  <td [mtrGridcell]="cell.outside ? null : cell.announced" [gridcellDisabled]="!cell.outside && (cell.disabled || isDisabled())">
                     @if (!cell.outside) {
                       <button
-                        type="button"
-                        class="mtr-cell"
-                        [class.mtr-selected]="cell.selected"
-                        [class.mtr-today]="cell.today"
-                        [class.mtr-disabled]="cell.disabled"
-                        [class.mtr-in-range]="cell.inRange"
-                        [class.mtr-range-start]="cell.rangeStart"
-                        [class.mtr-range-end]="cell.rangeEnd"
-                        [attr.tabindex]="cell.active ? 0 : -1"
-                        [attr.aria-label]="cell.ariaLabel"
-                        [attr.aria-pressed]="cell.announced"
-                        [attr.aria-current]="cell.today ? 'date' : null"
-                        [attr.aria-disabled]="cell.disabled || isDisabled() ? true : null"
+                        [mtrCalendarCell]="cell"
+                        [cellPressed]="cell.announced"
+                        [cellControlDisabled]="isDisabled()"
                         (click)="pick(cell)"
                         (mouseenter)="onHover(cell)"
                       >

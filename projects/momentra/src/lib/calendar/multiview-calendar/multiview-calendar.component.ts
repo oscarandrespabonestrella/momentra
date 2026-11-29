@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { MtrCalendarCell, MtrGridcell } from '../shared/calendar-cell.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -52,7 +53,7 @@ export type MtrMultiviewMode = 'single' | 'multiple' | 'range';
   templateUrl: './multiview-calendar.component.html',
   styleUrl: './multiview-calendar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, MtrCalendarCell, MtrGridcell],
   hostDirectives: [{ directive: MtrThemeDirective, inputs: ['theme'] }],
   providers: [provideMomentraControl(() => MultiviewCalendarComponent)],
   host: { class: 'mtr-multiview-calendar', '[class.mtr-disabled]': 'isDisabled()' },

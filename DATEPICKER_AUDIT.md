@@ -63,7 +63,7 @@ With the P0 fixes in place, including the multiview and infinite calendars, whic
 3. **Parsing is strict but rigid:** one pattern, no ISO fallback when pasting, no mask. Segment stepping helps keyboard editing, though.
 4. **The input is announced as a combo box but ↑/↓ edit the date.** Segment stepping makes this more deliberate, but the conflict with what the role promises remains.
 5. **Smaller defects:** ~~the `open` model bypasses the open/close guards~~ (fixed on `fix/open-model`); ~~derived locales mix English UI strings with localized names~~ (fixed on `feat/locale-packs` for fr/de/it/pt/es-*); ~~the global locale can't be changed at runtime~~ (fixed on `feat/runtime-locale`); ~~ranges may span disabled days~~ (fixed on `feat/no-disabled-in-range` via `allowDisabledInRange`).
-6. **Three separate grid implementations** (calendar, multiview, infinite): the range-selection defect had to be fixed three times, and the next accessibility or keyboard fix will too, unless they share cell markup.
+6. ~~**Three separate grid implementations**~~ (fixed on `refactor/shared-day-grid`: shared `MtrCalendarCell` / `MtrGridcell` directives) (calendar, multiview, infinite): the range-selection defect had to be fixed three times, and the next accessibility or keyboard fix will too, unless they share cell markup.
 
 **Verdict:** with the P0 fixes it's a credible single-date, range and multi-month picker for LTR and RTL Reactive/Template forms, and it is now competitive with PrimeNG and NG-ZORRO on multi-month ranges. It still trails Material, Kendo and Syncfusion on RTL, input formats and masking.
 
@@ -89,7 +89,7 @@ MomentraSettings: frozen config + theme signal (runtime theme); locale resolutio
 Strengths are unchanged [V-code]: adapters need only primitives, so behaviour is identical everywhere; `create()` never rolls over; ISO `yyyy-MM-dd` reads as a local day; components are standalone, `OnPush`, signal-based and generic over `TDate`.
 
 Architectural debt [V-code]:
-- **Three grid implementations.** `mtr-calendar`, the multiview calendar and the infinite calendar each render their own grid and cells. ARIA and keyboard fixes land in one and not the others: the range-selection defect had to be fixed in all three separately.
+- ~~**Three grid implementations.**~~ (cell markup shared since `refactor/shared-day-grid`) `mtr-calendar`, the multiview calendar and the infinite calendar each render their own grid and cells. ARIA and keyboard fixes land in one and not the others: the range-selection defect had to be fixed in all three separately.
 - ~~The range picker re-implements the popup logic~~: fixed on `refactor/popup-controller`. `MomentraPopupControl` and the range picker now share a `PopupController` (`inputs/shared/popup-controller.ts`).
 - Global config is frozen, except `theme`, which is now a signal (`momentra-settings.ts:27, 32`).
 - Popup coordination between the two range calendars is approximate. Upstream's own note says keyboard focus crossing from the left month into the right one "pages both by a month instead of handing focus over" (`date-range-picker.component.ts:452`).
@@ -297,7 +297,7 @@ Sources:
 | P1 | Translated, Intl-ordered strings for derived locales | ✅ fixed on `feat/locale-packs` (fr/de/it/pt pending native review) | – |
 | P1 | `allowDisabledInRange` | ✅ fixed on `feat/no-disabled-in-range` | – |
 | P2 | Focus handover between the two range months | ✅ fixed on `fix/range-month-focus` | – |
-| P2 | Unify the three grid implementations (shared cell component or directive) | The range-selection fix had to be made three times; this prevents that next time | M–L |
+| P2 | Unify the three grid implementations (shared cell component or directive) | ✅ `refactor/shared-day-grid`: `button[mtrCalendarCell]` and `td[mtrGridcell]`; a consistency test compares the three grids | – |
 | P2 | ~~`openOn`, `focus()`/`blur()`/`focusEnd()`, Alt+↑~~ (✅ `feat/open-on-and-focus`), ~~`startView`, month/year popups~~ (✅ `feat/start-view`), ~~actions slot~~ (✅ `showActions`, `feat/date-picker-actions`), ~~touch/adaptive mode~~ (✅ `touchUi`, `feat/touch-ui`) | Developer experience and parity | S–M each |
 | P2 | Normalize external values; ISO-string value mode; UTC-day input option | ✅ fixed on `feat/date-value-formats` (`valueFormat: 'date' \| 'iso' \| 'utc-date'`; `test:tz` now also covers America/Santiago) | – |
 | P2 | Runtime global locale (`MomentraSettings.locale` signal, like `theme`) | ✅ fixed on `feat/runtime-locale` | – |
@@ -351,7 +351,7 @@ Still missing:
 ## Top 10 recommended improvements
 
 1. Real screen-reader pass on the date picker, range picker and multiview calendar (P0, needs a person).
-2. Unify the grid implementations so accessibility fixes land once (P2).
+2. ~~Unify the grid implementations so accessibility fixes land once (P2).~~ Done.
 3. ~~Developer-experience features~~ (all done on the P2 branches).
 4. Week numbers in the calendars (P3; PrimeNG, NG-ZORRO, Kendo and Syncfusion all have them).
 5. Input mask or full segmented editing for date fields (P3; Kendo DateInput, Syncfusion `enableMask`).
