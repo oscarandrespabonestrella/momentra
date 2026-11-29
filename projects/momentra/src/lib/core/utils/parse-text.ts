@@ -30,6 +30,22 @@ export function parseWithFallbacks<TDate>(
   return normalized !== null && normalized !== text ? adapter.parse(normalized, pattern, locale, base) : null;
 }
 
+/**
+ * Whether text that already parses may still be on its way to a different date: some digit typed at
+ * `caret` (default: the end) would also parse. `2026-11-2` can become `2026-11-28`, so it is
+ * incomplete; `2026-11-28` and `2026-02-3` (there is no 30 February) are complete. Used to hold
+ * back the intermediate dates a user passes through while typing.
+ */
+export function canTypeMoreDigits(text: string, caret: number | null | undefined, parses: (text: string) => boolean): boolean {
+  const at = caret == null ? text.length : Math.max(0, Math.min(caret, text.length));
+  for (let digit = 0; digit <= 9; digit++) {
+    if (parses(text.slice(0, at) + digit + text.slice(at))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 const DATE_KINDS = new Set(['year', 'month', 'day']);
 const TIME_KINDS = new Set(['hour24', 'hour12', 'minute', 'second']);
 

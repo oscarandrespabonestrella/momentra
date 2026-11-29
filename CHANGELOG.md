@@ -4,6 +4,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+
+- **Typing a date no longer hands the form the dates it passes through.** Typing `2026-11-28` key by key used to emit 2 November first. While typing, the text, date-time and range fields now emit a date only when no further digit at the caret could change it. Otherwise they emit it on blur, on `Enter`, when the popup opens, or before arrow-key stepping. Unparsable text still emits `null` and `mtrInvalidDate` at once. New `canTypeMoreDigits()` helper.
+
 ## [0.2.0-alpha.0] — 2026-11-29
 
 The fixes and features from the date picker audit (`DATEPICKER_AUDIT.md`), PRs #7–#24. Published to the `next` dist-tag. Two breaking changes for apps: picker inputs are no longer comboboxes, and complete `MomentraValidationMessages` objects need the new `mtrRangeIncludesDisabled` key.

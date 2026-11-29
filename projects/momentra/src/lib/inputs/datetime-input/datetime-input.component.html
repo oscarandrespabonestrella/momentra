@@ -24,7 +24,7 @@
     [attr.aria-labelledby]="ariaLabelledby()"
     [attr.aria-invalid]="invalid() ? 'true' : null"
     [attr.aria-describedby]="errorMessageList().length ? errorsId : null"
-    (input)="onInput(field.value)"
+    (input)="onInput(field.value, field.selectionStart)"
     (keydown)="onKeydown($event)"
     (blur)="onBlur()"
   />
