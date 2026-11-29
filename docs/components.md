@@ -50,6 +50,8 @@ Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normali
 | `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | Custom day content. |
 | `showToday` | `boolean` | *Today* button (default global `true`). |
 | `initialDate` | `TDate` | Month to show when there is no value. |
+| `selectionView` | `'day' \| 'month' \| 'year'` | What is selected (default `'day'`). With `'month'`/`'year'` it is a month or year picker with a text field: the value is the first day of the period, the text pattern is the locale's date pattern without the day (and month), e.g. `MM/yyyy` or `yyyy` (`yyyy-MM` is accepted too), unless `format` is set, and `min`/`max` are checked per period. `disabledDates` only applies to days. |
+| `startView` | `'day' \| 'month' \| 'year' \| 'decade'` | View the popup opens in (default: the selection view). Coarser views drill down; a view finer than `selectionView` is ignored. |
 | `closeOnSelect` | `boolean` | Close after picking (default global `true`). |
 | `openOn` | `'toggle' \| 'click' \| 'focus'` | What opens the popup besides the toggle button and `Alt+↓`: nothing else (`'toggle'`, default global), clicking the field, or focusing or clicking it. A popup opened from the field keeps focus in the field, so typing still works; `Alt+↓` then moves focus into it, and tabbing away closes it. Returning focus to the field (after `Escape` or a selection) does not reopen it. Also on the time, date-time and range pickers. |
 | `open` (model) | `boolean` | Popup state. Writing it from the host goes through the same checks as the toggle button: a disabled or read-only field does not open (the binding is set back to `false`), and `opened`/`closed` are emitted. The popup also closes when the field becomes disabled or read-only. |
@@ -112,6 +114,8 @@ Keyboard (day view): `←→↑↓` day/week, `PageUp`/`PageDown` month (`Shift`
 `CalendarCell`: `date`, `label`, `ariaLabel`, `disabled`, `selected`, `active`, `today`, `outside`, `inRange`, `rangeStart`, `rangeEnd`, `key`.
 
 ## `mtr-month-picker`, `mtr-year-picker`, `mtr-decade-picker`
+
+Inline grids. For a month or year field with a popup, use `<mtr-date-picker selectionView="month">` (or `"year"`).
 
 A calendar locked to `selectionView` `'month'`, `'year'` or `'decade'`. Value: the **first day of the selected period** (first of the month; 1 January; 1 January of the decade's first year). Inputs: `value` (model), `min`, `max`, `showToday`, plus the shared inputs. A period is disabled when it lies entirely outside `min`/`max`.
 
