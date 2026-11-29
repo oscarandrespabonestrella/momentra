@@ -11,6 +11,7 @@ Key facts for code generation:
 - Values are two-way via `[(value)]` (signal model) or `formControl` / `ngModel`. With the default adapter the value type is `Date`.
 - Always pass `ariaLabel` (or associate a `<label>`) so the field has an accessible name.
 - Theme: `theme` input per component (`'light' | 'dark' | 'auto'`), or set the global `MomentraSettings.theme` signal at runtime.
+- Locale, formats and week start: per-component inputs (`locale`, `format`, `firstDayOfWeek`, …), or the global `MomentraSettings.locale`, `dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` signals at runtime (`undefined` = the locale's value).
 - Styling: override `--mtr-*` custom properties on `:root` (popups render in the CDK overlay, so ancestors other than `:root`/`body` do not reach them). Never target internal `.mtr-*` classes or use `::ng-deep`; use `cellTemplate` for custom day content.
 - Date adapters: `@momentra/angular/date-fns` (`provideMomentraDateFns(config)`) and `@momentra/angular/luxon` (`provideMomentraLuxon(config)`) are optional secondary entry points that replace `provideMomentra`.
 

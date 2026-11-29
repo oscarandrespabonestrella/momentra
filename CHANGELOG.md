@@ -4,7 +4,14 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+### Added
+
+- **Runtime global formats and first day of the week.** `MomentraSettings.dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` are writable signals (like `locale` and `theme`). Each starts with the value passed to `provideMomentra()`, or `undefined`. Setting one updates every component without its own input for that option, and `undefined` returns to the locale's value. An out-of-range `firstDayOfWeek` (not an integer from 0 to 6) is ignored, with a dev-mode warning. New `globalDateTimePattern()` helper.
+
 ### Fixed
+
+- **The global `dateTimeFormat` now applies to `mtr-datetime-input` and `mtr-datetime-picker`.** It was documented but ignored: both built their pattern from the date and time patterns. It applies when the component sets none of `format`, `dateFormat`, `timeFormat`, `hourFormat` or `showSeconds`.
+- **The time lists of `mtr-datetime-picker` follow the pattern in use.** With a `format` (or global `dateTimeFormat`) such as `yyyy-MM-dd HH:mm`, the lists showed the locale's 12-hour clock while the text used 24 hours. They now follow the pattern's clock and seconds.
 
 - **`showToday` on `mtr-month-picker`, `mtr-year-picker` and `mtr-decade-picker` accepts the static attribute form** (`showToday`, `showToday="false"`), like the other components. Strict templates used to reject it.
 

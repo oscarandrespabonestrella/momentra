@@ -41,9 +41,29 @@ export class MomentraSettings {
    * that has no `locale` input of its own, e.g. from an app-level language menu.
    */
   readonly locale = signal<string | MomentraLocale>(this.config.locale);
+
+  /**
+   * The global date pattern (e.g. `'yyyy-MM-dd'`), seeded from `config.dateFormat`. Set it to change
+   * the format of every component without its own format input; `undefined` uses the locale's pattern.
+   */
+  readonly dateFormat = signal<string | undefined>(this.config.dateFormat);
+  /** The global time pattern (e.g. `'HH:mm'`), like {@link dateFormat}; `undefined` uses the locale's. */
+  readonly timeFormat = signal<string | undefined>(this.config.timeFormat);
+  /**
+   * The global date-time pattern, like {@link dateFormat}. `undefined` combines the date and time
+   * patterns in effect.
+   */
+  readonly dateTimeFormat = signal<string | undefined>(this.config.dateTimeFormat);
+  /**
+   * The global first day of the week (0 = Sunday … 6 = Saturday), seeded from `config.firstDayOfWeek`.
+   * Set it to change every component without its own `firstDayOfWeek` input; `undefined` uses the
+   * locale's first day.
+   */
+  readonly firstDayOfWeek = signal<number | undefined>(this.config.firstDayOfWeek);
   private readonly registered = inject(MOMENTRA_LOCALES);
   private readonly adapterToken = inject(MOMENTRA_DATE_ADAPTER);
   private readonly cache = new Map<string, MomentraLocale>();
+  private readonly warnedDays = new Set<number>();
 
   /** The configured date adapter, typed for the caller's date type. */
   adapter<TDate>(): DateAdapter<TDate> {
@@ -54,10 +74,10 @@ export class MomentraSettings {
   resolveLocale(overrides: LocaleOverrides = {}): MomentraLocale {
     const spec = overrides.locale ?? this.locale();
     const base = typeof spec === 'string' ? this.byCode(spec) : spec;
-    const firstDayOfWeek = overrides.firstDayOfWeek ?? this.config.firstDayOfWeek;
-    const dateFormat = overrides.dateFormat ?? this.config.dateFormat;
-    const timeFormat = overrides.timeFormat ?? this.config.timeFormat;
-    const dateTimeFormat = overrides.dateTimeFormat ?? this.config.dateTimeFormat;
+    const firstDayOfWeek = this.validDay(overrides.firstDayOfWeek) ?? this.validDay(this.firstDayOfWeek());
+    const dateFormat = overrides.dateFormat || this.dateFormat();
+    const timeFormat = overrides.timeFormat || this.timeFormat();
+    const dateTimeFormat = overrides.dateTimeFormat || this.dateTimeFormat();
     const messages = this.config.validationMessages;
     const derivedDateTime =
       dateTimeFormat ?? (dateFormat || timeFormat ? `${dateFormat ?? base.dateFormat} ${timeFormat ?? base.timeFormat}` : undefined);
@@ -69,6 +89,21 @@ export class MomentraSettings {
       ...(derivedDateTime ? { dateTimeFormat: derivedDateTime } : {}),
       ...(messages ? { validationMessages: { ...base.validationMessages, ...messages } } : {}),
     };
+  }
+
+  /** A first day of the week, or `undefined` when unset or not an integer from 0 to 6 (the locale's then applies). */
+  private validDay(day: number | null | undefined): number | undefined {
+    if (day == null) {
+      return undefined;
+    }
+    if (Number.isInteger(day) && day >= 0 && day <= 6) {
+      return day;
+    }
+    if (isDevMode() && !this.warnedDays.has(day)) {
+      this.warnedDays.add(day);
+      console.warn(`Momentra: firstDayOfWeek must be an integer from 0 (Sunday) to 6 (Saturday); got ${day}. Using the locale's first day.`);
+    }
+    return undefined;
   }
 
   private byCode(code: string): MomentraLocale {
