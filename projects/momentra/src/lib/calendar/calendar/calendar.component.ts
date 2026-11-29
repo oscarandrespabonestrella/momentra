@@ -102,6 +102,13 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
   });
 
+  /**
+   * Called before keyboard focus moves to `date` in the day view. Return `true` when another component
+   * took focus there; the calendar then leaves its own view unchanged. The two-month range popup uses
+   * it to move focus between its months instead of paging them.
+   */
+  readonly focusElsewhere = input<((date: TDate) => boolean) | null | undefined>(null);
+
   /** Emits when the user picks a date in the selection view. */
   readonly dateSelect = output<TDate>();
   /** Emits the day under the pointer / focus in the day view, or `null` when it leaves the grid. */
@@ -167,6 +174,12 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   // ----------------------------------------------------------------------------- public API
 
   /** Moves keyboard focus to the active cell (used by popups when they open). */
+  /** Makes `date` the focusable day (paging to it if needed) and focuses it after the next render. */
+  moveFocusTo(date: TDate): void {
+    this.activeDate.set(clampToRules(this.adapter, date, this.rules()));
+    this.focusAfterRender();
+  }
+
   focusActiveCell(): void {
     this.host.nativeElement.querySelector<HTMLElement>('button.mtr-cell[tabindex="0"]')?.focus();
   }
@@ -235,7 +248,11 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
       firstDayOfWeek: this.effectiveLocale().firstDayOfWeek,
       shift: event.shiftKey,
     });
-    this.activeDate.set(clampToRules(this.adapter, next, this.rules()));
+    const target = clampToRules(this.adapter, next, this.rules());
+    if (this.view() === 'day' && this.focusElsewhere()?.(target)) {
+      return;
+    }
+    this.activeDate.set(target);
     this.activeDateChange.emit(this.activeDate());
     this.focusAfterRender();
   }
