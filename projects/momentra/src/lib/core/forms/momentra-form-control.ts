@@ -8,8 +8,11 @@ import {
   forwardRef,
   inject,
   input,
+  isDevMode,
   signal,
   type DoCheck,
+  type EffectRef,
+  type Signal,
   type Provider,
   type Type,
 } from '@angular/core';
@@ -252,4 +255,21 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
   });
 
   protected readonly invalid = computed(() => this.touched() && !this.isDisabled() && this.displayErrors() !== null);
+
+  /**
+   * In dev mode, warns when `min` is later than `max`: every value is then invalid. Call it from a
+   * field initializer of a subclass that declares `min` and `max`.
+   */
+  protected warnIfMinAfterMax(min: Signal<TDate | null | undefined>, max: Signal<TDate | null | undefined>): EffectRef | undefined {
+    if (!isDevMode()) {
+      return undefined;
+    }
+    return effect(() => {
+      const lo = min();
+      const hi = max();
+      if (lo != null && hi != null && this.adapter.isValid(lo) && this.adapter.isValid(hi) && this.adapter.isAfter(lo, hi)) {
+        console.warn(`Momentra: min (${String(lo)}) is later than max (${String(hi)}); every value will be invalid.`);
+      }
+    });
+  }
 }

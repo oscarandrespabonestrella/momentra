@@ -33,7 +33,7 @@ A text input for a calendar date. Value: `TDate | null` (local start of day).
 | `min`, `max` | `TDate` | Bounds (whole days). |
 | `disabledDates` | `(date) => boolean \| TDate[]` | Dates that cannot be entered. |
 | `placeholder` | `string` | Default: global placeholder, else the pattern (`mm/dd/yyyy`). |
-| `parseFormats` | `string[]` | Extra patterns accepted when typing or pasting, tried after `format`; default global. ISO and `/` `-` `.` separators are always accepted. Also on the time, date-time and range pickers. |
+| `parseFormats` | `string[]` | Extra patterns accepted when typing or pasting, tried after `format`; default global. ISO and the global `dateSeparators` (default `/` `-` `.`) are always accepted. Also on the time, date-time and range pickers. |
 | `valueFormat` | `'date' \| 'iso' \| 'utc-date'` | Form value: adapter date at local midnight (default), `yyyy-MM-dd` string, or `Date` at UTC midnight; default global. Also on `mtr-date-picker`, `mtr-calendar` and `mtr-date-range-picker`. See [Dates and time zones](dates-and-time-zones.md#value-formats-for-angular-forms). |
 | `showClear` | `boolean` | Clear button; default global (`true`). |
 
@@ -49,6 +49,7 @@ Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normali
 | --- | --- | --- |
 | `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | Custom day content. |
 | `showToday` | `boolean` | *Today* button (default global `true`). |
+| `showYearNavigation` | `boolean` | Previous/next year buttons beside the month arrows in the day view (default global `false`). Also on the date-time and range pickers. |
 | `initialDate` | `TDate` | Month to show when there is no value. |
 | `selectionView` | `'day' \| 'month' \| 'year'` | What is selected (default `'day'`). With `'month'`/`'year'` it is a month or year picker with a text field: the value is the first day of the period, the text pattern is the locale's date pattern without the day (and month), e.g. `MM/yyyy` or `yyyy` (`yyyy-MM` is accepted too), unless `format` is set, and `min`/`max` are checked per period. `disabledDates` only applies to days. |
 | `startView` | `'day' \| 'month' \| 'year' \| 'decade'` | View the popup opens in (default: the selection view). Coarser views drill down; a view finer than `selectionView` is ignored. |
@@ -106,6 +107,7 @@ Picking a day keeps the current time; changing the time keeps the day. The popup
 | `cellTemplate` | `TemplateRef<MtrCellContext<TDate>>` | Context: `$implicit: CalendarCell`, `view`. |
 | `initialDate` | `TDate` | Date shown when there is no value. |
 | `showToday`, `fixedWeeks` | `boolean` | Defaults from global config. |
+| `showYearNavigation` | `boolean` | Adds « and » buttons that move the day view by a year (like `Shift+PageUp`/`PageDown`). Default global `false`. |
 | `dateSelect` | `TDate` | A date was picked in the selection view. |
 | `dateHover` | `TDate \| null` | Day under pointer/focus (day view), `null` on leave. |
 | `activeDateChange` | `TDate` | Keyboard focus moved. |
@@ -231,6 +233,8 @@ Sizing: `--mtr-infinite-height` (default `300px`), `--mtr-infinite-width` and `-
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | |
 | `placeholder` | `string` | pattern | Placeholder for text inputs. |
 | `parseFormats` | `string[]` | – | Extra patterns accepted by all text inputs, after the display format. |
+| `dateSeparators` | `string` | `'/.-'` | Characters typed text may use in place of the display pattern's date separator. `'/.-,'` also accepts commas. |
+| `twoDigitYearPivot` | `number` | `70` | A `yy` year below this falls in the 2000s, the rest in the 1900s. `100` puts every two-digit year in the 2000s. |
 | `valueFormat` | `'date' \| 'iso' \| 'utc-date'` | `'date'` | Default form value format of the date-only controls. |
 | `uiStrings` | `Record<string, MomentraUiStrings>` | – | Labels and validation messages to add a language or correct a bundled one, keyed by language (`ja`) or full code (`pt-PT`); partial entries allowed. See [Localization](localization.md#adding-or-correcting-languages). |
 | `dateAdapter` | `Type<DateAdapter<unknown>>` | `NativeDateAdapter` | |
@@ -240,6 +244,7 @@ Sizing: `--mtr-infinite-height` (default `300px`), `--mtr-infinite-width` and `-
 | `openOn` | `'toggle' \| 'click' \| 'focus'` | `'toggle'` | What opens a picker's popup besides its toggle button. |
 | `touchUi` | `boolean \| 'auto'` | `false` | Picker popups as bottom sheets (`'auto'`: small touch screens). |
 | `fixedWeeks` | `boolean` | `false` | Always six weeks in the day view. |
+| `showYearNavigation` | `boolean` | `false` | Year buttons in the calendar header. |
 | `validationMessages` | `Partial<MomentraValidationMessages>` | — | Message templates. |
 
 Precedence for the effective locale of a component: component inputs → global config → locale object.

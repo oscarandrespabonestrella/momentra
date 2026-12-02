@@ -31,6 +31,15 @@
   flex: 1;
 }
 
+// Four arrows (showYearNavigation): narrower buttons so titles such as "December 2026" stay on one line.
+.mtr-cal-header:has(.mtr-nav-year) {
+  gap: 2px;
+
+  .mtr-nav {
+    width: 26px;
+  }
+}
+
 .mtr-cal-footer {
   display: flex;
   justify-content: flex-start;
@@ -47,14 +56,14 @@
 
 // Same breakpoint as the range popup, which drops the second month below 641px.
 @media (min-width: 641px) {
-  :host(.mtr-hide-next) .mtr-nav + .mtr-nav,
-  :host(.mtr-hide-prev) .mtr-nav:has(+ .mtr-nav) {
+  :host(.mtr-hide-next) .mtr-nav-next,
+  :host(.mtr-hide-prev) .mtr-nav-prev {
     visibility: hidden;
   }
 
   // The left panel keeps only "previous": put it at the start of the header row, before the title,
   // so the two panels read "‹ November … December ›" instead of showing it mid-popup.
-  :host(.mtr-hide-next) .mtr-nav:has(+ .mtr-nav) {
+  :host(.mtr-hide-next) .mtr-nav-prev {
     order: -1;
   }
 }

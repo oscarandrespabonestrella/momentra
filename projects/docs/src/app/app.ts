@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, PLATFORM_ID, computed, effect, inject } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MomentraSettings } from '@momentra/angular';
 import { PAGES } from './routes';
@@ -75,13 +76,17 @@ export class App {
   protected readonly dark = computed(() => this.settings.theme() === 'dark');
 
   constructor() {
-    const saved = localStorage.getItem(THEME_KEY);
-    const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const doc = inject(DOCUMENT);
     // Docs pages and every component without its own `theme` input follow this one signal.
     effect(() => {
-      document.documentElement.dataset['theme'] = this.settings.theme();
+      doc.documentElement.setAttribute('data-theme', this.settings.theme());
     });
-    this.settings.theme.set(dark ? 'dark' : 'light');
+    // Pages are prerendered at build time in the light theme; the browser applies the saved choice.
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      const saved = localStorage.getItem(THEME_KEY);
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      this.settings.theme.set(dark ? 'dark' : 'light');
+    }
   }
 
   protected toggleTheme(): void {

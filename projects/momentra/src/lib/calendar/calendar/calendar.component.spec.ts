@@ -310,6 +310,37 @@ describe('CalendarComponent', () => {
       expect(el.querySelector('.mtr-selected')).toBeNull();
     });
 
+    it('shows year arrows with showYearNavigation, only in the day view, bounded by min/max', async () => {
+      @Component({
+        imports: [CalendarComponent],
+        template: `<mtr-calendar showYearNavigation [initialDate]="initial" [min]="min()" />`,
+      })
+      class YearHost {
+        initial = d(2026, 10, 15);
+        min = signal<Date | null>(null);
+      }
+      const { fixture, el } = await setup(YearHost);
+      const years = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.mtr-nav-year'));
+      expect(years().map((b) => b.getAttribute('aria-label'))).toEqual(['Previous year', 'Next year']);
+      await click(fixture, years()[1]);
+      expect(title(el)).toBe('November 2027');
+      await click(fixture, years()[0]);
+      await click(fixture, years()[0]);
+      expect(title(el)).toBe('November 2025');
+
+      fixture.componentInstance.min.set(d(2025, 0, 1));
+      fixture.detectChanges();
+      expect(years()[0].disabled).toBe(true);
+
+      await click(fixture, el.querySelector<HTMLButtonElement>('.mtr-title')!);
+      expect(years()).toEqual([]);
+    });
+
+    it('has no year arrows by default', async () => {
+      const { el } = await setup(ReactiveHost);
+      expect(el.querySelector('.mtr-nav-year')).toBeNull();
+    });
+
     it('honours control.disable()', async () => {
       const { fixture, el } = await setup(ReactiveHost);
       fixture.componentInstance.control.disable();

@@ -6,7 +6,20 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
-- `mtr-date-range-picker` binds to a `FormGroup` with `start` and `end` controls (`[formGroup]` or `formGroupName` on the element), so each end has its own form control and validators. The picker's own range errors are set on the group.
+- **Separate start/end controls for the range picker.** `mtr-date-range-picker` binds to a `FormGroup` with `start` and `end` controls (`[formGroup]` or `formGroupName` on the element), so each end has its own form control and validators. The picker's own range errors are set on the group.
+- **Year navigation in the calendar header.** `showYearNavigation` on `mtr-calendar`, `mtr-date-picker`, `mtr-datetime-picker` and `mtr-date-range-picker` (and the global `provideMomentra({ showYearNavigation })`) adds « and » buttons beside the month arrows in the day view. Off by default.
+- **`dateSeparators` setting.** `provideMomentra({ dateSeparators: '/.-,' })` chooses which characters typed text may use in place of the display pattern's date separator. The default, `'/.-'`, keeps today's behaviour; add `','` to accept `28,11,2026`.
+- **`twoDigitYearPivot` setting.** `provideMomentra({ twoDigitYearPivot: 50 })` moves the century cut-off for `yy` years (default `70`, unchanged).
+- **Dev-mode warning when `min` is later than `max`** on any component with both inputs.
+- **`SECURITY.md`** with how to report a vulnerability privately.
+- **Touch targets** section in `docs/styling-and-themes.md`: `touchUi`, or `--mtr-cell-size` / `--mtr-cell-height` for 44 px cells.
+
+### Changed
+
+- **Angular peer range is `^22.0.0`** (was `^22.3.0`). The library uses no API newer than 22.0.
+- **The AI page points agents at the `llms.txt` shipped in the installed package** (`node_modules/@momentra/angular/llms.txt`), which matches the installed version, instead of the live site.
+- **Docs site pages are prerendered**, so deep links such as `/ai` return HTTP 200 with the page content for crawlers and fetch tools.
+- **CI and release workflows pin GitHub Actions to commit SHAs**, and the release job installs an exact npm version.
 
 ## [1.0.0-beta.0] — 2026-11-29
 

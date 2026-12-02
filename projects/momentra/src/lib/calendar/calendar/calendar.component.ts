@@ -87,6 +87,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   readonly selectionView = input<CalendarView>('day');
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
+  protected readonly minMaxCheck = this.warnIfMinAfterMax(this.min, this.max);
   /** Dates that cannot be selected, as a predicate or a list of days. */
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
   /** Highlighted range; either end may be `null`. Used by the range picker. */
@@ -104,6 +105,13 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   readonly initialDate = input<TDate | null | undefined>(null);
   /** Shows the *Today* button. Defaults to the global setting. */
   readonly showToday = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
+  /**
+   * Adds previous/next year buttons beside the month arrows in the day view (`Shift+PageUp` /
+   * `Shift+PageDown` do the same from the keyboard). Defaults to the global setting.
+   */
+  readonly showYearNavigation = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
   });
   /** Always render six weeks in the day view. Defaults to the global setting. */
@@ -165,6 +173,11 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   protected readonly nextLabel = computed(() => this.navLabel(1));
   protected readonly prevDisabled = computed(() => this.pageOutOfBounds(-1));
   protected readonly nextDisabled = computed(() => this.pageOutOfBounds(1));
+  protected readonly yearNavigation = computed(
+    () => this.view() === 'day' && (this.showYearNavigation() ?? this.settings.config.showYearNavigation ?? false),
+  );
+  protected readonly prevYearDisabled = computed(() => this.pageOutOfBounds(-1, true));
+  protected readonly nextYearDisabled = computed(() => this.pageOutOfBounds(1, true));
 
   protected override applyExternalValue(value: unknown): void {
     this.value.set(readDateValue(this.adapter, value, this.effectiveValueFormat()));
@@ -236,6 +249,12 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
 
   protected shift(direction: 1 | -1): void {
     this.activeDate.set(shiftView(this.adapter, this.view(), this.focusDate(), direction));
+    this.activeDateChange.emit(this.activeDate());
+  }
+
+  /** Moves the day view by a year (the month view pages by year). */
+  protected shiftYear(direction: 1 | -1): void {
+    this.activeDate.set(shiftView(this.adapter, 'month', this.focusDate(), direction));
     this.activeDateChange.emit(this.activeDate());
   }
 
@@ -376,11 +395,11 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     }
   }
 
-  /** `true` when every date of the previous/next page lies outside min/max. */
-  private pageOutOfBounds(direction: 1 | -1): boolean {
+  /** `true` when every date of the previous/next page (with `byYear`: the same month a year away) lies outside min/max. */
+  private pageOutOfBounds(direction: 1 | -1, byYear = false): boolean {
     const a = this.adapter;
     const view = this.view();
-    const target = shiftView(a, view, this.focusDate(), direction);
+    const target = shiftView(a, byYear ? 'month' : view, this.focusDate(), direction);
     const year = a.getYear(target);
     const { min, max } = this.rules();
     let first: TDate;

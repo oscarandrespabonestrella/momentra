@@ -63,6 +63,7 @@ export class InfiniteCalendarComponent<TDate = Date> extends MomentraFormControl
   readonly value = model<TDate | null>(null);
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
+  protected readonly minMaxCheck = this.warnIfMinAfterMax(this.min, this.max);
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
   readonly cellTemplate = input<TemplateRef<MtrCellContext<TDate>> | null | undefined>(null);
   /** Month to show first when nothing is selected. Defaults to today. */

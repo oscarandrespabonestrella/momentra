@@ -18,10 +18,11 @@ import { Demo } from '../demo';
 
     <h2>Options</h2>
     <doc-demo [code]="options">
-      <mtr-calendar ariaLabel="Configurable" [showToday]="today" [fixedWeeks]="fixed" [firstDayOfWeek]="fdow" />
+      <mtr-calendar ariaLabel="Configurable" [showToday]="today" [fixedWeeks]="fixed" [showYearNavigation]="years" [firstDayOfWeek]="fdow" />
       <div options>
         <label class="opt"><input type="checkbox" [(ngModel)]="today" /> showToday</label>
         <label class="opt"><input type="checkbox" [(ngModel)]="fixed" /> fixedWeeks</label>
+        <label class="opt"><input type="checkbox" [(ngModel)]="years" /> showYearNavigation</label>
         <label class="opt">firstDayOfWeek
           <select [(ngModel)]="fdow"><option [ngValue]="0">Sun</option><option [ngValue]="1">Mon</option><option [ngValue]="6">Sat</option></select></label>
       </div>
@@ -120,11 +121,11 @@ export class CalendarPage {
   ];
   readonly inlineCode = `<mtr-calendar [value]="dt" (dateSelect)="setDay($event)" />
 <mtr-time-picker [value]="dt" (valueChange)="setTime($event)" />`;
-  today = true; fixed = false; fdow = 1;
+  today = true; fixed = false; years = true; fdow = 1;
   readonly a = new Date(new Date().getFullYear(), new Date().getMonth(), 5);
   readonly b = new Date(new Date().getFullYear(), new Date().getMonth(), 12);
   readonly basic = `<mtr-calendar [(value)]="value" [(view)]="view" />`;
-  readonly options = `<mtr-calendar [showToday]="true" [fixedWeeks]="false" [firstDayOfWeek]="1" />`;
+  readonly options = `<mtr-calendar [showToday]="true" [fixedWeeks]="false" [showYearNavigation]="true" [firstDayOfWeek]="1" />`;
   readonly pickers = `<mtr-month-picker /> <mtr-year-picker /> <mtr-decade-picker />`;
   readonly rangeCode = `<mtr-calendar [range]="{ start: a, end: b }" />`;
   readonly api = [
@@ -137,6 +138,7 @@ export class CalendarPage {
     ['cellTemplate', 'TemplateRef<MtrCellContext>', 'Context: $implicit CalendarCell, view.'],
     ['initialDate', 'TDate', 'Shown when no value.'],
     ['showToday / fixedWeeks', 'boolean', 'Defaults from global config.'],
+    ['showYearNavigation', 'boolean', 'Previous/next year buttons in the day view header. Default global false.'],
     ['dateSelect / dateHover / activeDateChange', 'outputs', 'Interaction events.'],
     ['focusActiveCell()', 'method', 'Focus the grid.'],
     ...COMMON,

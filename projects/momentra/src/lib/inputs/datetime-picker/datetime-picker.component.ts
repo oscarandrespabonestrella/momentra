@@ -69,6 +69,10 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
   readonly showToday = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
   });
+  /** Shows previous/next year buttons in the calendar header. Defaults to the global setting. */
+  readonly showYearNavigation = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
   /** Month to show when the popup opens with no value. Defaults to today. */
   readonly initialDate = input<TDate | null | undefined>(null);
 

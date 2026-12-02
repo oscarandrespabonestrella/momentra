@@ -15,7 +15,7 @@ The build uses `@angular/build:library` in `partial` compilation mode (the defau
 `projects/momentra/package.json` is the source of the published manifest:
 
 - `name: @momentra/angular`, `version`, `description`, `keywords`, `license: MIT`, `repository`, `bugs`, `homepage` (the [docs site](https://oscarandrespabonestrella.github.io/momentra/)), `publishConfig.access: public`.
-- `peerDependencies`: `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/cdk` (all `^22.3.0`); `date-fns` and `luxon` with `peerDependenciesMeta.optional: true`.
+- `peerDependencies`: `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/cdk` (all `^22.0.0`); `date-fns` and `luxon` with `peerDependenciesMeta.optional: true`.
 - `dependencies`: only `tslib`.
 - `sideEffects: false`.
 
@@ -23,7 +23,7 @@ The build uses `@angular/build:library` in `partial` compilation mode (the defau
 
 ## Releasing (GitHub Actions, trusted publishing)
 
-Releases run from the **Release** workflow (`.github/workflows/release.yml`). It publishes with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance, so no npm token is stored in the repository. Versions with a pre-release suffix (`-alpha.1`, `-rc.0`) go to the `next` dist-tag; the rest go to `latest`.
+Releases run from the **Release** workflow (`.github/workflows/release.yml`). It publishes with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance, so no npm token is stored in the repository. Versions with a pre-release suffix (`-alpha.1`, `-rc.0`) go to the `next` dist-tag; the rest go to `latest`. While there is no stable release yet, move `latest` to the new pre-release by hand (`npm dist-tag add @momentra/angular@<version> latest`) so a plain `npm install` does not get an older one.
 
 1. **Bump the version** in `projects/momentra/package.json` (semver: breaking public API → major; features → minor; fixes → patch; while `0.x`, breaking changes bump the minor).
 2. **Update `CHANGELOG.md`**: move *Unreleased* entries under the new version and date.
@@ -52,7 +52,7 @@ Trusted publishing is configured in the package's settings on npmjs.com, so the 
 
 ## Compatibility policy
 
-- Momentra `0.x` supports Angular `^22.3.0`. When a new Angular major ships, widen the peer range only after running the test suite and `verify:package` against it.
+- Momentra `1.x` supports Angular `^22.0.0`. When a new Angular major ships, widen the peer range only after running the test suite and `verify:package` against it.
 - Public API = everything exported from `public-api.ts` of each entry point, the `mtr-*` selectors, their inputs/outputs, the `--mtr-*` CSS custom properties and the error keys (`mtr*`). Internal class names in styles and DOM structure are not public.
 
 ## Continuous integration

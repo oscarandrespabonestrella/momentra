@@ -41,7 +41,7 @@ async function violations(root: Element): Promise<string[]> {
     <mtr-datetime-picker ariaLabelledby="l-date" [formControl]="date" />
     <mtr-date-range-picker ariaLabel="Stay" [formControl]="stay" />
     <mtr-date-range-picker ariaLabel="Trip" [formGroup]="trip" />
-    <mtr-calendar [initialDate]="initial" />
+    <mtr-calendar [initialDate]="initial" showYearNavigation />
     <mtr-month-picker ariaLabel="Month" />
     <mtr-year-picker ariaLabel="Year" />
     <mtr-decade-picker ariaLabel="Decade" />`,

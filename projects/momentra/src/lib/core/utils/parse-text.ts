@@ -8,7 +8,8 @@ import type { DateAdapter } from '../adapters/date-adapter';
  * 1. the extra `formats` (component `parseFormats` or the global setting);
  * 2. ISO 8601 shaped like the field (`yyyy-MM-dd`, `HH:mm[:ss]`, `yyyy-MM-ddTHH:mm[:ss]`), which is
  *    unambiguous because ISO starts with a four-digit year or is a 24-hour time;
- * 3. the display pattern again with `/`, `-` and `.` treated as the same date separator.
+ * 3. the display pattern again with every character of `separators` (default `/.-`) treated as the
+ *    same date separator.
  *
  * Every candidate is still parsed strictly: the whole text must match and the date must exist.
  */
@@ -17,17 +18,24 @@ export function parseWithFallbacks<TDate>(
   text: string,
   pattern: string,
   locale: PatternLocale,
-  options: { formats?: readonly string[] | null; base?: TDate | null } = {},
+  options: {
+    formats?: readonly string[] | null;
+    base?: TDate | null;
+    separators?: string;
+    twoDigitYearPivot?: number;
+  } = {},
 ): TDate | null {
-  const base = options.base ?? null;
+  const { base = null, twoDigitYearPivot } = options;
   for (const candidate of [pattern, ...(options.formats ?? []), ...isoPatternsFor(pattern)]) {
-    const parsed = adapter.parse(text, candidate, locale, base);
+    const parsed = adapter.parse(text, candidate, locale, base, twoDigitYearPivot);
     if (parsed !== null) {
       return parsed;
     }
   }
-  const normalized = normalizeSeparators(text, pattern);
-  return normalized !== null && normalized !== text ? adapter.parse(normalized, pattern, locale, base) : null;
+  const normalized = normalizeSeparators(text, pattern, options.separators);
+  return normalized !== null && normalized !== text
+    ? adapter.parse(normalized, pattern, locale, base, twoDigitYearPivot)
+    : null;
 }
 
 /**
@@ -65,14 +73,19 @@ export function isoPatternsFor(pattern: string): string[] {
   return hasTime ? ['HH:mm:ss', 'HH:mm'] : [];
 }
 
-const SEPARATORS = /[/.-]/g;
+export const DEFAULT_DATE_SEPARATORS = '/.-';
 
 /**
- * Rewrites the date separators of `text` (`/`, `-`, `.`) to the one `pattern` uses, so
- * `28-11-2026` and `28.11.2026` read as `28/11/2026`. Returns `null` when the pattern does not use
- * exactly one such separator (e.g. `dd MMM yyyy`, or mixed separators).
+ * Rewrites the date separators of `text` (any character of `separators`, default `/.-`) to the one
+ * `pattern` uses, so `28-11-2026` and `28.11.2026` read as `28/11/2026`. Returns `null` when the
+ * pattern does not use exactly one such separator (e.g. `dd MMM yyyy`, or mixed separators).
  */
-export function normalizeSeparators(text: string, pattern: string): string | null {
+export function normalizeSeparators(text: string, pattern: string, separators = DEFAULT_DATE_SEPARATORS): string | null {
+  if (separators === '') {
+    return null;
+  }
+  // Escape the characters that are special inside a regex character class.
+  const SEPARATORS = new RegExp(`[${separators.replace(/[\\\]^-]/g, '\\$&')}]`, 'g');
   const literals = tokenizePattern(pattern)
     .filter((t) => t.kind === 'literal')
     .map((t) => t.text)
