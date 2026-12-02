@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   DateRangePickerComponent, NativeDateAdapter, createPreset, lastDaysRange, thisMonthRange, lastMonthRange,
   type DateRange, type DateRangePreset,
@@ -9,7 +10,7 @@ import { Demo } from '../demo';
 const adapter = new NativeDateAdapter();
 
 @Component({
-  imports: [DateRangePickerComponent, Demo, Api],
+  imports: [DateRangePickerComponent, ReactiveFormsModule, Demo, Api],
   template: `
     <h1>DateRange</h1>
     <p>Two inputs and one calendar. First click sets the start, second completes the range; hovering previews it.</p>
@@ -36,6 +37,13 @@ const adapter = new NativeDateAdapter();
       <mtr-date-range-picker ariaLabel="Stay" [disabledDates]="booked" [allowDisabledInRange]="false" [closeOnSelect]="false" />
     </doc-demo>
 
+    <h2>Separate start and end controls</h2>
+    <p>Bind a <code>FormGroup</code> with <code>start</code> and <code>end</code> controls instead of one control: each end gets its own value and validators. The picker's range errors are set on the group.</p>
+    <doc-demo [code]="groupCode">
+      <mtr-date-range-picker ariaLabel="Trip" [formGroup]="trip" />
+      <span output>start: {{ trip.value.start?.toDateString() ?? '—' }} · end: {{ trip.value.end?.toDateString() ?? '—' }}</span>
+    </doc-demo>
+
     <h2>API</h2>
     <doc-api [rows]="api" />
   `,
@@ -57,8 +65,12 @@ export class DateRangePage {
   readonly booked = (d: Date) => [4, 5, 12].includes(Math.round((adapter.startOfDay(d).getTime() - adapter.today().getTime()) / 86_400_000));
   readonly bookedCode = `booked = (d: Date) => isBooked(d);
 <mtr-date-range-picker [disabledDates]="booked" [allowDisabledInRange]="false" />`;
+  readonly trip = new FormGroup({ start: new FormControl<Date | null>(null), end: new FormControl<Date | null>(null) });
+  readonly groupCode = `trip = new FormGroup({ start: new FormControl<Date | null>(null), end: new FormControl<Date | null>(null) });
+<mtr-date-range-picker [formGroup]="trip" />`;
   readonly api = [
     ['value (model)', 'DateRange<TDate>', '{ start, end }; may be incomplete (mtrRangeIncomplete).'],
+    ['[formGroup] / formGroupName', 'FormGroup<{ start, end }>', 'Instead of one control: each end in its own control; range errors on the group.'],
     ['min / max', 'TDate', 'Bounds for both ends.'],
     ['minRangeLength / maxRangeLength', 'number', 'Days spanned, inclusive.'],
     ['disabledDates', '(d) => boolean | TDate[]', 'Days that cannot be a start or an end.'],

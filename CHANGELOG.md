@@ -4,6 +4,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+### Added
+
+- `mtr-date-range-picker` binds to a `FormGroup` with `start` and `end` controls (`[formGroup]` or `formGroupName` on the element), so each end has its own form control and validators. The picker's own range errors are set on the group.
+
 ## [1.0.0-beta.0] — 2026-11-29
 
 First beta of 1.0, published to the `next` dist-tag. The public API is frozen from here: see `docs/release-and-publishing.md` for what counts as public API. No breaking API changes since `0.2.0-alpha.0`, but two behaviour changes may be visible to apps:

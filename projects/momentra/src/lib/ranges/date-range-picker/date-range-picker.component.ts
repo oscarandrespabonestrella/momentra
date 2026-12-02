@@ -3,6 +3,7 @@ import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   TemplateRef,
@@ -20,7 +21,13 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import type { ValidationErrors } from '@angular/forms';
+import {
+  ControlContainer,
+  NgControl,
+  type AbstractControl,
+  type ValidationErrors,
+} from '@angular/forms';
+import type { Subscription } from 'rxjs';
 import { CalendarComponent, type MtrCellContext } from '../../calendar/calendar/calendar.component';
 import { MomentraFormControl, provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
@@ -44,9 +51,15 @@ type Edge = 'start' | 'end';
  * choosing; an incomplete range is reported as a `mtrRangeIncomplete` validation error. Both ends are
  * local start-of-day dates.
  *
+ * Bind it to one control holding the range (`formControl`, `formControlName`, `ngModel`), or to a
+ * `FormGroup` with `start` and `end` controls (`[formGroup]` / `formGroupName` on the element), so
+ * each end has its own control, value and validators. The picker's own errors (`mtrRangeOrder`, …)
+ * are then set on the group.
+ *
  * @example
  * ```html
  * <mtr-date-range-picker formControlName="stay" [minRangeLength]="2" [maxRangeLength]="14" [presets]="presets" />
+ * <mtr-date-range-picker [formGroup]="stay" />  <!-- stay = new FormGroup({ start, end }) -->
  * ```
  */
 @Component({
@@ -319,6 +332,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   constructor() {
     super();
+    inject(DestroyRef).onDestroy(() => this.unbindGroup());
     effect(() => {
       this.value();
       this.pattern();
@@ -341,6 +355,90 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   }
 
   // ----------------------------------------------------------------- forms plumbing
+
+  /** The `{ start, end }` group bound with `[formGroup]` / `formGroupName`, when there is no single control. */
+  private group: AbstractControl | null = null;
+  private groupEvents: Subscription | null = null;
+  /** The `start` / `end` values last read from or written to the group. */
+  private groupValues: readonly [unknown, unknown] | null = null;
+
+  /**
+   * `[formGroup]` / `formGroupName` register this picker as a validator of the group. It runs before
+   * the group's `valueChanges`, so a value set on `start` / `end` from outside is read first;
+   * otherwise the errors would describe the previous range.
+   */
+  override validate(control?: AbstractControl): ValidationErrors | null {
+    if (control && control === this.group) {
+      this.readGroup(control);
+    }
+    return super.validate(control);
+  }
+
+  /** Takes the group's `{ start, end }` as the value when either control's value changed. */
+  private readGroup(group: AbstractControl): void {
+    const values = [group.get('start')?.value, group.get('end')?.value] as const;
+    if (this.groupValues && values[0] === this.groupValues[0] && values[1] === this.groupValues[1]) {
+      return;
+    }
+    this.groupValues = values;
+    this.writeValue({ start: values[0], end: values[1] });
+  }
+
+  protected override findBoundControl(): AbstractControl | null {
+    return super.findBoundControl() ?? this.findGroup();
+  }
+
+  private findGroup(): AbstractControl | null {
+    if (this.injector.get(NgControl, null, { self: true, optional: true })) {
+      return null;
+    }
+    const group = this.injector.get(ControlContainer, null, { self: true, optional: true })?.control ?? null;
+    return group?.get('start') && group.get('end') ? group : null;
+  }
+
+  override ngDoCheck(): void {
+    super.ngDoCheck();
+    const group = this.findGroup();
+    if (group !== this.group) {
+      this.unbindGroup();
+      if (group) {
+        this.bindGroup(group);
+      }
+    }
+  }
+
+  /** Acts as the group's value accessor: each end is read from and written to its own control. */
+  private bindGroup(group: AbstractControl): void {
+    this.group = group;
+    this.groupValues = null;
+    const start = group.get('start')!;
+    const end = group.get('end')!;
+    this.readGroup(group);
+    this.setDisabledState(group.disabled);
+    this.registerOnChange((value) => {
+      const next = value as { start: unknown; end: unknown };
+      this.groupValues = [next.start, next.end];
+      const format = this.effectiveValueFormat();
+      const day = (v: unknown) => readDateValue(this.adapter, v, format);
+      for (const [control, v] of [[start, next.start], [end, next.end]] as const) {
+        // Only the end that changed is written (and becomes dirty); the other keeps its own value.
+        if (!this.adapter.isSameDay(day(control.value), day(v))) {
+          control.setValue(v);
+          control.markAsDirty();
+        }
+      }
+    });
+    this.registerOnTouched(() => group.markAllAsTouched());
+    const values = group.valueChanges.subscribe(() => this.readGroup(group));
+    values.add(group.statusChanges.subscribe(() => this.setDisabledState(group.disabled)));
+    this.groupEvents = values;
+  }
+
+  private unbindGroup(): void {
+    this.groupEvents?.unsubscribe();
+    this.groupEvents = null;
+    this.group = null;
+  }
 
   protected override applyExternalValue(value: unknown): void {
     const raw = (value ?? {}) as { start?: unknown; end?: unknown };

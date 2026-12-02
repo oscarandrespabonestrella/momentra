@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import axe from 'axe-core';
 import { CalendarComponent } from '../calendar/calendar/calendar.component';
 import { DecadePickerComponent } from '../calendar/decade-picker/decade-picker.component';
@@ -40,6 +40,7 @@ async function violations(root: Element): Promise<string[]> {
     <mtr-time-picker ariaLabel="Start time" [formControl]="date" />
     <mtr-datetime-picker ariaLabelledby="l-date" [formControl]="date" />
     <mtr-date-range-picker ariaLabel="Stay" [formControl]="stay" />
+    <mtr-date-range-picker ariaLabel="Trip" [formGroup]="trip" />
     <mtr-calendar [initialDate]="initial" />
     <mtr-month-picker ariaLabel="Month" />
     <mtr-year-picker ariaLabel="Year" />
@@ -48,6 +49,7 @@ async function violations(root: Element): Promise<string[]> {
 class Host {
   date = new FormControl<Date | null>(null);
   stay = new FormControl<{ start: Date | null; end: Date | null } | null>(null);
+  trip = new FormGroup({ start: new FormControl<Date | null>(null), end: new FormControl<Date | null>(null) });
   initial = new Date(2026, 10, 15);
 }
 
