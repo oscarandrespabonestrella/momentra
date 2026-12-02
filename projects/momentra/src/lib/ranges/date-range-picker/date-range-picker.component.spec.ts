@@ -407,9 +407,8 @@ describe('DateRangePickerComponent', () => {
   });
 
   describe('range state for assistive technology', () => {
-    const gridcell = (label: string) => day(label).closest('td')!;
     const selectedDays = () =>
-      Array.from(overlay().querySelectorAll('td[aria-selected="true"] button.mtr-cell')).map((c) => c.textContent!.trim());
+      Array.from(overlay().querySelectorAll('button.mtr-cell[aria-selected="true"]')).map((c) => c.textContent!.trim());
 
     async function pickRange(fixture: ComponentFixture<Host>, el: HTMLElement, from: string, to: string) {
       fixture.componentInstance.closeOnSelect.set(false);
@@ -424,9 +423,8 @@ describe('DateRangePickerComponent', () => {
       const el = fixture.nativeElement as HTMLElement;
       await pickRange(fixture, el, '10', '12');
       expect(selectedDays()).toEqual(['10', '11', '12']);
-      expect(gridcell('9').getAttribute('aria-selected')).toBe('false');
-      expect(day('11').getAttribute('aria-pressed')).toBe('true');
-      expect(day('13').getAttribute('aria-pressed')).toBe('false');
+      expect(day('9').getAttribute('aria-selected')).toBe('false');
+      expect(day('13').getAttribute('aria-selected')).toBe('false');
     });
 
     it('names the start and the end of the range', async () => {
@@ -471,7 +469,7 @@ describe('DateRangePickerComponent', () => {
           (c) => c.textContent!.trim() === label && !c.classList.contains('mtr-outside'),
         )!;
       const selectedIn = (calendar: Element) =>
-        Array.from(calendar.querySelectorAll('td[aria-selected="true"] button.mtr-cell:not(.mtr-outside)')).map((c) =>
+        Array.from(calendar.querySelectorAll('button.mtr-cell[aria-selected="true"]:not(.mtr-outside)')).map((c) =>
           c.textContent!.trim(),
         );
       await clickEl(fixture, dayIn(left, '28'));

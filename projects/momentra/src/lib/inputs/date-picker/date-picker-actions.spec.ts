@@ -57,8 +57,8 @@ describe('date picker with showActions', () => {
     expect(host.control.value).toEqual(new Date(2026, 10, 10));
     expect(input.value).toBe('10/11/2026');
     expect(popup()).not.toBeNull();
-    expect(day(20).getAttribute('aria-pressed')).toBe('true');
-    expect(day(10).getAttribute('aria-pressed')).toBe('false');
+    expect(day(20).getAttribute('aria-selected')).toBe('true');
+    expect(day(10).getAttribute('aria-selected')).toBe('false');
     el.remove();
   });
 
@@ -91,8 +91,8 @@ describe('date picker with showActions', () => {
     expect(popup()).toBeNull();
     expect(host.control.value).toEqual(new Date(2026, 10, 10));
     await clickEl(fixture, el.querySelector('.mtr-toggle'));
-    expect(day(10).getAttribute('aria-pressed')).toBe('true');
-    expect(day(20).getAttribute('aria-pressed')).toBe('false');
+    expect(day(10).getAttribute('aria-selected')).toBe('true');
+    expect(day(20).getAttribute('aria-selected')).toBe('false');
     el.remove();
   });
 

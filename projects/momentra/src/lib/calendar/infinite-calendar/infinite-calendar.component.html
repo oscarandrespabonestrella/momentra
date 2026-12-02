@@ -45,7 +45,7 @@
               @for (row of month.rows; track $index) {
                 <tr>
                   @for (cell of row; track cell.key) {
-                    <td [mtrGridcell]="cell.outside ? null : cell.selected" [gridcellDisabled]="!cell.outside && (cell.disabled || isDisabled())">
+                    <td [mtrGridcell]="cell.outside ? null : cell.selected">
                       @if (!cell.outside) {
                         <button
                           [mtrCalendarCell]="cell"
