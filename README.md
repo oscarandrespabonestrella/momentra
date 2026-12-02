@@ -13,7 +13,7 @@ Momentra is a modern, extensible Angular date and time component library providi
 - **No UI framework dependency.** Momentra owns its components and styling. It needs only Angular and the Angular CDK (overlay and a11y utilities).
 - **Bring your own date library.** The core talks to a `DateAdapter<TDate>`; native `Date` is the default, with optional date-fns and Luxon adapters in separate entry points.
 
-> **Status: 1.0.0-beta.0, beta** (on both the `latest` and `next` dist-tags: `npm i @momentra/angular`). The public API is frozen until 1.0.0, except for breaking changes needed to fix bugs, each listed in the [changelog](CHANGELOG.md). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), but not yet with real screen readers — see [Known limitations](#known-limitations) before using it in production.
+> **Status: 1.0.0-beta.1, beta** (on both the `latest` and `next` dist-tags: `npm i @momentra/angular`). The public API is frozen until 1.0.0, except for breaking changes needed to fix bugs, each listed in the [changelog](CHANGELOG.md). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), but not yet with real screen readers — see [Known limitations](#known-limitations) before using it in production.
 
 ## Features
 
@@ -48,7 +48,7 @@ Across the library:
 npm install @momentra/angular @angular/cdk
 ```
 
-Momentra is in beta: `@next` installs the newest version (1.0.0-beta.0). Without a tag, npm installs the `latest` dist-tag, which still points to the older 0.1.0-alpha.1 until 1.0.0 is released.
+Momentra is in beta: `@next` installs the newest version (1.0.0-beta.1). Without a tag, npm installs the `latest` dist-tag, which still points to the older 0.1.0-alpha.1 until 1.0.0 is released.
 
 Peer dependencies: `@angular/core`, `@angular/common`, `@angular/forms` and `@angular/cdk` (all `^22.0.0`). `date-fns` and `luxon` are **optional** peers, needed only if you import `@momentra/angular/date-fns` or `@momentra/angular/luxon`.
 
