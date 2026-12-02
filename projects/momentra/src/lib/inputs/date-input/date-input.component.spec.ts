@@ -131,6 +131,33 @@ describe('DateInputComponent', () => {
       expect(control.errors).toBeNull();
     });
 
+    it('keeps the shown error while typing and updates it when the field is left', async () => {
+      // A live role="alert" that changed on every keystroke was re-announced while typing (#3062).
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      fixture.componentInstance.required.set(true);
+      await settle(fixture);
+      await blur(fixture, input(el));
+      const alertText = () => el.querySelector('[role="alert"]')?.textContent?.trim() ?? null;
+      expect(alertText()).toBe('This field is required.');
+
+      await typeText(fixture, input(el), '1');
+      await typeText(fixture, input(el), '13/45/2026');
+      expect(fixture.componentInstance.control.errors).toHaveProperty('mtrInvalidDate');
+      expect(alertText()).toBe('This field is required.');
+      expect(input(el).getAttribute('aria-invalid')).toBe('true');
+
+      await blur(fixture, input(el));
+      const afterBadDate = alertText();
+      expect(afterBadDate).toContain('Enter a valid date.');
+
+      await typeText(fixture, input(el), '01/05/2026');
+      expect(alertText()).toBe(afterBadDate);
+      await blur(fixture, input(el));
+      expect(alertText()).toBeNull();
+      expect(input(el).getAttribute('aria-invalid')).not.toBe('true');
+    });
+
     it('rejects impossible calendar dates', async () => {
       const fixture = await createHost(Host);
       const el = fixture.nativeElement as HTMLElement;

@@ -226,7 +226,15 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   protected readonly endText = signal('');
   protected readonly startFailed = signal(false);
   protected readonly endFailed = signal(false);
-  private typing: Edge | null = null;
+  private typingEdge: Edge | null = null;
+  /** The edge whose text is being typed and not yet committed (also sets {@link editing}). */
+  private get typing(): Edge | null {
+    return this.typingEdge;
+  }
+  private set typing(edge: Edge | null) {
+    this.typingEdge = edge;
+    this.editing.set(edge !== null);
+  }
   /** Typed text that parses but could still change with another digit; committed by {@link commitText}. */
   private pending: { edge: Edge; text: string } | null = null;
   /** The input the user was last in; focus returns to it when the popup closes. */
