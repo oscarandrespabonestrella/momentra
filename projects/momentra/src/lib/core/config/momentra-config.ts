@@ -42,15 +42,27 @@ export interface MomentraConfig {
    * (default) or `'auto'` (on a coarse pointer with a viewport up to 640px wide, checked when the popup opens).
    */
   touchUi?: MtrTouchUi;
+  /** Show previous/next year buttons in the day view header, beside the month arrows. */
+  showYearNavigation?: boolean;
   /** Always render 6 weeks in the day view so the popup height never changes. */
   fixedWeeks: boolean;
   /** Overrides validation message templates, on top of those of the active locale. */
   validationMessages?: Partial<MomentraValidationMessages>;
   /**
    * Extra patterns accepted when parsing typed or pasted text, tried after the display format (e.g.
-   * `['d MMM yyyy', 'yyyyMMdd']`). ISO input and `/`, `-`, `.` as date separators are always accepted.
+   * `['d MMM yyyy', 'yyyyMMdd']`). ISO input and the {@link dateSeparators} are always accepted.
    */
   parseFormats?: readonly string[];
+  /**
+   * Characters that typed text may use in place of the display pattern's date separator. Default
+   * `'/.-'`, so `28-11-2026` and `28.11.2026` read as `28/11/2026`. Add `','` to accept `28,11,2026`.
+   */
+  dateSeparators?: string;
+  /**
+   * Two-digit years (`yy`) below this value fall in the 2000s, the rest in the 1900s. Default `70`:
+   * `69` is 2069 and `70` is 1970. Use `100` to put every two-digit year in the 2000s.
+   */
+  twoDigitYearPivot?: number;
   /**
    * UI strings (labels and validation messages) for languages Momentra does not bundle, or
    * corrections to bundled ones. Keyed by language (`ja`, for every `ja-*` locale) or by full code

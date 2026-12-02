@@ -84,6 +84,20 @@ Every interactive element has hover, `:focus-visible`, selected, disabled and in
 
 Internal class names are not a stable API — customise through the custom properties and the `cellTemplate` inputs rather than by targeting `.mtr-*` classes.
 
+## Touch targets
+
+Calendar cells default to 38 × 34 px, a compact size for pointer use. To meet the 44 px touch target guideline, choose one:
+
+- `touchUi` (`true` or `'auto'`): bottom-sheet popups with 44 px cells (`--mtr-touch-cell-size`).
+- Set the cell size yourself, everywhere or per component:
+
+```css
+:root {
+  --mtr-cell-size: 44px;   /* column width; the calendar grows to 7 × 44 + 24 = 332px */
+  --mtr-cell-height: 44px;
+}
+```
+
 ## Responsive behaviour
 
 Popups are limited to the viewport (`max-width: calc(100vw - 16px)`), repositioned/flipped by the CDK, and on narrow screens (≤ 420px, ≤ 560px for the wider popups) the calendar uses larger cells, the date-time popup stacks the time lists under the calendar, and range presets wrap above the calendar.

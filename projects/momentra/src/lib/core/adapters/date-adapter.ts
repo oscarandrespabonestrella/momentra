@@ -108,10 +108,10 @@ export abstract class DateAdapter<TDate> {
   /**
    * Parses `text` strictly against `pattern`. Fields missing from the pattern come from `base`
    * for date fields (today if omitted) and are zero for time fields. Returns `null` when the text
-   * does not match or denotes an impossible date.
+   * does not match or denotes an impossible date. `twoDigitYearPivot` (default 70) places `yy` years.
    */
-  parse(text: string, pattern: string, locale: PatternLocale, base?: TDate | null): TDate | null {
-    const parsed = parseParts(text, pattern, locale);
+  parse(text: string, pattern: string, locale: PatternLocale, base?: TDate | null, twoDigitYearPivot?: number): TDate | null {
+    const parsed = parseParts(text, pattern, locale, twoDigitYearPivot);
     if (!parsed) {
       return null;
     }

@@ -59,6 +59,14 @@ describe('parseParts', () => {
     expect(parseParts('01/05/85', 'MM/dd/yy', EN_US_LOCALE)?.year).toBe(1985);
   });
 
+  it('places two-digit years with a configurable pivot', () => {
+    expect(parseParts('01/05/69', 'MM/dd/yy', EN_US_LOCALE)?.year).toBe(2069);
+    expect(parseParts('01/05/70', 'MM/dd/yy', EN_US_LOCALE)?.year).toBe(1970);
+    expect(parseParts('01/05/49', 'MM/dd/yy', EN_US_LOCALE, 50)?.year).toBe(2049);
+    expect(parseParts('01/05/50', 'MM/dd/yy', EN_US_LOCALE, 50)?.year).toBe(1950);
+    expect(parseParts('01/05/99', 'MM/dd/yy', EN_US_LOCALE, 100)?.year).toBe(2099);
+  });
+
   it('rejects out-of-range fields', () => {
     expect(parseParts('13/01/2026', 'MM/dd/yyyy', EN_US_LOCALE)).toBeNull();
     expect(parseParts('01/32/2026', 'MM/dd/yyyy', EN_US_LOCALE)).toBeNull();

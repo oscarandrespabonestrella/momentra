@@ -91,4 +91,34 @@ describe('parsing several formats in text fields', () => {
     await typeText(fixture, el.querySelector('input')!, '20261128');
     expect(fixture.componentInstance.date.value).toEqual(nov28);
   });
+
+  it('takes dateSeparators and twoDigitYearPivot from provideMomentra', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideMomentra({ dateSeparators: '/.-,', twoDigitYearPivot: 30, parseFormats: ['dd/MM/yy'] })],
+    });
+    const fixture = await createHost(ConfigHost);
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    await typeText(fixture, input, '28,11,2026');
+    expect(fixture.componentInstance.date.value).toEqual(nov28);
+    await typeText(fixture, input, '28/11/45');
+    expect(fixture.componentInstance.date.value).toEqual(new Date(1945, 10, 28));
+  });
+});
+
+@Component({
+  imports: [DateInputComponent],
+  template: `<mtr-date-input [min]="min" [max]="max" />`,
+})
+class MinMaxHost {
+  min = new Date(2026, 11, 31);
+  max = new Date(2026, 0, 1);
+}
+
+describe('min/max misconfiguration', () => {
+  it('warns in dev mode when min is later than max', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await createHost(MinMaxHost);
+    expect(warn.mock.calls.some(([m]) => String(m).includes('is later than max'))).toBe(true);
+    warn.mockRestore();
+  });
 });

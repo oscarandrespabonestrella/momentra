@@ -44,11 +44,12 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   readonly value = model<TDate | null>(null);
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
+  protected readonly minMaxCheck = this.warnIfMinAfterMax(this.min, this.max);
   /** Placeholder text. Defaults to the global placeholder, then to the active pattern. */
   readonly placeholder = input<string | null | undefined>(undefined);
   /**
    * Extra patterns accepted when parsing typed or pasted text, tried after the display format.
-   * Defaults to the global `parseFormats`. ISO input and `/`, `-`, `.` separators are always accepted.
+   * Defaults to the global `parseFormats`. ISO input and the global `dateSeparators` are always accepted.
    */
   readonly parseFormats = input<readonly string[] | null | undefined>(undefined);
   /** Shows the clear button. Defaults to the global setting. */
@@ -178,6 +179,8 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   private parseText(text: string): TDate | null {
     return parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
       formats: this.parseFormats() ?? this.settings.config.parseFormats,
+      separators: this.settings.config.dateSeparators,
+      twoDigitYearPivot: this.settings.config.twoDigitYearPivot,
       base: this.parseBase(),
     });
   }

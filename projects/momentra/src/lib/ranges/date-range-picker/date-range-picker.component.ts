@@ -73,6 +73,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
+  protected readonly minMaxCheck = this.warnIfMinAfterMax(this.min, this.max);
   /** Minimum number of days a range must span (inclusive: one day counts as 1). */
   /**
    * How the value is exchanged with Angular Forms: `'date'` (default: an adapter date at local
@@ -101,12 +102,16 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   readonly placeholder = input<string | null | undefined>(undefined);
   /**
    * Extra patterns accepted when parsing typed or pasted text in both inputs, tried after `format`.
-   * Defaults to the global `parseFormats`. ISO input and `/`, `-`, `.` separators are always accepted.
+   * Defaults to the global `parseFormats`. ISO input and the global `dateSeparators` are always accepted.
    */
   readonly parseFormats = input<readonly string[] | null | undefined>(undefined);
   /** Custom content for day cells. */
   readonly cellTemplate = input<TemplateRef<MtrCellContext<TDate>> | null | undefined>(null);
   readonly showToday = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
+  /** Shows previous/next year buttons in the calendar header. Defaults to the global setting. */
+  readonly showYearNavigation = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
   });
   readonly showClear = input<boolean | null | undefined, unknown>(undefined, {
@@ -409,6 +414,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   private parseText(text: string): TDate | null {
     return parseWithFallbacks(this.adapter, text, this.pattern(), this.effectiveLocale(), {
       formats: this.parseFormats() ?? this.settings.config.parseFormats,
+      separators: this.settings.config.dateSeparators,
+      twoDigitYearPivot: this.settings.config.twoDigitYearPivot,
     });
   }
 

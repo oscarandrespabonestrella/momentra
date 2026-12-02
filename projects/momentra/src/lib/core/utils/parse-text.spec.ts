@@ -52,6 +52,13 @@ describe('parseWithFallbacks', () => {
     expect(parse('garbage', 'dd/MM/yyyy')).toBeNull();
     expect(parse('28 11 2026', 'dd/MM/yyyy')).toBeNull();
   });
+
+  it('passes the separators and two-digit-year pivot through', () => {
+    expect(parse('28,11,2026', 'dd/MM/yyyy')).toBeNull();
+    const opts = { separators: '/.-,', twoDigitYearPivot: 50 };
+    expect(ymd(parseWithFallbacks(adapter, '28,11,2026', 'dd/MM/yyyy', ES_ES_LOCALE, opts))).toEqual([2026, 11, 28]);
+    expect(ymd(parseWithFallbacks(adapter, '28-11-60', 'dd/MM/yy', ES_ES_LOCALE, opts))).toEqual([1960, 11, 28]);
+  });
 });
 
 describe('fallback helpers', () => {
@@ -72,6 +79,14 @@ describe('fallback helpers', () => {
     expect(normalizeSeparators('28.11.2026 10:30', 'dd/MM/yyyy HH:mm')).toBe('28/11/2026 10:30');
     expect(normalizeSeparators('28 Nov 2026', 'dd MMM yyyy')).toBeNull();
     expect(normalizeSeparators('2026-11/28', "yyyy-MM'/'dd")).toBeNull();
+  });
+
+  it('uses a custom set of separators', () => {
+    expect(normalizeSeparators('28,11,2026', 'dd/MM/yyyy')).toBe('28,11,2026'); // comma is off by default
+    expect(normalizeSeparators('28,11,2026', 'dd/MM/yyyy', '/.-,')).toBe('28/11/2026');
+    expect(normalizeSeparators('28-11-2026', 'dd/MM/yyyy', '/')).toBe('28-11-2026');
+    expect(normalizeSeparators('28]11^2026', 'dd/MM/yyyy', '/]^')).toBe('28/11/2026');
+    expect(normalizeSeparators('28-11-2026', 'dd/MM/yyyy', '')).toBeNull();
   });
 });
 
