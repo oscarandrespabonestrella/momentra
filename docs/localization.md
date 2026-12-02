@@ -127,7 +127,9 @@ Parsing is **pattern-based and locale-aware**: month/weekday names are matched c
 1. the display format (`format`, else the locale's pattern), so ambiguous text such as `01/02/2026` always keeps its meaning;
 2. the extra `parseFormats` (component input, else the global `provideMomentra({ parseFormats })`), e.g. `['d MMM yyyy', 'yyyyMMdd']`;
 3. ISO 8601 shaped like the field: `yyyy-MM-dd` for dates (and `yyyy-MM` for month fields), `HH:mm[:ss]` for times, `yyyy-MM-ddTHH:mm[:ss]` / `yyyy-MM-dd HH:mm[:ss]` / `yyyy-MM-dd` for date-times;
-4. the display format with `/`, `-` and `.` treated as the same date separator (`28.11.2026` reads as `28/11/2026`).
+4. the display format with every character of `dateSeparators` treated as the same date separator. The default is `/.-`, so `28.11.2026` reads as `28/11/2026`; `provideMomentra({ dateSeparators: '/.-,' })` also accepts `28,11,2026`.
+
+A two-digit year (`yy`) below `twoDigitYearPivot` (default `70`) falls in the 2000s, the rest in the 1900s: `69` is 2069, `70` is 1970.
 
 Each candidate is parsed strictly (the whole text must match and the date must exist). On blur the text is rewritten in the display format. Free text ("next Friday") is not understood.
 

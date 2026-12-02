@@ -51,7 +51,9 @@
             "styles": [
               "@angular/cdk/overlay-prebuilt.css",
               "projects/docs/src/styles.css"
-            ]
+            ],
+            "server": "projects/docs/src/main.server.ts",
+            "prerender": { "discoverRoutes": true }
           },
           "configurations": {
             "production": {

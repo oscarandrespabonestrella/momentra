@@ -16,16 +16,16 @@ import { Component } from '@angular/core';
     </table>
 
     <h2>In your own app</h2>
-    <p>Give your assistant the summary as context. For example, in your app's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>
+    <p>The npm package ships both files, so point your assistant at the copy in <code>node_modules</code>: it always matches the version you installed. The site always describes the latest release. For example, in your app's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>
     <pre><code>{{ appRule }}</code></pre>
-    <p>Or in a chat, paste the contents of <code>llms-full.txt</code> before your question.</p>
+    <p>Or in a chat, paste the contents of <code>node_modules/@momentra/angular/llms-full.txt</code> before your question.</p>
   `,
 })
 export class AiPage {
   readonly repo = 'https://github.com/oscarandrespabonestrella/momentra';
   readonly appRule = `## Date and time UI
 Use momentra for every date/time field.
-Docs for LLMs: https://oscarandrespabonestrella.github.io/momentra/llms.txt (full text: https://oscarandrespabonestrella.github.io/momentra/llms-full.txt).
+Docs for LLMs, matching the installed version: node_modules/@momentra/angular/llms.txt (full text: node_modules/@momentra/angular/llms-full.txt).
 - Theme with --mtr-* custom properties on :root, never .mtr-* classes or ::ng-deep.
 - Always set ariaLabel on Momentra fields.`;
 }

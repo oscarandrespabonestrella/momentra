@@ -68,6 +68,7 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
   readonly mode = input<MtrMultiviewMode>('single');
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
+  protected readonly minMaxCheck = this.warnIfMinAfterMax(this.min, this.max);
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
   /**
    * In `range` mode: whether disabled days may lie inside the range (default `true`). With `false`, after a

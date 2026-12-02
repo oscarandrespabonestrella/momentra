@@ -115,6 +115,7 @@ export class DatePickerPage {
     ['min / max', 'TDate', 'Bounds.'],
     ['disabledDates', '(d) => boolean | TDate[]', 'Unselectable days.'],
     ['showToday / closeOnSelect / showClear', 'boolean', 'Behaviour toggles (default true).'],
+    ['showYearNavigation', 'boolean', 'Previous/next year buttons in the calendar header (default global false).'],
     ['initialDate', 'TDate', 'Month shown when empty.'],
     ['selectionView', "'day' | 'month' | 'year'", 'Month or year picker; the value is the first day of the period, min/max checked per period.'],
     ['touchUi', "boolean | 'auto'", 'Bottom sheet over a backdrop; auto: small touch screens.'],

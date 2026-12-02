@@ -219,9 +219,10 @@ function matchName(text: string, at: number, names: readonly string[]): { index:
 /**
  * Parses text strictly against a pattern. Returns `null` when the text does not match, a numeric
  * field is out of range (month 13, hour 25, …) or the whole input is not consumed. Day-of-month
- * validity against the month is checked by the adapter when it builds the date.
+ * validity against the month is checked by the adapter when it builds the date. A two-digit year
+ * below `twoDigitYearPivot` falls in the 2000s, otherwise in the 1900s.
  */
-export function parseParts(text: string, pattern: string, locale: PatternLocale): ParsedParts | null {
+export function parseParts(text: string, pattern: string, locale: PatternLocale, twoDigitYearPivot = 70): ParsedParts | null {
   const tokens = tokenizePattern(pattern);
   const input = text.trim();
   const result: ParsedParts = {};
@@ -292,7 +293,7 @@ export function parseParts(text: string, pattern: string, locale: PatternLocale)
     switch (token.kind) {
       case 'year':
         if (n === 2) {
-          value += value < 70 ? 2000 : 1900;
+          value += value < twoDigitYearPivot ? 2000 : 1900;
         }
         result.year = value;
         break;

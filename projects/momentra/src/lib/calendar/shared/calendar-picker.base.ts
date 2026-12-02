@@ -33,6 +33,7 @@ export abstract class CalendarPickerBase<TDate> extends MomentraFormControl<TDat
   readonly value = model<TDate | null>(null);
   readonly min = input<TDate | null | undefined>(null);
   readonly max = input<TDate | null | undefined>(null);
+  protected readonly minMaxCheck = this.warnIfMinAfterMax(this.min, this.max);
   /** Shows the *Today* button (selects the current period). */
   readonly showToday = input<boolean | null | undefined, unknown>(undefined, {
     transform: (v) => (v == null ? undefined : booleanAttribute(v)),
