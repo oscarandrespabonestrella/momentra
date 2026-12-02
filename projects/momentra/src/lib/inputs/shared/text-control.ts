@@ -85,7 +85,13 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   /** Name of the error reported when the text cannot be parsed. */
   protected readonly parseErrorKey: 'mtrInvalidDate' | 'mtrInvalidTime' = 'mtrInvalidDate';
 
-  private typing = false;
+  /** Text is being typed and not yet committed (mirrored in {@link editing}). */
+  private get typing(): boolean {
+    return untracked(this.editing);
+  }
+  private set typing(value: boolean) {
+    this.editing.set(value);
+  }
   /** Text that parses but could still change with another digit; committed by {@link commitText}. */
   private pendingText: string | null = null;
   private readonly textInjector = inject(Injector);

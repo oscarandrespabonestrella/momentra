@@ -9,6 +9,7 @@ import {
   inject,
   input,
   isDevMode,
+  linkedSignal,
   signal,
   type DoCheck,
   type EffectRef,
@@ -251,18 +252,32 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
    */
   protected readonly errorsOnHold: Signal<boolean> = signal(false);
 
+  /** The user is typing in the field: shown errors stay as they were until the text is committed. */
+  protected readonly editing = signal(false);
+
+  /**
+   * The errors the user sees (`null` before the control was touched). Frozen while {@link editing}, so
+   * the `role="alert"` region is not re-announced on every keystroke; leaving the field updates it.
+   */
+  private readonly shownErrors = linkedSignal<{ errors: ValidationErrors | null; editing: boolean }, ValidationErrors | null>({
+    source: () => ({
+      errors: !this.touched() || this.isDisabled() || this.errorsOnHold() ? null : this.displayErrors(),
+      editing: this.editing(),
+    }),
+    computation: ({ errors, editing }, previous) => (editing && previous ? previous.value : errors),
+  });
+
   /** Messages shown to the user: only after the control was touched. */
   protected readonly errorMessageList = computed(() => {
-    if (!this.touched() || !this.showErrors() || this.isDisabled() || this.errorsOnHold()) {
+    const errors = this.shownErrors();
+    if (!errors || !this.showErrors()) {
       return [];
     }
     const templates = { ...this.effectiveLocale().validationMessages, ...this.errorMessages() };
-    return getErrorMessages(this.displayErrors(), templates, (value) => this.formatForMessage(value));
+    return getErrorMessages(errors, templates, (value) => this.formatForMessage(value));
   });
 
-  protected readonly invalid = computed(
-    () => this.touched() && !this.isDisabled() && !this.errorsOnHold() && this.displayErrors() !== null,
-  );
+  protected readonly invalid = computed(() => this.shownErrors() !== null);
 
   /**
    * In dev mode, warns when `min` is later than `max`: every value is then invalid. Call it from a

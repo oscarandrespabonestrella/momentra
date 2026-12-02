@@ -24,6 +24,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 ### Fixed
 
 - **The range picker no longer reports an error while the end is being chosen.** If the field was already touched (for example, the start input lost focus as the popup opened), picking the start showed and announced "Select both a start and an end date." while the user was still picking. Errors and `aria-invalid` now wait until the popup closes.
+- **Validation messages are not re-announced on every keystroke.** The `role="alert"` region and `aria-invalid` keep their state while the user types and update when the text is committed (on blur or Enter), so a screen reader announces the new message once, when the user leaves the field.
 
 ## [1.0.0-beta.0] — 2026-11-29
 
