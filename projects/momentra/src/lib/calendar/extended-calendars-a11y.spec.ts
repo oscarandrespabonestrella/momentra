@@ -8,7 +8,7 @@ import { MultiviewCalendarComponent, type MtrMultiviewMode } from './multiview-c
 
 /**
  * Selection must be exposed to assistive technology the same way as in `mtr-calendar`:
- * `aria-selected` on the gridcell, `aria-pressed` on the focusable day button, and the ends of a
+ * `aria-selected` on the focusable day button (which is the gridcell), and the ends of a
  * committed range named "…, Start date" / "…, End date". A hover preview is visual only.
  */
 
@@ -49,9 +49,9 @@ const grids = (root: Element) => Array.from(root.querySelectorAll('table'));
 const dayIn = (grid: Element, label: string) =>
   Array.from(grid.querySelectorAll<HTMLButtonElement>('button.mtr-cell')).find((b) => b.textContent!.trim() === label)!;
 const selectedIn = (grid: Element) =>
-  Array.from(grid.querySelectorAll('td[aria-selected="true"] button.mtr-cell')).map((b) => b.textContent!.trim());
+  Array.from(grid.querySelectorAll('button.mtr-cell[aria-selected="true"]')).map((b) => b.textContent!.trim());
 const pressedIn = (grid: Element) =>
-  Array.from(grid.querySelectorAll('button.mtr-cell[aria-pressed="true"]')).map((b) => b.textContent!.trim());
+  Array.from(grid.querySelectorAll('button.mtr-cell[aria-selected="true"]')).map((b) => b.textContent!.trim());
 const hover = async (fixture: ComponentFixture<unknown>, el: Element) => {
   el.dispatchEvent(new MouseEvent('mouseenter'));
   await settle(fixture);
@@ -77,7 +77,7 @@ describe('multiview calendar selection for assistive technology', () => {
     expect(selectedIn(dec)).toEqual(range(1, 5));
     expect(pressedIn(nov)).toEqual(range(20, 30));
     expect(pressedIn(dec)).toEqual(range(1, 5));
-    expect(dayIn(nov, '19').getAttribute('aria-pressed')).toBe('false');
+    expect(dayIn(nov, '19').getAttribute('aria-selected')).toBe('false');
   });
 
   it('names the start and the end of the range', async () => {

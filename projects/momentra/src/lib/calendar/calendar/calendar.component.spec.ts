@@ -93,14 +93,17 @@ describe('CalendarComponent', () => {
       expect(fixture.componentInstance.control.value).toEqual(d(2026, 10, 20));
       expect(fixture.componentInstance.selected).toEqual([d(2026, 10, 20)]);
       expect(cell(el, '20').classList.contains('mtr-selected')).toBe(true);
-      expect(cell(el, '20').closest('td')!.getAttribute('aria-selected')).toBe('true');
+      expect(cell(el, '20').getAttribute('aria-selected')).toBe('true');
     });
 
-    it('exposes the selected state on the focusable day button itself', async () => {
+    it('exposes the selected state on the focusable day button, which is the gridcell', async () => {
       const { fixture, el } = await setup(ReactiveHost);
       await click(fixture, cell(el, '20'));
-      expect(cell(el, '20').getAttribute('aria-pressed')).toBe('true');
-      expect(cell(el, '21').getAttribute('aria-pressed')).toBe('false');
+      expect(cell(el, '20').getAttribute('role')).toBe('gridcell');
+      expect(cell(el, '20').getAttribute('aria-selected')).toBe('true');
+      expect(cell(el, '21').getAttribute('aria-selected')).toBe('false');
+      expect(cell(el, '20').hasAttribute('aria-pressed')).toBe(false);
+      expect(cell(el, '20').closest('td')!.getAttribute('role')).toBe('none');
     });
 
     it('marks the control dirty-free but touched after a selection', async () => {

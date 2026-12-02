@@ -42,13 +42,13 @@ function semantics(button: HTMLButtonElement) {
   return {
     type: button.getAttribute('type'),
     classes: ['mtr-selected', 'mtr-disabled', 'mtr-today'].filter((c) => button.classList.contains(c)),
+    role: button.getAttribute('role'),
+    selected: button.getAttribute('aria-selected'),
     pressed: button.getAttribute('aria-pressed'),
     current: button.getAttribute('aria-current'),
-    buttonDisabled: button.getAttribute('aria-disabled'),
+    disabled: button.getAttribute('aria-disabled'),
     label: button.getAttribute('aria-label'),
-    role: td.getAttribute('role'),
-    tdSelected: td.getAttribute('aria-selected'),
-    tdDisabled: td.getAttribute('aria-disabled'),
+    tdRole: td.getAttribute('role'),
   };
 }
 
@@ -62,8 +62,9 @@ describe('shared calendar cell markup', () => {
       expect(semantics(dayButton(root, 'mv', day))).toEqual(reference);
       expect(semantics(dayButton(root, 'inf', day))).toEqual(reference);
     }
-    expect(semantics(dayButton(root, 'cal', 10))).toMatchObject({ classes: ['mtr-selected'], pressed: 'true', tdSelected: 'true' });
-    expect(semantics(dayButton(root, 'cal', 12))).toMatchObject({ classes: ['mtr-disabled'], buttonDisabled: 'true', tdDisabled: 'true' });
-    expect(semantics(dayButton(root, 'cal', 13))).toMatchObject({ classes: [], pressed: 'false', buttonDisabled: null, tdDisabled: null });
+    // The focused button is the gridcell (so NVDA enters focus mode); the <td> is presentational.
+    expect(semantics(dayButton(root, 'cal', 10))).toMatchObject({ classes: ['mtr-selected'], role: 'gridcell', selected: 'true', pressed: null, tdRole: 'none' });
+    expect(semantics(dayButton(root, 'cal', 12))).toMatchObject({ classes: ['mtr-disabled'], disabled: 'true' });
+    expect(semantics(dayButton(root, 'cal', 13))).toMatchObject({ classes: [], selected: 'false', disabled: null });
   });
 });

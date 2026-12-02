@@ -23,6 +23,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Fixed
 
+- **Calendar keys work with NVDA in its default mode.** Each day button is now the grid cell (`role="gridcell"` with `aria-selected`, in place of `aria-pressed` inside a `<td role="gridcell">`), so NVDA switches to focus mode when the calendar opens and the arrow keys, Home/End and Page Up/Down move between days. Each day is also announced once instead of twice. Applies to `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar` and every picker popup. Tests that queried `aria-pressed` on day buttons should query `aria-selected`.
 - **The range picker no longer reports an error while the end is being chosen.** If the field was already touched (for example, the start input lost focus as the popup opened), picking the start showed and announced "Select both a start and an end date." while the user was still picking. Errors and `aria-invalid` now wait until the popup closes.
 
 ## [1.0.0-beta.0] — 2026-11-29
