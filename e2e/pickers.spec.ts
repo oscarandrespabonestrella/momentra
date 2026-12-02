@@ -92,7 +92,7 @@ test.describe('date range picker', () => {
     const [start, end] = [rangeInputs(page).nth(0), rangeInputs(page).nth(1)];
     await start.fill('11/20/2026'); // the popup then opens on November and December 2026
     await start.press('Alt+ArrowDown');
-    await page.locator('.cdk-overlay-container').getByRole('button', { name: /^Friday, December 4, 2026/ }).click();
+    await page.locator('.cdk-overlay-container').getByRole('gridcell', { name: /^Friday, December 4, 2026/ }).click();
 
     await expect(popup(page)).toBeHidden();
     await expect(start).toHaveValue('11/20/2026');
