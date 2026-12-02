@@ -21,6 +21,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 - **Docs site pages are prerendered**, so deep links such as `/ai` return HTTP 200 with the page content for crawlers and fetch tools.
 - **CI and release workflows pin GitHub Actions to commit SHAs**, and the release job installs an exact npm version.
 
+### Fixed
+
+- **Calendar keys work with NVDA in its default mode.** Each day button is now the grid cell (`role="gridcell"` with `aria-selected`, in place of `aria-pressed` inside a `<td role="gridcell">`), so NVDA switches to focus mode when the calendar opens and the arrow keys, Home/End and Page Up/Down move between days. Each day is also announced once instead of twice. Applies to `mtr-calendar`, `mtr-multiview-calendar`, `mtr-infinite-calendar` and every picker popup. Tests that queried `aria-pressed` on day buttons should query `aria-selected`.
+
 ## [1.0.0-beta.0] — 2026-11-29
 
 First beta of 1.0, published to the `next` dist-tag. The public API is frozen from here: see `docs/release-and-publishing.md` for what counts as public API. No breaking API changes since `0.2.0-alpha.0`, but two behaviour changes may be visible to apps:

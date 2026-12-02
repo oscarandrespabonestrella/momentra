@@ -14,6 +14,9 @@ import type { CalendarCell } from '../../core/utils/calendar-engine';
   selector: 'button[mtrCalendarCell]',
   host: {
     type: 'button',
+    // The focused element must be the gridcell itself: NVDA only switches to focus mode (so the arrow
+    // keys reach the grid) when focus lands on a gridcell, not on a button inside one.
+    role: 'gridcell',
     class: 'mtr-cell',
     '[class.mtr-selected]': 'cell().selected',
     '[class.mtr-today]': 'cell().today',
@@ -24,7 +27,7 @@ import type { CalendarCell } from '../../core/utils/calendar-engine';
     '[class.mtr-range-end]': 'cell().rangeEnd',
     '[attr.tabindex]': 'cell().active ? 0 : -1',
     '[attr.aria-label]': 'cellName() ?? cell().ariaLabel',
-    '[attr.aria-pressed]': 'pressed()',
+    '[attr.aria-selected]': 'pressed()',
     '[attr.aria-current]': "cell().today ? 'date' : null",
     '[attr.aria-disabled]': 'ariaDisabled()',
   },
@@ -32,7 +35,7 @@ import type { CalendarCell } from '../../core/utils/calendar-engine';
 export class MtrCalendarCell {
   readonly cell = input.required<CalendarCell<unknown>>({ alias: 'mtrCalendarCell' });
   /**
-   * Selection state announced to assistive technology (`aria-pressed`). Defaults to `cell.selected`;
+   * Selection state announced to assistive technology (`aria-selected`). Defaults to `cell.selected`;
    * range grids pass the committed range here while `cell.selected` drives the visual style.
    */
   readonly cellPressed = input<boolean | undefined>(undefined);
@@ -46,19 +49,16 @@ export class MtrCalendarCell {
 }
 
 /**
- * The `<td>` around a calendar cell: `role="gridcell"` with the selection (`aria-selected`) and
- * disabled state. Pass `null` as the selection for empty cells (days of other months that a grid
- * leaves blank).
+ * The `<td>` around a calendar cell. When it holds a cell button, the button is the gridcell and the
+ * `<td>` is presentational. Pass `null` for empty cells (days of other months that a grid leaves
+ * blank): the `<td>` is then an empty gridcell, so every row keeps its seven cells.
  */
 @Directive({
   selector: 'td[mtrGridcell]',
   host: {
-    role: 'gridcell',
-    '[attr.aria-selected]': 'mtrGridcell()',
-    '[attr.aria-disabled]': 'gridcellDisabled() ? true : null',
+    '[attr.role]': "mtrGridcell() === null ? 'gridcell' : 'none'",
   },
 })
 export class MtrGridcell {
   readonly mtrGridcell = input<boolean | null>(null);
-  readonly gridcellDisabled = input(false, { transform: booleanAttribute });
 }

@@ -122,7 +122,7 @@ describe('month and year pickers for assistive technology', () => {
       const { fixture, el, host } = await setup(view);
       host.control.setValue(new Date(2026, 10, 1));
       await clickEl(fixture, el.querySelector('.mtr-toggle'));
-      expect(popup()!.querySelector('[aria-selected="true"], [aria-pressed="true"]')).not.toBeNull();
+      expect(popup()!.querySelector('[aria-selected="true"]')).not.toBeNull();
       const results = await axe.run(overlay(), { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
       expect(results.violations.map((v) => v.id)).toEqual([]);
       el.remove();
