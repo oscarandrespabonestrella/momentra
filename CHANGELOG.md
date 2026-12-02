@@ -21,6 +21,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 - **Docs site pages are prerendered**, so deep links such as `/ai` return HTTP 200 with the page content for crawlers and fetch tools.
 - **CI and release workflows pin GitHub Actions to commit SHAs**, and the release job installs an exact npm version.
 
+### Fixed
+
+- **The range picker no longer reports an error while the end is being chosen.** If the field was already touched (for example, the start input lost focus as the popup opened), picking the start showed and announced "Select both a start and an end date." while the user was still picking. Errors and `aria-invalid` now wait until the popup closes.
+
 ## [1.0.0-beta.0] — 2026-11-29
 
 First beta of 1.0, published to the `next` dist-tag. The public API is frozen from here: see `docs/release-and-publishing.md` for what counts as public API. No breaking API changes since `0.2.0-alpha.0`, but two behaviour changes may be visible to apps:
