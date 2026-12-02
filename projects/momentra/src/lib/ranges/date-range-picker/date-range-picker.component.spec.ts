@@ -196,6 +196,24 @@ describe('DateRangePickerComponent', () => {
       await blur(fixture, inputs(el)[0]);
       expect(el.querySelector('[role="alert"]')!.textContent).toContain('at least 5 days');
     });
+
+    it('shows no error while the end is still being chosen, even if the field was already touched', async () => {
+      // Under a screen reader the start input can blur before the popup counts as open (#3062).
+      const fixture = await createHost(Host);
+      const el = fixture.nativeElement as HTMLElement;
+      fixture.componentInstance.closeOnSelect.set(false);
+      await settle(fixture);
+      await blur(fixture, inputs(el)[0]);
+      await clickEl(fixture, toggle(el));
+      await clickEl(fixture, day('10'));
+      expect(fixture.componentInstance.control.errors).toHaveProperty('mtrRangeIncomplete');
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+      expect(inputs(el)[0].getAttribute('aria-invalid')).not.toBe('true');
+
+      await press(fixture, overlay().querySelector('.mtr-popup')!, 'Escape');
+      expect(popup()).toBeNull();
+      expect(el.querySelector('[role="alert"]')!.textContent).toContain('Select both a start and an end date.');
+    });
   });
 
   describe('popup and range selection', () => {

@@ -189,6 +189,8 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   });
   /** The popup's actual state. */
   protected readonly isOpen = this.popup.isOpen;
+  /** A range is chosen in the open popup: its errors (an incomplete range above all) wait until it closes. */
+  protected override readonly errorsOnHold = this.popup.isOpen;
   protected readonly popupDir = this.popup.dir;
   protected readonly positions = this.popup.positions;
   /** Whether the open popup is a bottom sheet. */

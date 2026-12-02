@@ -244,16 +244,24 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
     return own || external ? { ...external, ...own } : null;
   });
 
+  /**
+   * While true, no error is shown and the field is not `aria-invalid` (the value is still being
+   * chosen, e.g. a range with only its start picked). Subclasses override it.
+   */
+  protected readonly errorsOnHold: Signal<boolean> = signal(false);
+
   /** Messages shown to the user: only after the control was touched. */
   protected readonly errorMessageList = computed(() => {
-    if (!this.touched() || !this.showErrors() || this.isDisabled()) {
+    if (!this.touched() || !this.showErrors() || this.isDisabled() || this.errorsOnHold()) {
       return [];
     }
     const templates = { ...this.effectiveLocale().validationMessages, ...this.errorMessages() };
     return getErrorMessages(this.displayErrors(), templates, (value) => this.formatForMessage(value));
   });
 
-  protected readonly invalid = computed(() => this.touched() && !this.isDisabled() && this.displayErrors() !== null);
+  protected readonly invalid = computed(
+    () => this.touched() && !this.isDisabled() && !this.errorsOnHold() && this.displayErrors() !== null,
+  );
 
   /**
    * In dev mode, warns when `min` is later than `max`: every value is then invalid. Call it from a
