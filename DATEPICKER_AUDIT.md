@@ -167,7 +167,7 @@ Status: **FULL**, **PARTIAL**, **MISSING**, **BUG**, **N/A**.
 | Range state and input names for assistive technology | FULL | [V-test] `date-range-picker.component.spec.ts`, `range-labels.spec.ts` |
 | No disabled days inside a range | FULL (opt-in) | `allowDisabledInRange` on the range picker and multiview calendar. [V-test] |
 | Adjusting only the end of a complete range | MISSING | With a complete range, the next pick starts a new range (`pickRangeDate`, `core/utils/range-utils.ts:18`). [V-code] |
-| Separate start/end form controls | MISSING | One `{start, end}` control. |
+| Separate start/end form controls | FULL | One `{start, end}` control, or a `FormGroup` with `start`/`end` controls (`[formGroup]` / `formGroupName`). [V-test] `range-form-group.spec.ts` |
 
 ### F. Localization and date handling
 
@@ -249,7 +249,7 @@ Cells marked † come from my existing knowledge of the libraries and were **not
 | --- | --- | --- | --- | --- | --- | --- |
 | Pluggable date library | ✅ | ✅† | ❌† | ✅ (explicit since v22) | ❌† | ❌† |
 | Disabled dates / filter | ✅ | ✅ `dateFilter` | ✅† | ✅ `nzDisabledDate` | ✅† | ✅† |
-| Range picker | ✅ one control | ✅ separate inputs† | ✅ `selectionMode="range"` | ✅ | ✅† | ✅† |
+| Range picker | ✅ one control or a start/end group | ✅ separate inputs† | ✅ `selectionMode="range"` | ✅ | ✅† | ✅† |
 | Range presets | ✅ | ❌† | ❌† | ✅ `nzRanges` | ❌† | ✅† |
 | Several months | ✅ range popup (2) and `mtr-multiview-calendar` (N) | ❌† | ✅ `numberOfMonths` | ✅† | ✅ MultiViewCalendar† | ❌† |
 | Multiple-date selection | ⚠️ inline multiview only | ❌† | ✅ `selectionMode="multiple"` | ❌† | ✅† | ✅ Calendar† |
@@ -280,7 +280,7 @@ Sources:
 
 **Missing features:**
 - Input and calendars: an input mask, week numbers, `Ctrl+↓`.
-- Pickers: a multiple-date *popup* picker; separate start/end form controls; adjusting only the end of a complete range.
+- Pickers: a multiple-date *popup* picker; adjusting only the end of a complete range.
 - Extension points: header and footer templates, `panelClass`.
 - Options: a configurable two-digit-year pivot; `selectionView`/`startView` on the date-time and range pickers.
 

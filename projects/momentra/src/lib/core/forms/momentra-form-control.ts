@@ -136,7 +136,7 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
    * swapped (`[formControl]="other"`).
    */
   ngDoCheck(): void {
-    const control = this.hostInjector.get(NgControl, null, { self: true, optional: true })?.control ?? null;
+    const control = this.findBoundControl();
     if (control === this.boundControl) {
       return;
     }
@@ -149,9 +149,19 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
     }
   }
 
+  /** The form control bound on the host, if any. */
+  protected findBoundControl(): AbstractControl | null {
+    return this.hostInjector.get(NgControl, null, { self: true, optional: true })?.control ?? null;
+  }
+
   private syncFromControl(control: AbstractControl): void {
     this.touched.set(control.touched);
-    const errors = control.errors;
+    // A bound group (the range picker's `{ start, end }`) also shows its children's errors.
+    const children = 'controls' in control ? Object.values(control.controls as Record<string, AbstractControl>) : [];
+    const errors = [...children, control].reduce<ValidationErrors | null>(
+      (all, c) => (c.errors ? { ...all, ...c.errors } : all),
+      null,
+    );
     const external = errors
       ? Object.fromEntries(Object.entries(errors).filter(([key]) => !isOwnErrorKey(key)))
       : null;

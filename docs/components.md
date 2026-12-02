@@ -127,6 +127,22 @@ A calendar locked to `selectionView` `'month'`, `'year'` or `'decade'`. Value: t
 
 Value: `DateRange<TDate>` = `{ start: TDate | null; end: TDate | null }` (both local start of day). `null` written by a form becomes an empty range.
 
+Forms: bind one control holding the range (`formControl`, `formControlName`, `ngModel`), or a `FormGroup` with `start` and `end` controls, so each end has its own control and validators:
+
+```ts
+stay = new FormGroup({
+  start: new FormControl<Date | null>(null, Validators.required),
+  end: new FormControl<Date | null>(null, Validators.required),
+});
+```
+
+```html
+<mtr-date-range-picker [formGroup]="stay" />
+<!-- inside a form: <mtr-date-range-picker formGroupName="stay" /> -->
+```
+
+Each typed or picked end is written to its own control (only that control becomes dirty), values set on either control show up in the inputs, and disabling the group disables the picker. The picker's own errors (`mtrRangeOrder`, `mtrRangeIncomplete`, `mtrInvalidDate`, …) are set on the **group**; errors of the `start`/`end` controls are shown under the picker once touched. `valueFormat` applies to each control.
+
 | Input / Output | Type | Description |
 | --- | --- | --- |
 | `value` (model) | `DateRange<TDate>` | The range; may be incomplete. |

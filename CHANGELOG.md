@@ -6,6 +6,7 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ### Added
 
+- **Separate start/end controls for the range picker.** `mtr-date-range-picker` binds to a `FormGroup` with `start` and `end` controls (`[formGroup]` or `formGroupName` on the element), so each end has its own form control and validators. The picker's own range errors are set on the group.
 - **Year navigation in the calendar header.** `showYearNavigation` on `mtr-calendar`, `mtr-date-picker`, `mtr-datetime-picker` and `mtr-date-range-picker` (and the global `provideMomentra({ showYearNavigation })`) adds « and » buttons beside the month arrows in the day view. Off by default.
 - **`dateSeparators` setting.** `provideMomentra({ dateSeparators: '/.-,' })` chooses which characters typed text may use in place of the display pattern's date separator. The default, `'/.-'`, keeps today's behaviour; add `','` to accept `28,11,2026`.
 - **`twoDigitYearPivot` setting.** `provideMomentra({ twoDigitYearPivot: 50 })` moves the century cut-off for `yy` years (default `70`, unchanged).
