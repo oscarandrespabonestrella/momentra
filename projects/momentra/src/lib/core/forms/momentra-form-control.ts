@@ -11,6 +11,7 @@ import {
   isDevMode,
   linkedSignal,
   signal,
+  untracked,
   type DoCheck,
   type EffectRef,
   type Signal,
@@ -56,9 +57,6 @@ let nextId = 0;
  *
  * Subclasses supply the value type, how an external value is read, and the validation rules.
  */
-/** Error keys owned by Momentra's built-in rules; the component always computes these itself. */
-const isOwnErrorKey = (key: string): boolean => key.startsWith('mtr');
-
 @Directive()
 export abstract class MomentraFormControl<TDate, TValue> implements ControlValueAccessor, Validator, DoCheck {
   protected readonly settings = inject(MomentraSettings);
@@ -163,9 +161,10 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
       (all, c) => (c.errors ? { ...all, ...c.errors } : all),
       null,
     );
-    const external = errors
-      ? Object.fromEntries(Object.entries(errors).filter(([key]) => !isOwnErrorKey(key)))
-      : null;
+    // Drop only what the component reports itself right now; `MomentraValidators` on the control
+    // use the same `mtr*` keys and must still show.
+    const own = untracked(() => this.computeErrors()) ?? {};
+    const external = errors ? Object.fromEntries(Object.entries(errors).filter(([key]) => !(key in own))) : null;
     this.externalErrors.set(external && Object.keys(external).length ? external : null);
   }
 
