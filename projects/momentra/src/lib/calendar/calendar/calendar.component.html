@@ -87,7 +87,7 @@
         <tr>
           @for (cell of row; track cell.key) {
             @let selected = cellSelected(cell);
-            <td [mtrGridcell]="selected" [gridcellDisabled]="cell.disabled || isDisabled()">
+            <td [mtrGridcell]="selected">
               <button
                 [mtrCalendarCell]="cell"
                 [cellPressed]="selected"
