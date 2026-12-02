@@ -1,6 +1,6 @@
 {
   "name": "@momentra/angular",
-  "version": "1.0.0-beta.0",
+  "version": "1.0.0-beta.1",
   "description": "Momentra is a modern, extensible Angular date and time component library providing beautiful, accessible, and highly configurable date pickers, calendars, time pickers, date-time pickers, and date range components.",
   "keywords": [
     "angular",
