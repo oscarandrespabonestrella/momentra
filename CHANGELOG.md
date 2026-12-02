@@ -21,6 +21,10 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 - **Docs site pages are prerendered**, so deep links such as `/ai` return HTTP 200 with the page content for crawlers and fetch tools.
 - **CI and release workflows pin GitHub Actions to commit SHAs**, and the release job installs an exact npm version.
 
+### Fixed
+
+- **`MomentraValidators` errors on a bound form control are shown.** A `mtrMaxDate` from `MomentraValidators.maxDate(...)` on a picker without `[max]`, or a `mtrMinRangeLength` from `MomentraValidators.dateRange({ minLength })`, was dropped: no message and no `aria-invalid`. Only errors the component reports itself are now deduplicated.
+
 ## [1.0.0-beta.0] — 2026-11-29
 
 First beta of 1.0, published to the `next` dist-tag. The public API is frozen from here: see `docs/release-and-publishing.md` for what counts as public API. No breaking API changes since `0.2.0-alpha.0`, but two behaviour changes may be visible to apps:
