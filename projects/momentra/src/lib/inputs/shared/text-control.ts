@@ -150,7 +150,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   }
 
   protected override validationDependencies(): unknown {
-    return [this.value(), this.min(), this.max(), this.parseFailed(), this.extraValidationDependencies()];
+    return [this.min(), this.max(), this.parseFailed(), this.extraValidationDependencies()];
   }
 
   protected override computeErrors(): ValidationErrors | null {

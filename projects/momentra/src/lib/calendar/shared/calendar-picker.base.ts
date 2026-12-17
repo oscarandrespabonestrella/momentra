@@ -57,7 +57,7 @@ export abstract class CalendarPickerBase<TDate> extends MomentraFormControl<TDat
   }
 
   protected override validationDependencies(): unknown {
-    return [this.value(), this.min(), this.max()];
+    return [this.min(), this.max()];
   }
 
   protected override computeErrors(): ValidationErrors | null {

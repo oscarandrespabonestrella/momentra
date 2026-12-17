@@ -84,25 +84,11 @@
   }
 
   .mtr-time-wrap {
-  display: flex;
-  flex-direction: column;
-}
-
-.mtr-time-head {
-  height: 24px;
-  line-height: 24px;
-  overflow: hidden;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--_mtr-text-subtle);
-}
-
-.mtr-time-col {
     flex: 1;
     max-width: 88px;
+  }
+
+  .mtr-time-col {
+    width: 100%;
   }
 }

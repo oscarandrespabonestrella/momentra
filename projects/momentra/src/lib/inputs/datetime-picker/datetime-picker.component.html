@@ -72,11 +72,11 @@
     [attr.data-mtr-theme]="effectiveTheme()"
   >
     @if (layout() === 'tabs') {
-      <div class="mtr-popup-tabs" role="tablist" [attr.aria-label]="labels().dateAndTime">
-        <button type="button" role="tab" class="mtr-tab" id="{{ popupId }}-tab-date" [attr.aria-selected]="tab() === 'date'" [attr.aria-controls]="popupId + '-panel'" [attr.tabindex]="tab() === 'date' ? 0 : -1" (click)="tab.set('date')">
+      <div class="mtr-popup-tabs" role="tablist" [attr.aria-label]="labels().dateAndTime" (keydown)="onTabKeydown($event)">
+        <button #tabButton type="button" role="tab" class="mtr-tab" id="{{ popupId }}-tab-date" [attr.aria-selected]="tab() === 'date'" [attr.aria-controls]="popupId + '-panel'" [attr.tabindex]="tab() === 'date' ? 0 : -1" (click)="tab.set('date')">
           {{ labels().date }}
         </button>
-        <button type="button" role="tab" class="mtr-tab" id="{{ popupId }}-tab-time" [attr.aria-selected]="tab() === 'time'" [attr.aria-controls]="popupId + '-panel'" [attr.tabindex]="tab() === 'time' ? 0 : -1" (click)="tab.set('time')">
+        <button #tabButton type="button" role="tab" class="mtr-tab" id="{{ popupId }}-tab-time" [attr.aria-selected]="tab() === 'time'" [attr.aria-controls]="popupId + '-panel'" [attr.tabindex]="tab() === 'time' ? 0 : -1" (click)="tab.set('time')">
           {{ labels().time }}
         </button>
       </div>

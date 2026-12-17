@@ -57,10 +57,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     popupId: this.popupId,
     anchor: () => this.shell().element,
     beforeOpen: () => this.commitText(),
-    afterClose: () => {
-      this.syncText();
-      this.markTouched();
-    },
+    afterClose: () => this.afterPopupClose(),
     restoreFocus: () => this.focusInput(),
     focusPopup: () => this.focusPopup(),
   });
@@ -98,6 +95,12 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     if (this.popup.focusOnAttach) {
       afterNextRender(() => this.focusPopup(), { injector: this.popupInjector });
     }
+  }
+
+  /** The popup closed, whatever closed it; runs before `closed` is emitted. */
+  protected afterPopupClose(): void {
+    this.syncText();
+    this.markTouched();
   }
 
   protected togglePopup(): void {

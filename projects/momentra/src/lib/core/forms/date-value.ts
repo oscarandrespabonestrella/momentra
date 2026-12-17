@@ -48,14 +48,18 @@ export function writeDateValue<TDate>(adapter: DateAdapter<TDate>, date: TDate |
   }
 }
 
-/** A `Date` (or an ISO date-time string) as an instant; a bare `yyyy-MM-dd` string is not an instant. */
+/** A `Date` (or an ISO date-time string) as an instant; a date without a time, or other text, is not an instant. */
 function utcInstant(value: unknown): Date | null {
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? null : value;
   }
-  if (typeof value === 'string' && !parseIsoDate(value)) {
-    const date = new Date(value.trim());
-    return Number.isNaN(date.getTime()) ? null : date;
+  if (typeof value === 'string') {
+    const text = value.trim();
+    // `Date` alone would roll 30 February over and guess a date from free text.
+    if (parseIsoDate(text.slice(0, 10)) && /^t\d/i.test(text.slice(10))) {
+      const date = new Date(text);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
   }
   return null;
 }

@@ -7,6 +7,8 @@ import { LuxonDateAdapter } from './luxon-date-adapter';
 describeAdapterContract('LuxonDateAdapter (system zone)', () => new LuxonDateAdapter());
 describeAdapterContract('LuxonDateAdapter (UTC)', () => new LuxonDateAdapter({ zone: 'UTC' }));
 describeAdapterContract('LuxonDateAdapter (Pacific/Auckland)', () => new LuxonDateAdapter({ zone: 'Pacific/Auckland' }));
+// Clocks change at midnight there: 6 September 2026 starts at 01:00.
+describeAdapterContract('LuxonDateAdapter (America/Santiago)', () => new LuxonDateAdapter({ zone: 'America/Santiago' }));
 
 describe('LuxonDateAdapter time zones', () => {
   it('creates and reads calendar fields in the configured zone', () => {

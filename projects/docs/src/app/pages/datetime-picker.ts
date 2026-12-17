@@ -21,7 +21,7 @@ import { Demo } from '../demo';
     </doc-demo>
 
     <h2>Tabbed layout</h2>
-    <p><code>layout="tabs"</code> shows a Date tab (infinite calendar) and a Time tab. Picking a date moves to Time; <em>Set</em> stays disabled until a time is chosen and <em>Cancel</em> restores the previous value. Tab color: <code>--mtr-tab-active-color</code>.</p>
+    <p><code>layout="tabs"</code> shows a Date tab (infinite calendar) and a Time tab. Picking a date moves to Time; <em>Set</em> stays disabled until a time is chosen and <em>Cancel</em>, Escape and a click outside restore the previous value. Tab color: <code>--mtr-tab-active-color</code>.</p>
     <doc-demo [code]="tabs">
       <mtr-datetime-picker ariaLabel="Tabbed" layout="tabs" />
     </doc-demo>

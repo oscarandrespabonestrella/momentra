@@ -109,6 +109,34 @@ export function describeAdapterContract<TDate>(name: string, factory: () => Date
       expect(day(a.getCalendarWeeks(make(2026, 10, 15), 1)[0][0])).toEqual([2026, 9, 26]);
     });
 
+    it('starts every day of every calendar week at the start of that day', () => {
+      // Where clocks change at midnight (Santiago, Cairo, Beirut…) one day starts at 01:00; the days
+      // after it must not inherit that hour.
+      for (let month = 0; month < 12; month++) {
+        for (const cell of a.getCalendarWeeks(make(2026, month, 15), 0, true).flat()) {
+          expect(fields(cell)).toEqual(fields(make(...day(cell))));
+        }
+      }
+    });
+
+    it('reads partial ISO dates as local days and rejects impossible or non-ISO text', () => {
+      expect(fields(a.deserialize('2026-03')!)).toEqual([2026, 2, 1, 0, 0, 0]);
+      expect(fields(a.deserialize('2026')!)).toEqual([2026, 0, 1, 0, 0, 0]);
+      expect(fields(a.deserialize('2026-03-15T10:20')!)).toEqual([2026, 2, 15, 10, 20, 0]);
+      expect(fields(a.deserialize('2026-03-15T10:20:30.5')!)).toEqual([2026, 2, 15, 10, 20, 30]);
+      expect(a.getMilliseconds(a.deserialize('2026-03-15T10:20:30.285')!)).toBe(285);
+      for (const text of ['2026-02-30T10:00', '2026-02-30T10:00:00Z', '2026-13', '2026-03-15T25:00', '2026-03-15T10:61', 'hello 5', 'May 5, 2026']) {
+        expect(a.deserialize(text), text).toBeNull();
+      }
+    });
+
+    it('reads ISO strings with an offset as instants', () => {
+      const instant = Date.UTC(2026, 2, 15, 10, 0);
+      for (const text of ['2026-03-15T10:00:00Z', '2026-03-15T10:00Z', '2026-03-15T12:00:00.000+02:00', '2026-03-15T05:00-0500']) {
+        expect(a.toTimestamp(a.deserialize(text)!), text).toBe(instant);
+      }
+    });
+
     it('reads and sets the time of day without mutating', () => {
       const date = make(2026, 5, 5, 10, 20, 30);
       expect([a.getHours(date), a.getMinutes(date), a.getSeconds(date)]).toEqual([10, 20, 30]);

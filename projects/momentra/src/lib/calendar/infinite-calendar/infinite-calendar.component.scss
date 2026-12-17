@@ -58,7 +58,8 @@
   }
 
   &:focus-visible {
-    outline: 0;
+    outline: 2px solid transparent; // forced-colors mode drops shadows but paints this
+    outline-offset: -2px;
     box-shadow: inset 0 0 0 2px var(--_mtr-primary);
   }
 }

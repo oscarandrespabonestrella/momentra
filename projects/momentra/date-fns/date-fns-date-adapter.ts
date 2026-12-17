@@ -31,8 +31,8 @@ type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
  * [date-fns](https://date-fns.org). Values are plain `Date` objects, so this adapter is a drop-in
  * replacement for the native one in the same applications.
  *
- * Differences from the native adapter: string input is parsed with `parseISO`, so only ISO 8601
- * strings are accepted (bare `yyyy-MM-dd` is still a *local* calendar day).
+ * String input is parsed with `parseISO`: like the native adapter it accepts only ISO 8601 strings,
+ * and a bare `yyyy-MM-dd` is a *local* calendar day.
  */
 export class DateFnsDateAdapter extends NativeDateAdapter {
   override isValid(date: Date | null | undefined): date is Date {

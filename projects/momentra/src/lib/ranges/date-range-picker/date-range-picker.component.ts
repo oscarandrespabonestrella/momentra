@@ -383,7 +383,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
    * otherwise the errors would describe the previous range.
    */
   override validate(control?: AbstractControl): ValidationErrors | null {
-    if (control && control === this.group) {
+    if (control && control === untracked(() => this.findGroup())) {
       this.readGroup(control);
     }
     return super.validate(control);
@@ -468,11 +468,11 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   protected override validationDependencies(): unknown {
     return [
-      this.value(),
       this.min(),
       this.max(),
       this.minRangeLength(),
       this.maxRangeLength(),
+      this.allowDisabledInRange(),
       this.disabledDates(),
       this.startFailed(),
       this.endFailed(),

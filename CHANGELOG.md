@@ -4,6 +4,25 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+Fixes for the defects found in a full audit before 1.0. Three of them can be visible to apps:
+
+- Controls no longer emit `valueChanges` when they are created, nor a second time after each change.
+- With the default adapter, strings that are not ISO 8601 (`'May 5, 2026'`, `'hello 5'`) are read as `null` instead of whatever `Date.parse` makes of them. Parse such text yourself and pass a `Date`.
+- In `mtr-datetime-picker` with `layout="tabs"`, only *Set* keeps what was picked in the popup. Closing it any other way restores the previous value.
+
+### Fixed
+
+- **Signal Forms.** `[formField]` on any Momentra control crashed with "Cannot read properties of undefined (reading 'subscribe')". Value, touched, errors and `reset()` now work, and a schema's `required` is reported once.
+- **One `valueChanges` per change.** Every change was emitted twice, once more at creation, and even after `setValue(value, { emitEvent: false })`; a subscriber that wrote a normalised value back looped forever. The form now re-validates only when a rule (`min`, `disabledDates`, …) or unparsable text changes. `allowDisabledInRange` on the range picker is now one of those rules.
+- **The two months of the range popup stay consecutive.** Paging after picking a start showed, for example, November and January, and choosing another month in the left header left the right one behind. The end of a previous range also no longer keeps its selected style. `activeDateChange` on `mtr-calendar` now also emits when a month, year or *Today* is chosen.
+- **`mtr-infinite-calendar` and `mtr-multiview-calendar` stay in place when a day is picked.** They jumped to the picked (or first selected) month and the infinite calendar lost keyboard focus. They now move only to bring a value written from outside into view, and clearing the value leaves them where they are.
+- **`mtr-multiview-calendar` keeps its keyboard entry point** after paging, *Today* or a change of `views`. Before, Tab skipped the days.
+- **Time lists scroll on narrow screens.** Up to 420 px wide, each list was as tall as all its options and pushed *Done* off the screen.
+- **`mtr-datetime-picker layout="tabs"` works from the keyboard.** Focus moves to the calendar when it opens and to the time lists after a day is picked; arrow keys, Home and End switch tabs. `InfiniteCalendarComponent` has a new `focusActiveCell()` method, like `CalendarComponent`.
+- **Calendar days start at the start of the day where clocks change at midnight** (Santiago, Havana, Cairo, Beirut). In the month of the change, every day after it started at 01:00.
+- **ISO strings in the native adapter.** `'2026-03'` and `'2026'` were read as UTC, so they landed in the previous month west of Greenwich; they are now local days, as in the date-fns and Luxon adapters. `'2026-02-30T10:00'` is `null` instead of 2 March. The `'utc-date'` value format rejects the same strings.
+- **Focus is visible in forced-colours mode** (Windows high contrast) on calendar days, header buttons, popup buttons, tabs and the month rail.
+
 ## [1.0.0-beta.1] — 2026-12-02
 
 Second beta, published to the `next` dist-tag. It fixes the four findings of an automated NVDA run (Chrome and Firefox): the calendar keys now reach the grid in NVDA's default mode, validators on the form control show their errors, the range picker stays quiet while the end is chosen, and error alerts are no longer re-announced on every keystroke. One change can be visible to apps, made to fix the first of those:
