@@ -4,6 +4,12 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
+## [1.0.0-beta.1] — 2026-12-02
+
+Second beta, published to the `next` dist-tag. It fixes the four findings of an automated NVDA run (Chrome and Firefox): the calendar keys now reach the grid in NVDA's default mode, validators on the form control show their errors, the range picker stays quiet while the end is chosen, and error alerts are no longer re-announced on every keystroke. One change can be visible to apps, made to fix the first of those:
+
+- Calendar day buttons carry `role="gridcell"` and `aria-selected` instead of `aria-pressed` (their `<td>` is `role="none"`). App tests that find days by `aria-pressed`, or by the `button` role, should use `aria-selected` or the `gridcell` role.
+
 ### Added
 
 - **Separate start/end controls for the range picker.** `mtr-date-range-picker` binds to a `FormGroup` with `start` and `end` controls (`[formGroup]` or `formGroupName` on the element), so each end has its own form control and validators. The picker's own range errors are set on the group.
