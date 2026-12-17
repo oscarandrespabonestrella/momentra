@@ -2,6 +2,7 @@ import { Injectable, inject, isDevMode, signal } from '@angular/core';
 import type { DateAdapter } from '../adapters/date-adapter';
 import { DEFAULT_MOMENTRA_CONFIG, type MomentraConfig, type MomentraTheme } from '../config/momentra-config';
 import { MOMENTRA_CONFIG, MOMENTRA_DATE_ADAPTER, MOMENTRA_LOCALES } from '../tokens/tokens';
+import { hyphenated, intlLocaleCode } from '../utils/locale-code';
 import {
   EN_US_LOCALE,
   ES_ES_LOCALE,
@@ -72,7 +73,7 @@ export class MomentraSettings {
 
   /** Resolves a locale spec to a complete locale with global overrides applied. */
   resolveLocale(overrides: LocaleOverrides = {}): MomentraLocale {
-    const spec = overrides.locale ?? this.locale();
+    const spec = overrides.locale || this.locale();
     const base = typeof spec === 'string' ? this.byCode(spec) : spec;
     const firstDayOfWeek = this.validDay(overrides.firstDayOfWeek) ?? this.validDay(this.firstDayOfWeek());
     const dateFormat = overrides.dateFormat || this.dateFormat();
@@ -106,12 +107,20 @@ export class MomentraSettings {
     return undefined;
   }
 
-  private byCode(code: string): MomentraLocale {
-    const registered = this.registered.find((l) => l.code === code);
+  private byCode(localeCode: string): MomentraLocale {
+    const code = hyphenated(localeCode);
+    const registered = this.registered.find((l) => hyphenated(l.code) === code);
     if (registered) {
       return registered;
     }
     let locale = this.cache.get(code);
+    if (!locale && intlLocaleCode(code) === null) {
+      locale = this.byCode(EN_US_LOCALE.code);
+      this.cache.set(code, locale);
+      if (isDevMode()) {
+        console.warn(`Momentra: "${localeCode}" is not a valid locale code (expected one like "en-US"); using "${locale.code}".`);
+      }
+    }
     if (!locale) {
       const base =
         code === EN_US_LOCALE.code ? EN_US_LOCALE : code === ES_ES_LOCALE.code ? ES_ES_LOCALE : createLocale(code);
@@ -132,7 +141,7 @@ export class MomentraSettings {
       return [];
     }
     const keys = [localeLanguage(code), code].filter((key, i, list) => list.indexOf(key) === i);
-    return keys.filter((key) => Object.hasOwn(all, key)).map((key) => all[key]);
+    return keys.flatMap((key) => Object.keys(all).filter((k) => hyphenated(k) === key)).map((key) => all[key]);
   }
 
   /** Dev-mode hint when a language Momentra does not bundle shows (some) English UI strings. */

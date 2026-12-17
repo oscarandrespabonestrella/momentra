@@ -217,10 +217,42 @@ function matchName(text: string, at: number, names: readonly string[]): { index:
 }
 
 /**
+ * Matches an AM/PM marker. The locale's own text wins; otherwise spaces and dots do not matter, so
+ * `p.m.`, `p. m.` with any kind of space and `pm` all read as the Spanish `p. m.`, whose narrow no-break
+ * space is on no keyboard.
+ */
+function matchMeridiem(text: string, at: number, names: readonly string[]): { index: number; length: number } | null {
+  const exact = matchName(text, at, names);
+  if (exact) {
+    return exact;
+  }
+  const ignorable = /[\s.]/;
+  const input = text.toLocaleLowerCase();
+  for (const [index, name] of names.entries()) {
+    const letters = name.toLocaleLowerCase().replace(/[\s.]/g, '');
+    let pos = at;
+    let matched = 0;
+    while (matched < letters.length && pos < input.length) {
+      if (input[pos] === letters[matched]) {
+        matched++;
+      } else if (matched === 0 || !ignorable.test(input[pos])) {
+        break;
+      }
+      pos++;
+    }
+    if (letters !== '' && matched === letters.length) {
+      return { index, length: pos - at + (input[pos] === '.' ? 1 : 0) };
+    }
+  }
+  return null;
+}
+
+/**
  * Parses text strictly against a pattern. Returns `null` when the text does not match, a numeric
  * field is out of range (month 13, hour 25, …) or the whole input is not consumed. Day-of-month
  * validity against the month is checked by the adapter when it builds the date. A two-digit year
- * below `twoDigitYearPivot` falls in the 2000s, otherwise in the 1900s.
+ * below `twoDigitYearPivot` falls in the 2000s, otherwise in the 1900s. Letter case is ignored, and so are
+ * the spaces and dots of an AM/PM marker (`pm`, `p.m.`, `p. m.`).
  */
 export function parseParts(text: string, pattern: string, locale: PatternLocale, twoDigitYearPivot = 70): ParsedParts | null {
   const tokens = tokenizePattern(pattern);
@@ -250,7 +282,7 @@ export function parseParts(text: string, pattern: string, locale: PatternLocale,
       continue;
     }
     if (token.kind === 'meridiem') {
-      const m = matchName(input, pos, [locale.meridiem.am, locale.meridiem.pm]);
+      const m = matchMeridiem(input, pos, [locale.meridiem.am, locale.meridiem.pm]);
       if (!m) {
         return null;
       }

@@ -129,13 +129,24 @@ function dayCell<TDate>(ctx: CalendarContext<TDate>, date: TDate, viewMonthDate:
   };
 }
 
+/**
+ * Weekday headers, Sunday first: the short names cut to two letters, the usual calendar style. Where
+ * that makes two days look the same (`qu` is both quarta and quinta in Portuguese, every day is `ال` in
+ * Arabic) the first of these that tells all seven apart: three letters, the narrow names, the short names.
+ */
+function weekdayHeaders({ weekdayNamesShort, weekdayNamesNarrow }: MomentraLocale): readonly string[] {
+  const cut = (length: number) => weekdayNamesShort.map((name) => name.slice(0, length));
+  return [cut(2), cut(3), weekdayNamesNarrow].find((names) => new Set(names).size === 7) ?? weekdayNamesShort;
+}
+
 export function buildDayView<TDate>(ctx: CalendarContext<TDate>, viewDate: TDate): CalendarViewModel<TDate> {
   const { adapter, locale, firstDayOfWeek } = ctx;
   const today = adapter.today();
   const weeks = adapter.getCalendarWeeks(viewDate, firstDayOfWeek, ctx.fixedWeeks ?? false);
+  const headers = weekdayHeaders(locale);
   const weekdays: CalendarWeekday[] = Array.from({ length: 7 }, (_, i) => {
     const index = (firstDayOfWeek + i) % 7;
-    return { short: locale.weekdayNamesShort[index].slice(0, 2), long: locale.weekdayNames[index] };
+    return { short: headers[index], long: locale.weekdayNames[index] };
   });
   return {
     view: 'day',

@@ -17,6 +17,7 @@ import {
 import type { ValidationErrors } from '@angular/forms';
 import { MomentraFormControl } from '../../core/forms/momentra-form-control';
 import { canTypeMoreDigits, parseWithFallbacks } from '../../core/utils/parse-text';
+import { shiftTime } from '../../core/utils/shift-time';
 import { tokenizePattern } from '../../formatting/format-pattern';
 
 /** A field of the pattern (year, month, hour, ...) and where it sits in the displayed text. */
@@ -108,10 +109,17 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
     super();
     // Keep the text in sync when the value, pattern or locale change from outside the input.
     effect(() => {
-      this.value();
+      const value = this.value();
       this.pattern();
       this.effectiveLocale();
       untracked(() => {
+        if (value != null && this.parseFailed()) {
+          // Unparsable text always leaves the value empty, so this one was written from outside
+          // (`[(value)]`): it replaces the text and its error, like a value written by the form.
+          this.typing = false;
+          this.pendingText = null;
+          this.parseFailed.set(false);
+        }
         if (!this.typing) {
           this.syncText();
         }
@@ -316,12 +324,8 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
 
   /** Moves the value by `seconds`, carrying into the day only when the pattern shows a date. */
   private shiftSeconds(base: TDate, seconds: number): TDate {
-    const a = this.adapter;
-    const total = a.secondsOfDay(base) + seconds;
-    const dayShift = Math.floor(total / 86400);
-    const inDay = total - dayShift * 86400;
     const hasDate = tokenizePattern(this.pattern()).some((t) => t.kind === 'year' || t.kind === 'month' || t.kind === 'day');
-    return a.withTime(hasDate ? a.addDays(base, dayShift) : base, Math.floor(inDay / 3600), Math.floor((inDay % 3600) / 60), inDay % 60);
+    return shiftTime(this.adapter, base, seconds, hasDate ? 'carry' : 'wrap');
   }
 
   private stepSegment(kind: string, direction: 1 | -1): TDate {

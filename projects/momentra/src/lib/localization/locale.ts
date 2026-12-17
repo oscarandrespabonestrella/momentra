@@ -1,3 +1,5 @@
+import { intlLocaleCode } from '../core/utils/locale-code';
+
 /**
  * User-facing strings used by Momentra components. Every string rendered or announced by a
  * component comes from here, so a locale fully controls the UI language.
@@ -605,9 +607,11 @@ function deriveFirstDayOfWeek(code: string): number {
  * Builds a locale from `Intl`: month/weekday names, default formats, the word order of long dates
  * and calendar titles, meridiem and first day of week are derived from the platform. UI strings
  * come from the bundled pack for the language (`en`, `es`, `fr`, `de`, `it`, `pt`; see
- * {@link hasUiStrings}), else English; `overrides` wins over both.
+ * {@link hasUiStrings}), else English; `overrides` wins over both. Month names are those of the Gregorian
+ * calendar, the only one Momentra shows. `en_US` is read as `en-US`; an empty or malformed code gives `en-US`.
  */
-export function createLocale(code: string, overrides: Partial<MomentraLocale> = {}): MomentraLocale {
+export function createLocale(localeCode: string, overrides: Partial<MomentraLocale> = {}): MomentraLocale {
+  const code = intlLocaleCode(localeCode) ?? 'en-US';
   const monthDate = (i: number) => new Date(Date.UTC(2033, i, 15));
   // 2033-01-02 is a Sunday.
   const weekdayDate = (i: number) => new Date(Date.UTC(2033, 0, 2 + i));
@@ -616,8 +620,8 @@ export function createLocale(code: string, overrides: Partial<MomentraLocale> = 
   const strings = hasUiStrings(code) ? UI_STRINGS[localeLanguage(code)] : UI_STRINGS['en'];
   const base: MomentraLocale = {
     code,
-    monthNames: intlNames(code, { month: 'long' }, 12, monthDate),
-    monthNamesShort: intlNames(code, { month: 'short' }, 12, monthDate),
+    monthNames: intlNames(code, { month: 'long', calendar: 'gregory' }, 12, monthDate),
+    monthNamesShort: intlNames(code, { month: 'short', calendar: 'gregory' }, 12, monthDate),
     weekdayNames: intlNames(code, { weekday: 'long' }, 7, weekdayDate),
     weekdayNamesShort: intlNames(code, { weekday: 'short' }, 7, weekdayDate),
     weekdayNamesNarrow: intlNames(code, { weekday: 'narrow' }, 7, weekdayDate),

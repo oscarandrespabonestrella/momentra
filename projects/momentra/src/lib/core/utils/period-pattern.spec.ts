@@ -1,4 +1,5 @@
 import { NativeDateAdapter } from '../adapters/native-date-adapter';
+import { createLocale } from '../../localization/locale';
 import { validatePeriod } from '../validators/validation';
 import { isoPatternsFor } from './parse-text';
 import { periodPattern } from './period-pattern';
@@ -12,6 +13,7 @@ describe('periodPattern', () => {
     ['yyyy/M/d', 'yyyy/M'],
     ['yyyy年M月d日', 'yyyy年M月'],
     ['EEEE, MMMM d, yyyy', 'MMMM yyyy'],
+    ['yyyy. MM. dd.', 'yyyy. MM.'],
     ["d 'de' MMMM 'de' yyyy", "MMMM 'de' yyyy"],
   ])('drops the day from %s for months: %s', (pattern, expected) => {
     expect(periodPattern(pattern, 'month')).toBe(expected);
@@ -22,8 +24,22 @@ describe('periodPattern', () => {
     ['dd.MM.yyyy', 'yyyy'],
     ['yyyy-MM-dd', 'yyyy'],
     ['yyyy年M月d日', 'yyyy年'],
+    ['yyyy. MM. dd.', 'yyyy.'],
+    ['dd. MM. yyyy', 'yyyy'],
   ])('keeps only the year of %s for years: %s', (pattern, expected) => {
     expect(periodPattern(pattern, 'year')).toBe(expected);
+  });
+
+  it('reads back the text it shows, in every language', () => {
+    const a = new NativeDateAdapter();
+    const nov = new Date(2026, 10, 1);
+    for (const code of ['ko-KR', 'hu-HU', 'cs-CZ', 'hr-HR', 'sr-RS', 'bg-BG', 'de-DE', 'ja-JP', 'en-US']) {
+      const locale = createLocale(code);
+      const pattern = periodPattern(locale.dateFormat, 'month');
+      const text = a.format(nov, pattern, locale);
+      expect(text, code).toBe(text.trim());
+      expect(a.parse(text, pattern, locale, nov), `${code}: ${text}`).toEqual(nov);
+    }
   });
 
   it('leaves the pattern alone for days', () => {

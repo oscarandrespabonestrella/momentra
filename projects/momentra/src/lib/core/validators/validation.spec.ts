@@ -78,6 +78,16 @@ describe('validation rules', () => {
       expect(validateRange(adapter, range(d(2026, 0, 1), d(2026, 0, 8)), { maxLength: 7 })).toHaveProperty('mtrMaxRangeLength');
     });
 
+    it('finds a disabled day however far it is from the start', () => {
+      const start = d(2026, 0, 1);
+      const holiday = d(2050, 5, 15);
+      const rules = { isDisabled: (date: Date) => adapter.isSameDay(date, holiday), allowDisabledInRange: false };
+      expect(validateRange(adapter, { start, end: d(2060, 0, 1) }, rules)).toEqual({
+        mtrRangeIncludesDisabled: { start, end: d(2060, 0, 1), date: holiday },
+      });
+      expect(validateRange(adapter, { start, end: d(2050, 5, 14) }, rules)).toBeNull();
+    });
+
     it('checks both ends against bounds', () => {
       expect(validateRange(adapter, range(d(2026, 0, 1), d(2026, 0, 3)), { min: d(2026, 0, 2) })).toHaveProperty('mtrMinDate');
       expect(validateRange(adapter, range(d(2026, 0, 1), d(2026, 0, 3)), { max: d(2026, 0, 2) })).toHaveProperty('mtrMaxDate');

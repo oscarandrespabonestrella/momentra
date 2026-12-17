@@ -1,4 +1,4 @@
-import { DestroyRef, computed, effect, inject, signal, untracked, type ModelSignal, type OutputEmitterRef, type Signal } from '@angular/core';
+import { DestroyRef, NgZone, computed, effect, inject, signal, untracked, type ModelSignal, type OutputEmitterRef, type Signal } from '@angular/core';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import type { MtrPopupOpenOn, MtrTouchUi } from '../../core/config/momentra-config';
 import { directionOf, mirrorPositions } from '../../core/utils/direction';
@@ -59,6 +59,8 @@ export interface PopupHost {
   restoreFocus(): void;
   /** Moves focus into the open popup (its active cell or first control). */
   focusPopup(): void;
+  /** Places the open popup next to the field again (the field moved). */
+  reposition(): void;
 }
 
 /**
@@ -102,6 +104,17 @@ export class PopupController {
     }
     // Focus landing elsewhere is the outside click itself; onOutsideClick decides what it means.
   };
+  /**
+   * An element around the field scrolled (a dialog body, a side panel). The CDK overlay only follows
+   * the page and `cdkScrollable` containers, so the popup would stay where the field was.
+   */
+  private readonly onDocumentScroll = (event: Event): void => {
+    const target = event.target as Node;
+    if (target !== this.trackedDocument && !this.touch() && target.contains(this.host.anchor())) {
+      this.host.reposition();
+    }
+  };
+  private readonly zone = inject(NgZone);
 
   constructor(private readonly host: PopupHost) {
     // Requests written to `[(open)]` by the host go through the guarded methods.
@@ -127,7 +140,7 @@ export class PopupController {
         untracked(() => this.close());
       }
     });
-    inject(DestroyRef).onDestroy(() => this.stopTrackingFocus());
+    inject(DestroyRef).onDestroy(() => this.stopTracking());
   }
 
   /** Opens the popup. `moveFocus` moves focus into it once attached (the toggle button, `Alt+↓`). */
@@ -139,7 +152,7 @@ export class PopupController {
     this.dir.set(directionOf(this.host.anchor()));
     this.touch.set(this.resolveTouch());
     this.host.beforeOpen?.();
-    this.startTrackingFocus();
+    this.startTracking();
     this.isOpen.set(true);
     this.host.open.set(true);
     this.host.opened.emit();
@@ -151,7 +164,7 @@ export class PopupController {
       return;
     }
     this.isOpen.set(false);
-    this.stopTrackingFocus();
+    this.stopTracking();
     this.host.open.set(false);
     this.host.afterClose?.();
     this.host.closed.emit();
@@ -299,15 +312,22 @@ export class PopupController {
     return this.host.anchor().ownerDocument.getElementById(this.host.popupId);
   }
 
-  private startTrackingFocus(): void {
-    this.stopTrackingFocus();
+  /** Listens for focus and scrolling around the open popup. */
+  private startTracking(): void {
+    this.stopTracking();
     this.focusWasInPopup = false;
-    this.trackedDocument = this.host.anchor().ownerDocument;
-    this.trackedDocument.addEventListener('focusin', this.onDocumentFocusin, true);
+    const doc = this.host.anchor().ownerDocument;
+    this.trackedDocument = doc;
+    doc.addEventListener('focusin', this.onDocumentFocusin, true);
+    // Captured, because scroll events of elements do not bubble; outside the zone, because nothing Angular renders changes.
+    this.zone.runOutsideAngular(() =>
+      doc.addEventListener('scroll', this.onDocumentScroll, { capture: true, passive: true }),
+    );
   }
 
-  private stopTrackingFocus(): void {
+  private stopTracking(): void {
     this.trackedDocument?.removeEventListener('focusin', this.onDocumentFocusin, true);
+    this.trackedDocument?.removeEventListener('scroll', this.onDocumentScroll, true);
     this.trackedDocument = null;
   }
 }

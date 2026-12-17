@@ -1,5 +1,6 @@
 import { tokenizePattern, type PatternLocale } from '../../formatting/format-pattern';
 import type { DateAdapter } from '../adapters/date-adapter';
+import { patternOf } from './period-pattern';
 
 /**
  * Lenient-but-safe parsing of typed or pasted text. The display pattern stays authoritative (it is
@@ -9,7 +10,9 @@ import type { DateAdapter } from '../adapters/date-adapter';
  * 2. ISO 8601 shaped like the field (`yyyy-MM-dd`, `HH:mm[:ss]`, `yyyy-MM-ddTHH:mm[:ss]`), which is
  *    unambiguous because ISO starts with a four-digit year or is a 24-hour time;
  * 3. the display pattern again with every character of `separators` (default `/.-`) treated as the
- *    same date separator.
+ *    same date separator;
+ * 4. the same without the spaces around date separators and without the text that ends the date, so
+ *    `28.11.2026` reads as the Czech `28. 11. 2026`, the Serbian `28.11.2026.` and the Bulgarian `28.11.2026 г.`.
  *
  * Every candidate is still parsed strictly: the whole text must match and the date must exist.
  */
@@ -26,16 +29,57 @@ export function parseWithFallbacks<TDate>(
   } = {},
 ): TDate | null {
   const { base = null, twoDigitYearPivot } = options;
+  const parse = (input: string, candidate: string) => adapter.parse(input, candidate, locale, base, twoDigitYearPivot);
   for (const candidate of [pattern, ...(options.formats ?? []), ...isoPatternsFor(pattern)]) {
-    const parsed = adapter.parse(text, candidate, locale, base, twoDigitYearPivot);
+    const parsed = parse(text, candidate);
     if (parsed !== null) {
       return parsed;
     }
   }
   const normalized = normalizeSeparators(text, pattern, options.separators);
-  return normalized !== null && normalized !== text
-    ? adapter.parse(normalized, pattern, locale, base, twoDigitYearPivot)
-    : null;
+  const parsed = normalized !== null && normalized !== text ? parse(normalized, pattern) : null;
+  if (parsed !== null) {
+    return parsed;
+  }
+  const squeezed = squeezeSeparators(text, options.separators);
+  for (const candidate of relaxedPatterns(pattern, options.separators)) {
+    const relaxed = parse(normalizeSeparators(squeezed, candidate, options.separators) ?? squeezed, candidate);
+    if (relaxed !== null) {
+      return relaxed;
+    }
+  }
+  return null;
+}
+
+/** A regex character class matching any of `separators`. */
+const separatorClass = (separators: string) => `[${separators.replace(/[\\\]^-]/g, '\\$&')}]`;
+
+/** Removes the spaces around date separators: `28. 11. 2026` → `28.11.2026`. */
+function squeezeSeparators(text: string, extra = ''): string {
+  return text.replace(new RegExp(`\\s*(${separatorClass(DEFAULT_DATE_SEPARATORS + extra)})\\s*`, 'g'), '$1');
+}
+
+/**
+ * `pattern` without the spaces around its date separators, with and without the text that ends the date
+ * (the last dot of `dd. MM. yyyy.`, the `г.` of `dd.MM.yyyy г.`); a space before the time is kept.
+ */
+function relaxedPatterns(pattern: string, separators?: string): string[] {
+  const tokens = tokenizePattern(pattern);
+  const end = tokens.reduce((after, t, i) => (DATE_KINDS.has(t.kind) ? i + 1 : after), 0);
+  if (end === 0) {
+    return [];
+  }
+  const relax = (dropEnding: boolean) =>
+    patternOf(
+      tokens.map((t, i) => {
+        if (t.kind !== 'literal') {
+          return t;
+        }
+        const ending = dropEnding && i === end && (i === tokens.length - 1 || /\s$/.test(t.text));
+        return { ...t, text: ending ? (i === tokens.length - 1 ? '' : ' ') : squeezeSeparators(t.text, separators) };
+      }),
+    );
+  return [...new Set([relax(false), relax(true)])];
 }
 
 /**
@@ -84,8 +128,7 @@ export function normalizeSeparators(text: string, pattern: string, separators = 
   if (separators === '') {
     return null;
   }
-  // Escape the characters that are special inside a regex character class.
-  const SEPARATORS = new RegExp(`[${separators.replace(/[\\\]^-]/g, '\\$&')}]`, 'g');
+  const SEPARATORS = new RegExp(separatorClass(separators), 'g');
   const literals = tokenizePattern(pattern)
     .filter((t) => t.kind === 'literal')
     .map((t) => t.text)
@@ -95,5 +138,7 @@ export function normalizeSeparators(text: string, pattern: string, separators = 
     return null;
   }
   const [separator] = used;
-  return text.replace(SEPARATORS, separator);
+  // A separator touches a number on at least one side; the dots of `p. m.` do not.
+  const isDigit = (char: string | undefined) => char !== undefined && /\d/.test(char);
+  return text.replace(SEPARATORS, (char, at: number) => (isDigit(text[at - 1]) || isDigit(text[at + 1]) ? separator : char));
 }

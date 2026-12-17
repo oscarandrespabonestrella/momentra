@@ -61,6 +61,8 @@ Keyboard: `↑`/`↓` step the day (`Shift` month, `Ctrl` year); `Enter` normali
 | `opened`, `closed` | `void` | Popup events. |
 | `openPopup()`, `closePopup(restoreFocus?)`, `focusInput()`, `focus()`, `blur()` | methods | Programmatic control. |
 
+The open popup stays next to its field when the page, or any container around the field, scrolls. This applies to every picker.
+
 Keyboard: `Alt+↓` opens (or moves focus into an open popup); `Escape` or `Alt+↑` closes and returns focus to the input; arrow keys, `PageUp`/`PageDown`, `Home`/`End` navigate the calendar; `Enter`/`Space` select.
 
 ## `mtr-time-picker`
@@ -70,8 +72,8 @@ Value: a `TDate` whose **time of day** is the time. Its date part is the previou
 | Input | Type | Description |
 | --- | --- | --- |
 | `format` | `string` | Explicit time pattern (`'HH:mm'`, `'h:mm a'`); wins over the two inputs below. |
-| `hourFormat` | `12 \| 24` | Default: the locale's clock. |
-| `showSeconds` | `boolean` | Default: what the pattern shows. |
+| `hourFormat` | `12 \| 24` | Default: the locale's clock. `hourFormat="24"` works as a plain attribute. |
+| `showSeconds` | `boolean` | Default: what the pattern shows. `showSeconds` alone means `true`. |
 | `hourStep`, `minuteStep`, `secondStep` | `number` | Intervals in the lists (default 1; invalid values fall back to 1). |
 | `min`, `max` | `TDate` | Time-of-day limits (the date part is ignored). |
 | `baseDate` | `TDate` | Date for values created from scratch (default today). |

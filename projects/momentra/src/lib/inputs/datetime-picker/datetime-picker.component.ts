@@ -21,11 +21,13 @@ import { CalendarComponent, type MtrCellContext } from '../../calendar/calendar/
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
+import { shiftTime } from '../../core/utils/shift-time';
 import { globalDateTimePattern, normalizeStep, resolveTimePattern, snapToSteps } from '../../core/utils/time-engine';
 import { validateDate } from '../../core/validators/validation';
 import { patternHasSeconds, patternUses12Hours } from '../../formatting/format-pattern';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import { MtrFieldShell } from '../shared/field-shell.component';
+import { hourFormatAttribute } from '../shared/hour-format';
 import { MomentraPopupControl } from '../shared/popup-control';
 import { MtrTimeSelector } from '../shared/time-selector.component';
 
@@ -60,9 +62,13 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
   /** Time part of the pattern, e.g. `'HH:mm'`. Defaults to the locale's time format. */
   readonly timeFormat = input<string | null | undefined>(undefined);
   /** `12` or `24`. Defaults to the time pattern's clock. */
-  readonly hourFormat = input<12 | 24 | null | undefined>(undefined);
+  readonly hourFormat = input<12 | 24 | undefined, 12 | 24 | '12' | '24' | null | undefined>(undefined, {
+    transform: hourFormatAttribute,
+  });
   /** Shows seconds. Defaults to whatever the time pattern shows. */
-  readonly showSeconds = input<boolean | null | undefined>(undefined);
+  readonly showSeconds = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
   readonly hourStep = input(1);
   readonly minuteStep = input(1);
   readonly secondStep = input(1);
@@ -178,21 +184,7 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
       return this.adapter.addDays(base, direction);
     }
     const minutes = event.ctrlKey || event.metaKey ? steps.hour * 60 : steps.minute;
-    const date = this.adapter.withTime(
-      base,
-      this.adapter.getHours(base),
-      this.adapter.getMinutes(base),
-      this.adapter.getSeconds(base),
-    );
-    const total = this.adapter.secondsOfDay(date) + direction * minutes * 60;
-    const dayShift = Math.floor(total / 86400);
-    const inDay = total - dayShift * 86400;
-    return this.adapter.withTime(
-      this.adapter.addDays(date, dayShift),
-      Math.floor(inDay / 3600),
-      Math.floor((inDay % 3600) / 60),
-      inDay % 60,
-    );
+    return shiftTime(this.adapter, base, direction * minutes * 60, 'carry');
   }
 
   protected override onAttach(): void {

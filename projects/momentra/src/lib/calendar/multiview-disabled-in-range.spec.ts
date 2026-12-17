@@ -56,6 +56,17 @@ describe('multiview calendar with allowDisabledInRange = false', () => {
     await settle(fixture);
     expect(host.stay.errors).toEqual({ mtrRangeIncludesDisabled: { start: d(10, 10), end: d(10, 15), date: d(10, 12) } });
   });
+
+  it('reports a disabled day more than ten years after the start', async () => {
+    const { fixture, host } = await setup(false);
+    const start = new Date(2026, 10, 14);
+    const far = new Date(2040, 5, 15);
+    host.booked = (x: Date) => x.getTime() === far.getTime();
+    fixture.changeDetectorRef.markForCheck();
+    host.stay.setValue([start, new Date(2041, 0, 1)]);
+    await settle(fixture);
+    expect(host.stay.errors).toEqual({ mtrRangeIncludesDisabled: { start, end: new Date(2041, 0, 1), date: far } });
+  });
 });
 
 describe('multiview calendar by default', () => {

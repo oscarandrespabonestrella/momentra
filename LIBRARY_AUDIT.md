@@ -47,6 +47,8 @@ The date core is sound and well separated. The defects are concentrated in three
 
 ### P1: wrong results, or API that freezes at 1.0
 
+**Status, 2026-12-17:** all 14 were reproduced and are fixed, each with a regression test. The table describes the library before those fixes.
+
 | # | Problem | Where | Evidence |
 | --- | --- | --- | --- |
 | 12 | **Validators accept the wrong date type in silence.** `minDate('2030-01-01')` compiles, and a 2020 value is then valid. The fix breaks types, so it belongs before 1.0. | `core/validators/momentra-validators.ts:38` | [R2] for the ignored bound |

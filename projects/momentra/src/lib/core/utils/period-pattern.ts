@@ -17,7 +17,7 @@ const DROPPED: Record<PeriodView, ReadonlySet<string>> = {
  * separators: `dd/MM/yyyy` → `MM/yyyy` / `yyyy`, `yyyy-MM-dd` → `yyyy-MM`, `yyyy年M月d日` → `yyyy年M月`.
  *
  * Each dropped field takes the literal that follows it (`dd/`, `d日`), or the one before it when it
- * ends the pattern (`-dd`).
+ * ends the pattern (`-dd`). A space left at either end is dropped too (`yyyy. MM. dd.` → `yyyy. MM.`).
  */
 export function periodPattern(pattern: string, view: PeriodView): string {
   const dropped = DROPPED[view];
@@ -36,6 +36,12 @@ export function periodPattern(pattern: string, view: PeriodView): string {
       tokens.splice(i, 1);
     }
   }
+  const reduced = patternOf(tokens);
+  return view === 'day' ? reduced : reduced.trim();
+}
+
+/** Writes tokens back as a pattern. */
+export function patternOf(tokens: readonly Token[]): string {
   return tokens.map((t) => (t.kind === 'literal' ? quoteLiteral(t.text) : t.text)).join('');
 }
 
