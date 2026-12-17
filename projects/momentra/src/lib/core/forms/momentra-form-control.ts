@@ -45,6 +45,11 @@ export function provideMomentraControl(component: () => Type<unknown>): Provider
   ];
 }
 
+/** Whether the control was provided by Signal Forms: it has no `events` stream, its getters read signals. */
+function isSignalControl(control: AbstractControl): boolean {
+  return (control as Partial<AbstractControl>).events === undefined;
+}
+
 let nextId = 0;
 
 /**
@@ -94,6 +99,8 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
   /** Errors of the bound form control that come from validators other than the component's own rules. */
   private readonly externalErrors = signal<ValidationErrors | null>(null);
   private boundControl: AbstractControl | null = null;
+  /** The bound control when it comes from Signal Forms (`[formField]`): its state is read from signals. */
+  private readonly signalControl = signal<AbstractControl | null>(null);
   private controlEvents: Subscription | null = null;
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly isInteractive = computed(() => !this.isDisabled() && !this.readonly());
@@ -116,12 +123,24 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
   private onTouched: () => void = () => undefined;
   private onValidatorChange: () => void = () => undefined;
 
+  /** The rules the form last validated with, to re-validate only when they really changed. */
+  private validatedRules: readonly unknown[] | null = null;
+
   constructor() {
-    // Re-run validation whenever a rule input changes.
+    // Re-run validation when a rule input changes. The form already validates every value change itself;
+    // doing it again here would emit its `valueChanges` a second time.
     effect(() => {
-      this.validationDependencies();
-      this.required();
-      this.onValidatorChange();
+      const rules = this.currentRules();
+      const last = this.validatedRules;
+      if (!last || last.length !== rules.length || rules.some((rule, i) => !Object.is(rule, last[i]))) {
+        untracked(() => this.onValidatorChange());
+      }
+    });
+    effect(() => {
+      const control = this.signalControl();
+      if (control) {
+        this.syncFromControl(control);
+      }
     });
     inject(DestroyRef).onDestroy(() => this.controlEvents?.unsubscribe());
   }
@@ -142,10 +161,16 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
     this.controlEvents?.unsubscribe();
     this.controlEvents = null;
     this.boundControl = control;
-    if (control) {
+    const signalBased = control !== null && isSignalControl(control);
+    this.signalControl.set(signalBased ? control : null);
+    if (control && !signalBased) {
       this.syncFromControl(control);
       this.controlEvents = control.events.subscribe(() => this.syncFromControl(control));
     }
+  }
+
+  private currentRules(): readonly unknown[] {
+    return [this.required(), this.validationDependencies()].flat(Infinity);
   }
 
   /** The form control bound on the host, if any. */
@@ -177,8 +202,8 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
   protected abstract computeErrors(): ValidationErrors | null;
 
   /**
-   * Reads every signal that influences {@link computeErrors}; the framework re-validates when
-   * any of them change.
+   * Returns the rule inputs (and parse state) that influence {@link computeErrors}, as an array; the
+   * form re-validates when any of them changes. Leave out the value: the form validates that itself.
    */
   protected abstract validationDependencies(): unknown;
 
@@ -205,8 +230,15 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
 
   // ----------------------------------------------------------------- Validator
 
-  validate(_control?: AbstractControl): ValidationErrors | null {
-    return this.computeErrors();
+  validate(control?: AbstractControl): ValidationErrors | null {
+    this.validatedRules = untracked(() => this.currentRules());
+    const errors = this.computeErrors();
+    if (errors?.['required'] && control && isSignalControl(control)) {
+      // With Signal Forms, `required` comes from the schema, which reports the error itself.
+      const { required: _, ...own } = errors;
+      return Object.keys(own).length ? own : null;
+    }
+    return errors;
   }
 
   registerOnValidatorChange(fn: () => void): void {
@@ -229,11 +261,7 @@ export abstract class MomentraFormControl<TDate, TValue> implements ControlValue
   }
 
   /** Errors that are currently relevant for display (own rules only). */
-  protected readonly currentErrors = computed(() => {
-    this.validationDependencies();
-    this.required();
-    return this.computeErrors();
-  });
+  protected readonly currentErrors = computed(() => this.computeErrors());
 
   /**
    * Own errors plus those of other validators on the bound form control (`Validators.required`, …).

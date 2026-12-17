@@ -134,7 +134,13 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   readonly activeDateChange = output<TDate>();
 
   /** The date that owns keyboard focus; it also decides which page is displayed. */
-  protected readonly activeDate = linkedSignal<TDate>(() => this.value() ?? this.initialDate() ?? this.adapter.today());
+  protected readonly activeDate = linkedSignal<TDate>(() => this.ownValue() ?? this.initialDate() ?? this.adapter.today());
+
+  /**
+   * The value, unless {@link selectedRange} replaces it: then the last picked day is not "the selected
+   * date", and must neither be styled as one nor pull the view back to its month.
+   */
+  private readonly ownValue = computed(() => (this.selectedRange() == null ? this.value() : null));
 
   protected readonly rules = computed<DateRules<TDate>>(() => {
     return { min: this.min(), max: this.max(), isDisabled: createDisabledPredicate(this.adapter, this.disabledDates()) };
@@ -147,7 +153,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     locale: this.effectiveLocale(),
     firstDayOfWeek: this.effectiveLocale().firstDayOfWeek,
     rules: this.rules(),
-    selected: this.value(),
+    selected: this.ownValue(),
     active: this.focusDate(),
     range: this.range(),
     fixedWeeks: this.fixedWeeks() ?? this.settings.config.fixedWeeks,
@@ -184,7 +190,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
   }
 
   protected override validationDependencies(): unknown {
-    return [this.value(), this.min(), this.max(), this.disabledDates()];
+    return [this.min(), this.max(), this.disabledDates()];
   }
 
   protected override computeErrors(): ValidationErrors | null {
@@ -224,6 +230,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     const lower = drillDownView(view);
     if (lower) {
       this.activeDate.set(this.drillTarget(view, cell.date));
+      this.activeDateChange.emit(this.activeDate());
       this.view.set(lower);
       this.focusAfterRender();
     }
@@ -235,6 +242,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     }
     const target = this.todayTarget();
     this.activeDate.set(target);
+    this.activeDateChange.emit(target);
     this.view.set(this.selectionView());
     this.select(target);
     this.focusAfterRender();
@@ -242,6 +250,7 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
 
   private select(date: TDate): void {
     this.value.set(date);
+    this.activeDate.set(date);
     this.notifyChange(writeDateValue(this.adapter, date, this.effectiveValueFormat()));
     this.markTouched();
     this.dateSelect.emit(date);

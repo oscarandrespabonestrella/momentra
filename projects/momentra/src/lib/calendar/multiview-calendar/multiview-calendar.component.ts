@@ -83,10 +83,29 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
   /** Emits the date that was just clicked. */
   readonly dateSelect = output<TDate>();
 
-  private readonly first = linkedSignal<TDate>(() =>
-    this.adapter.startOfMonth(this.value()[0] ?? this.initialDate() ?? this.adapter.today()),
-  );
-  protected readonly activeDate = linkedSignal<TDate>(() => this.value()[0] ?? this.initialDate() ?? this.adapter.today());
+  /**
+   * The day that owns keyboard focus; always in a visible month. A value written from outside moves it
+   * to its first date, unless it is already on one of them.
+   */
+  protected readonly activeDate = linkedSignal<{ value: readonly TDate[]; initial: TDate | null }, TDate>({
+    source: () => ({ value: this.value(), initial: this.initialDate() ?? null }),
+    computation: ({ value, initial }, previous) => {
+      const a = this.adapter;
+      if (value.length) {
+        return previous && value.some((d) => a.isSameDay(d, previous.value)) ? previous.value : value[0];
+      }
+      return previous && a.isSameDay(previous.source.initial, initial) ? previous.value : (initial ?? a.today());
+    },
+  });
+  /** The first month shown. It moves only when the active day would not be visible. */
+  private readonly first = linkedSignal<TDate, TDate>({
+    source: this.activeDate,
+    computation: (date, previous) => {
+      const views = this.views(); // read first: fewer months may hide the active day
+      const panel = previous ? this.panelOf(date, previous.value) : -1;
+      return previous && panel >= 0 && panel < views ? previous.value : this.adapter.startOfMonth(date);
+    },
+  });
   private readonly hovered = signal<TDate | null>(null);
 
   private readonly rules = computed<DateRules<TDate>>(() => ({
@@ -94,7 +113,11 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
     max: this.max(),
     isDisabled: createDisabledPredicate(this.adapter, this.disabledDates()),
   }));
-  private readonly focusDate = computed(() => clampToRules(this.adapter, this.activeDate(), this.rules()));
+  /** The active day kept within `min`/`max`, unless the months shown lie entirely outside them. */
+  private readonly focusDate = computed(() => {
+    const clamped = clampToRules(this.adapter, this.activeDate(), this.rules());
+    return this.isVisible(clamped, this.first()) ? clamped : this.activeDate();
+  });
 
   /**
    * While the end of a range is being picked with `allowDisabledInRange = false`: the first disabled
@@ -188,7 +211,7 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
     this.value.set(list.map((v) => this.adapter.deserialize(v)).filter((d): d is TDate => d != null));
   }
   protected override validationDependencies(): unknown {
-    return [this.value(), this.min(), this.max(), this.disabledDates(), this.mode(), this.allowDisabledInRange()];
+    return [this.min(), this.max(), this.disabledDates(), this.mode(), this.allowDisabledInRange()];
   }
   protected override computeErrors(): ValidationErrors | null {
     const value = this.value();
@@ -217,12 +240,33 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
 
   // ------------------------------------------------------------------ interaction
 
+  /** Offset of the month of `date` from the first month shown. */
+  private panelOf(date: TDate, first: TDate): number {
+    const a = this.adapter;
+    return (a.getYear(date) - a.getYear(first)) * 12 + a.getMonth(date) - a.getMonth(first);
+  }
+
+  private isVisible(date: TDate, first: TDate): boolean {
+    const panel = this.panelOf(date, first);
+    return panel >= 0 && panel < this.views();
+  }
+
+  /** Shows `first` as the first month, with `active` (which must be in view) as the focusable day. */
+  private show(first: TDate, active: TDate): void {
+    this.activeDate.set(active);
+    this.first.set(first); // after `activeDate`, which would otherwise re-anchor it
+  }
+
   protected shift(direction: 1 | -1): void {
-    this.first.set(this.adapter.addMonths(this.first(), direction));
+    const a = this.adapter;
+    const first = a.addMonths(this.first(), direction);
+    const active = this.focusDate();
+    this.show(first, this.isVisible(active, first) ? active : a.addMonths(active, direction));
   }
 
   protected goToday(): void {
-    this.first.set(this.adapter.startOfMonth(this.adapter.today()));
+    const today = this.adapter.today();
+    this.show(this.adapter.startOfMonth(today), today);
   }
 
   protected pick(cell: CalendarCell<TDate>): void {
@@ -249,8 +293,8 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
             : [date];
         break;
     }
-    this.activeDate.set(date);
     this.value.set(next);
+    this.activeDate.set(date); // after `value`, which would otherwise move it to the first date
     this.notifyChange(next);
     this.markTouched();
     this.dateSelect.emit(date);
@@ -274,14 +318,11 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
       }),
       this.rules(),
     );
-    this.activeDate.set(next);
     // Arrow keys cross from one grid into the next; page the months when focus leaves the shown ones.
-    const offset = (a.getYear(next) - a.getYear(this.first())) * 12 + a.getMonth(next) - a.getMonth(this.first());
-    if (offset < 0) {
-      this.first.set(a.startOfMonth(next));
-    } else if (offset >= this.views()) {
-      this.first.set(a.addMonths(a.startOfMonth(next), 1 - this.views()));
-    }
+    const first = this.first();
+    const panel = this.panelOf(next, first);
+    const month = a.startOfMonth(next);
+    this.show(panel < 0 ? month : panel >= this.views() ? a.addMonths(month, 1 - this.views()) : first, next);
     afterNextRender(
       () => this.host.nativeElement.querySelector<HTMLElement>('button.mtr-cell[tabindex="0"]')?.focus(),
       { injector: this.injector },

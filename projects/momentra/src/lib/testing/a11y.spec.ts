@@ -39,6 +39,7 @@ async function violations(root: Element): Promise<string[]> {
     <mtr-date-picker ariaLabel="Due date" [formControl]="date" />
     <mtr-time-picker ariaLabel="Start time" [formControl]="date" />
     <mtr-datetime-picker ariaLabelledby="l-date" [formControl]="date" />
+    <mtr-datetime-picker class="tabbed" ariaLabel="Tabbed" layout="tabs" [formControl]="date" />
     <mtr-date-range-picker ariaLabel="Stay" [formControl]="stay" />
     <mtr-date-range-picker ariaLabel="Trip" [formGroup]="trip" />
     <mtr-calendar [initialDate]="initial" showYearNavigation />
@@ -94,6 +95,16 @@ describe('accessibility (axe-core)', () => {
     await press(fixture, document.activeElement!, 'Escape');
     await clickEl(fixture, el.querySelector('mtr-date-range-picker .mtr-toggle'));
     expect(overlay().querySelector('[role="dialog"]')).not.toBeNull();
+    expect(await violations(overlay())).toEqual([]);
+  });
+
+  it('has no violations in either tab of the tabbed date-time popup', async () => {
+    const fixture = await createHost(Host);
+    const el = fixture.nativeElement as HTMLElement;
+    await clickEl(fixture, el.querySelector('.tabbed .mtr-toggle'));
+    expect(await violations(overlay())).toEqual([]);
+    await clickEl(fixture, overlay().querySelectorAll('[role=tab]')[1]);
+    expect(overlay().querySelector('[role=listbox]')).not.toBeNull();
     expect(await violations(overlay())).toEqual([]);
   });
 

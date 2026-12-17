@@ -332,17 +332,10 @@ export abstract class DateAdapter<TDate> {
     const last = this.startOfDay(this.getLastDayOfMonth(date));
     const spanDays = this.differenceInDays(last, first) + 1;
     const weekCount = fixedWeeks ? 6 : Math.ceil(spanDays / 7);
-    const weeks: TDate[][] = [];
-    let cursor = first;
-    for (let w = 0; w < weekCount; w++) {
-      const week: TDate[] = [];
-      for (let d = 0; d < 7; d++) {
-        week.push(cursor);
-        cursor = this.addDays(cursor, 1);
-      }
-      weeks.push(week);
-    }
-    return weeks;
+    // Count every day from the first one and take its start: where the clock changes at midnight a day
+    // starts at 01:00, and stepping from day to day would carry that hour into the following days.
+    const dayAt = (offset: number) => this.startOfDay(this.addDays(first, offset));
+    return Array.from({ length: weekCount }, (_, w) => Array.from({ length: 7 }, (_, d) => dayAt(w * 7 + d)));
   }
 
   // ---------------------------------------------------------------- derived: time

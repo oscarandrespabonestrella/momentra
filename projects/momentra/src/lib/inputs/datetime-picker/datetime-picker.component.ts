@@ -3,12 +3,17 @@ import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   TemplateRef,
+  afterNextRender,
   booleanAttribute,
   computed,
+  inject,
   input,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { InfiniteCalendarComponent } from '../../calendar/infinite-calendar/infinite-calendar.component';
@@ -78,17 +83,25 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
 
   /**
    * `'split'`: calendar and time lists side by side. `'tabs'`: a Date tab and a Time tab with Cancel / Set
-   * buttons (narrow popup; picking a date switches to the Time tab).
+   * buttons (narrow popup; picking a date switches to the Time tab). Closing the popup any other way
+   * than with Set (Escape, a click outside) discards what was picked in it, like Cancel.
    */
   readonly layout = input<'split' | 'tabs'>('split');
 
   protected readonly tab = signal<'date' | 'time'>('date');
-  /** Tabs layout: the value to restore on Cancel, and whether a time was chosen since opening. */
+  /** Tabs layout: the value to restore unless *Set* is pressed. */
   private previous: TDate | null = null;
+  /** Tabs layout: the value the popup set last, waiting for *Set* (`null`: nothing to discard). */
+  private unconfirmed: TDate | null = null;
+  /** Tabs layout: whether a time was chosen since opening. */
   protected readonly timeChosen = signal(false);
   protected readonly canSet = computed(() => this.value() != null && this.timeChosen());
 
   private readonly calendar = viewChild(CalendarComponent);
+  private readonly infiniteCalendar = viewChild(InfiniteCalendarComponent);
+  private readonly timeSelector = viewChild(MtrTimeSelector);
+  private readonly tabElements = viewChildren<ElementRef<HTMLElement>>('tabButton');
+  private readonly injector = inject(Injector);
 
   protected override readonly localeOverrides = computed<LocaleOverrides>(() => ({
     dateFormat: this.dateFormat(),
@@ -183,34 +196,72 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
   }
 
   protected override onAttach(): void {
-    this.previous = this.value();
-    this.timeChosen.set(this.previous != null);
+    this.unconfirmed = null;
+    this.timeChosen.set(this.value() != null);
     this.tab.set('date');
     super.onAttach();
   }
 
   protected override focusPopup(): void {
-    this.calendar()?.focusActiveCell();
+    if (this.layout() === 'split') {
+      this.calendar()?.focusActiveCell();
+    } else if (this.tab() === 'date') {
+      this.infiniteCalendar()?.focusActiveCell();
+    } else {
+      this.timeSelector()?.focusFirst();
+    }
+  }
+
+  /** Arrow keys, `Home` and `End` select a tab and move focus to it. With two tabs, both arrows switch. */
+  protected onTabKeydown(event: KeyboardEvent): void {
+    const other = this.tab() === 'date' ? 'time' : 'date';
+    const next = { ArrowLeft: other, ArrowRight: other, Home: 'date', End: 'time' }[event.key] as 'date' | 'time' | undefined;
+    if (next && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      this.tab.set(next);
+      this.tabElements()[next === 'date' ? 0 : 1]?.nativeElement.focus();
+    }
+  }
+
+  /** Sets a value picked in the popup. In the tabs layout it stays discardable until *Set*. */
+  private setFromPopup(date: TDate): void {
+    if (this.layout() === 'tabs') {
+      if (this.unconfirmed === null || !this.adapter.isEqual(this.value(), this.unconfirmed)) {
+        this.previous = this.value(); // the last value that did not come from the popup
+      }
+      this.unconfirmed = date;
+    }
+    this.setFromUi(date);
+  }
+
+  protected override afterPopupClose(): void {
+    // A value typed or written since the last pick is not the popup's to discard.
+    if (this.unconfirmed !== null && this.adapter.isEqual(this.value(), this.unconfirmed)) {
+      this.setFromUi(this.previous);
+    }
+    this.unconfirmed = null;
+    super.afterPopupClose();
   }
 
   protected onCalendarSelect(day: TDate): void {
     const current = this.value();
     const next = current && this.adapter.isValid(current) ? this.adapter.combine(day, current) : day;
-    this.setFromUi(this.clampToBounds(next));
+    this.setFromPopup(this.clampToBounds(next));
     this.markTouched();
     if (this.layout() === 'tabs') {
       this.tab.set('time');
+      // The picked cell is gone with its tab: continue in the time lists.
+      afterNextRender(() => this.focusPopup(), { injector: this.injector });
     }
   }
 
   protected cancel(): void {
-    this.setFromUi(this.previous);
     this.closePopup(true);
   }
 
   protected onTimeChange(date: TDate): void {
     this.timeChosen.set(true);
-    this.setFromUi(this.clampToBounds(date));
+    this.setFromPopup(this.clampToBounds(date));
   }
 
   /** Sets the current date and time, snapped to the configured steps and limits. */
@@ -228,6 +279,7 @@ export class DateTimePickerComponent<TDate = Date> extends MomentraPopupControl<
   }
 
   protected done(): void {
+    this.unconfirmed = null;
     this.closePopup(true);
   }
 }
