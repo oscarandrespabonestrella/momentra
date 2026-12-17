@@ -24,11 +24,15 @@ settings.locale.set('fr-FR'); // e.g. from a language menu
 
 Formats and the first day of the week can be switched the same way (see [Overriding formats and week start](#overriding-formats-and-week-start)). Per-component inputs still win.
 
-A locale code is resolved in this order: locales registered with `provideMomentra({ locales })` → built-in `en-US` and `es-ES` → derived from `Intl` for any other tag.
+A locale code is resolved in this order: locales registered with `provideMomentra({ locales })` → built-in `en-US` and `es-ES` → derived from `Intl` for any other tag. An underscore is read as a hyphen (`en_US` is `en-US`). An empty code counts as not set, and a code that is not a valid tag falls back to English with a warning in dev mode.
 
 ### What `Intl`-derived locales provide
 
 `createLocale('de-DE')` builds, from the platform's `Intl` implementation: month names (long/short), weekday names (long/short/narrow), the meridiem labels, the first day of the week, a numeric **date pattern** (`dd.MM.yyyy`), whether the locale uses a 12- or 24-hour clock (`HH:mm` / `hh:mm a`), and the **word order of long dates and calendar titles** (`longDateFormat` / `monthYearFormat`, e.g. `EEEE, d. MMMM yyyy` in German, `yyyy年M月` in Japanese), so screen-reader day labels and headings read naturally.
+
+Month names are always those of the Gregorian calendar, which is the one the components show, also in languages whose region uses another calendar (Persian, Pashto, Central Kurdish).
+
+Weekday column headers are the first two letters of the short names. Where those are not seven different texts, the first three letters are used (Portuguese: `seg`, `ter`, `qua`), then the narrow names (Arabic, Hebrew, Vietnamese), then the full short names.
 
 ### Bundled UI strings
 
@@ -127,7 +131,10 @@ Parsing is **pattern-based and locale-aware**: month/weekday names are matched c
 1. the display format (`format`, else the locale's pattern), so ambiguous text such as `01/02/2026` always keeps its meaning;
 2. the extra `parseFormats` (component input, else the global `provideMomentra({ parseFormats })`), e.g. `['d MMM yyyy', 'yyyyMMdd']`;
 3. ISO 8601 shaped like the field: `yyyy-MM-dd` for dates (and `yyyy-MM` for month fields), `HH:mm[:ss]` for times, `yyyy-MM-ddTHH:mm[:ss]` / `yyyy-MM-dd HH:mm[:ss]` / `yyyy-MM-dd` for date-times;
-4. the display format with every character of `dateSeparators` treated as the same date separator. The default is `/.-`, so `28.11.2026` reads as `28/11/2026`; `provideMomentra({ dateSeparators: '/.-,' })` also accepts `28,11,2026`.
+4. the display format with every character of `dateSeparators` treated as the same date separator. The default is `/.-`, so `28.11.2026` reads as `28/11/2026`; `provideMomentra({ dateSeparators: '/.-,' })` also accepts `28,11,2026`;
+5. the same, with the spaces around the separators and any text after the date left out. The Czech pattern `dd. MM. yyyy` also reads `28.11.2026`, and the Bulgarian `dd.MM.yyyy г.` reads it without the `г.`.
+
+AM and PM may be typed without the spaces and dots of the locale's label: where it is `p. m.`, `pm` and `p.m.` work too.
 
 A two-digit year (`yy`) below `twoDigitYearPivot` (default `70`) falls in the 2000s, the rest in the 1900s: `69` is 2069, `70` is 1970.
 

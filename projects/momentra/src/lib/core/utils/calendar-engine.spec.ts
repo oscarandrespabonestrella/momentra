@@ -1,5 +1,5 @@
 import { NativeDateAdapter } from '../adapters/native-date-adapter';
-import { EN_US_LOCALE } from '../../localization/locale';
+import { EN_US_LOCALE, createLocale } from '../../localization/locale';
 import {
   buildDayView,
   buildDecadeView,
@@ -37,6 +37,22 @@ describe('calendar engine', () => {
       expect(vm.weekdays[0].long).toBe('Monday');
       expect(vm.rows[0][0].outside).toBe(true); // 26 October
       expect(vm.rows[0][0].date).toEqual(d(2026, 9, 26));
+    });
+
+    it('keeps the seven weekday headers distinct in every language', () => {
+      const headers = (code: string) => buildDayView(ctx({ locale: createLocale(code) }), d(2026, 10, 15)).weekdays.map((w) => w.short);
+      for (const code of ['en-US', 'es-ES', 'fr-FR', 'de-DE', 'it-IT', 'pt-BR', 'pt-PT', 'ar-EG', 'he-IL', 'vi-VN', 'hu-HU', 'id-ID', 'sw-KE', 'az-AZ', 'ur-PK', 'ja-JP']) {
+        expect(new Set(headers(code)).size, `${code}: ${headers(code).join(' ')}`).toBe(7);
+      }
+      expect(headers('es-ES').join(' ')).toBe('do lu ma mi ju vi sá'); // two letters are still enough here
+      expect(headers('pt-BR').join(' ')).toBe('dom seg ter qua qui sex sáb');
+      expect(headers('ar-EG').every((h) => h.length === 1)).toBe(true); // the narrow names
+    });
+
+    it('shows the short names when neither a cut nor the narrow names tell the days apart', () => {
+      const weekdayNamesShort = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'];
+      const locale = { ...EN_US_LOCALE, weekdayNamesShort };
+      expect(buildDayView(ctx({ locale }), d(2026, 10, 15)).weekdays.map((w) => w.short)).toEqual(weekdayNamesShort);
     });
 
     it('marks selected and today cells', () => {

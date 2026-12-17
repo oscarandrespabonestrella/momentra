@@ -4,14 +4,34 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
-Fixes for the defects found in a full audit before 1.0. Three of them can be visible to apps:
+Fixes for the defects found in a full audit before 1.0. These can be visible to apps:
 
 - Controls no longer emit `valueChanges` when they are created, nor a second time after each change.
 - With the default adapter, strings that are not ISO 8601 (`'May 5, 2026'`, `'hello 5'`) are read as `null` instead of whatever `Date.parse` makes of them. Parse such text yourself and pass a `Date`.
 - In `mtr-datetime-picker` with `layout="tabs"`, only *Set* keeps what was picked in the popup. Closing it any other way restores the previous value.
+- **Type check:** `MomentraValidators.minDate`, `maxDate`, `disabledDates`, `minTime`, `maxTime` and `dateRange` no longer compile when the bound is not a date of the adapter. Pass a `Date` instead of `'2030-01-01'`, and pass the adapter when you use Luxon dates or any other non-`Date` type. Nothing changes at run time.
+- Weekday headers use three letters or the locale's narrow names in languages where two letters are ambiguous. Portuguese shows `seg`, `ter`, `qua` instead of `se`, `te`, `qu`. English, Spanish, French, German and Italian are unchanged.
+- The default month and year patterns of some languages, such as Korean and Hungarian, no longer end in a space (`yyyy. MM.`).
+- A range with `allowDisabledInRange: false` that spans more than ten years can now report `mtrRangeIncludesDisabled` where it was accepted before.
+- A locale code that is not valid (`'english!'`) no longer throws: English is used and dev mode logs a warning. An empty code counts as not set, and `'en_US'` means `en-US`.
+- A picker's own `firstDayOfWeek` now applies in its popup, also where a global value hid it before.
 
 ### Fixed
 
+- **Validators check the type of their bound.** `minDate('2030-01-01')` compiled and then accepted every date. See the note above.
+- **Readable weekday headers.** Names were always cut to two letters, which gave `ال` seven times in Arabic, `יו` six times in Hebrew, `Th` six times in Vietnamese, and `se` and `qu` twice in Portuguese. Every locale now shows seven different headers.
+- **Korean and Hungarian month and year fields accept their own text.** `2026. 11.` did not parse back, so the field became invalid on blur.
+- **Month names match the Gregorian year in Persian, Pashto and Central Kurdish.** November 2026 was titled `آبان 2026`, a month of the Persian calendar.
+- **`28.11.2026` is accepted where the locale's pattern has spaces or a final mark**: Czech, Slovak, Slovenian, Croatian, Bosnian, Serbian, Bulgarian, Macedonian, Korean and Hungarian. Spaces around the separators and the text after the date are now optional when typing.
+- **AM/PM can be typed without exact spaces and dots.** `p. m.` in Colombia, Argentina, Peru and Venezuela needed a narrow no-break space; `pm`, `p.m.` and `p. m.` are now all accepted. This also applies to the exported `parseParts()`.
+- **`allowDisabledInRange: false` checks the whole range**, in the validators, the range picker and `mtr-multiview-calendar`. Disabled days more than 3,660 days after the start were missed. `disabledDates` functions now always receive the start of the day in this check, also after a clock change at midnight (Santiago).
+- **`valueFormat="utc-date"` reads numeric timestamps by their UTC day**, like `Date` values. West of UTC they showed the previous day.
+- **Locale codes that are malformed, empty or written with an underscore no longer raise `RangeError`.**
+- **`firstDayOfWeek` on a picker applies to its popup** when `provideMomentra()` or `MomentraSettings` also sets one. The global value won.
+- **A value written from outside clears a typing error.** After unparsable text, a date set through `[(value)]` was displayed but the field stayed invalid. Fixed in the text fields and in each end of the range picker.
+- **Stepping back over the spring clock change works.** Where 02:00 to 02:59 does not exist, `↓` on the hour or minute at 03:00 left the time at 03:00. It now continues before the gap (01:00, or 01:59 for a minute).
+- **Popups follow their field when a container scrolls.** Inside a dialog body or a side panel with its own scrollbar, an open popup stayed where the field had been. `cdkScrollable` is no longer needed for this.
+- **`hourFormat="24"` and a bare `showSeconds` compile** on `mtr-time-picker`, `mtr-datetime-picker` and `mtr-datetime-input`, as the documentation shows.
 - **Signal Forms.** `[formField]` on any Momentra control crashed with "Cannot read properties of undefined (reading 'subscribe')". Value, touched, errors and `reset()` now work, and a schema's `required` is reported once.
 - **One `valueChanges` per change.** Every change was emitted twice, once more at creation, and even after `setValue(value, { emitEvent: false })`; a subscriber that wrote a normalised value back looped forever. The form now re-validates only when a rule (`min`, `disabledDates`, …) or unparsable text changes. `allowDisabledInRange` on the range picker is now one of those rules.
 - **The two months of the range popup stay consecutive.** Paging after picking a start showed, for example, November and January, and choosing another month in the left header left the right one behind. The end of a previous range also no longer keeps its selected style. `activeDateChange` on `mtr-calendar` now also emits when a month, year or *Today* is chosen.

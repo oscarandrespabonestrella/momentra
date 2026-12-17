@@ -227,7 +227,7 @@ export class MultiviewCalendarComponent<TDate = Date> extends MomentraFormContro
     const isDisabled = this.rules().isDisabled;
     const [start, end] = value;
     if (this.mode() === 'range' && !this.allowDisabledInRange() && isDisabled && start && end) {
-      const date = firstDisabledAfter(this.adapter, start, isDisabled, { until: end });
+      const date = firstDisabledAfter(this.adapter, start, isDisabled, { until: end, maxDays: Infinity });
       if (date) {
         return { mtrRangeIncludesDisabled: { start, end, date } };
       }

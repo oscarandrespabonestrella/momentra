@@ -48,10 +48,11 @@ export function writeDateValue<TDate>(adapter: DateAdapter<TDate>, date: TDate |
   }
 }
 
-/** A `Date` (or an ISO date-time string) as an instant; a date without a time, or other text, is not an instant. */
+/** A `Date`, a timestamp or an ISO date-time string as an instant; a date without a time, or other text, is not an instant. */
 function utcInstant(value: unknown): Date | null {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
+  if (value instanceof Date || typeof value === 'number') {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
   }
   if (typeof value === 'string') {
     const text = value.trim();

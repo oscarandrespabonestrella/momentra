@@ -158,6 +158,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
   readonly closed = output<void>();
 
   protected readonly shell = viewChild.required(MtrFieldShell);
+  private readonly overlay = viewChild(CdkConnectedOverlay);
   private readonly calendar = viewChild(CalendarComponent);
   private readonly calendars = viewChildren(CalendarComponent);
   private readonly calendarElements = viewChildren(CalendarComponent, { read: ElementRef });
@@ -186,6 +187,7 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     },
     restoreFocus: () => (this.activeEdge === 'end' ? this.focusEnd() : this.focusStart()),
     focusPopup: () => this.calendar()?.focusActiveCell(),
+    reposition: () => this.overlay()?.overlayRef?.updatePosition(),
   });
   /** The popup's actual state. */
   protected readonly isOpen = this.popup.isOpen;
@@ -349,10 +351,14 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     super();
     inject(DestroyRef).onDestroy(() => this.unbindGroup());
     effect(() => {
-      this.value();
+      const { start, end } = this.value();
       this.pattern();
       this.effectiveLocale();
-      untracked(() => this.syncText());
+      untracked(() => {
+        this.dropFailedText('start', start);
+        this.dropFailedText('end', end);
+        this.syncText();
+      });
     });
     // Find `<label for>` elements of the start input; give them ids so `aria-labelledby` can reference them.
     afterRenderEffect(() => {
@@ -494,6 +500,22 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
 
   private formatDay(date: TDate | null): string {
     return date !== null && this.adapter.isValid(date) ? this.adapter.format(date, this.pattern(), this.effectiveLocale()) : '';
+  }
+
+  /**
+   * Unparsable text always leaves its end empty, so a date there was written from outside
+   * (`[(value)]`): it replaces the text and its error, like a value written by the form.
+   */
+  private dropFailedText(edge: Edge, date: TDate | null): void {
+    const failed = edge === 'start' ? this.startFailed : this.endFailed;
+    if (date === null || !failed()) {
+      return;
+    }
+    failed.set(false);
+    if (this.typing === edge) {
+      this.typing = null;
+      this.pending = null;
+    }
   }
 
   private syncText(): void {

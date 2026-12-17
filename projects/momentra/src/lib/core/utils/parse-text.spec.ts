@@ -1,5 +1,5 @@
 import { NativeDateAdapter } from '../adapters/native-date-adapter';
-import { EN_US_LOCALE, ES_ES_LOCALE } from '../../localization/locale';
+import { EN_US_LOCALE, ES_ES_LOCALE, createLocale } from '../../localization/locale';
 import { canTypeMoreDigits, isoPatternsFor, normalizeSeparators, parseWithFallbacks } from './parse-text';
 
 const adapter = new NativeDateAdapter();
@@ -58,6 +58,80 @@ describe('parseWithFallbacks', () => {
     const opts = { separators: '/.-,', twoDigitYearPivot: 50 };
     expect(ymd(parseWithFallbacks(adapter, '28,11,2026', 'dd/MM/yyyy', ES_ES_LOCALE, opts))).toEqual([2026, 11, 28]);
     expect(ymd(parseWithFallbacks(adapter, '28-11-60', 'dd/MM/yy', ES_ES_LOCALE, opts))).toEqual([1960, 11, 28]);
+  });
+});
+
+describe('dates typed without the locale’s spaces and suffix', () => {
+  // cs `dd. MM. yyyy`, hr `dd. MM. yyyy.`, sr `dd.MM.yyyy.`, bg `dd.MM.yyyy г.`
+  it.each(['cs-CZ', 'sk-SK', 'sl-SI', 'hr-HR', 'bs-BA', 'sr-RS', 'bg-BG', 'mk-MK'])('%s accepts 28.11.2026', (code) => {
+    const locale = createLocale(code);
+    const parse = (text: string, pattern = locale.dateFormat) => parseWithFallbacks(adapter, text, pattern, locale);
+    const shown = adapter.format(new Date(2026, 10, 28), locale.dateFormat, locale);
+    for (const text of [shown, '28.11.2026', '28. 11. 2026', '28-11-2026', '28/11/2026']) {
+      expect(ymd(parse(text)), text).toEqual([2026, 11, 28]);
+    }
+    expect(ymd(parse('8.1.2026'))).toEqual([2026, 1, 8]);
+    for (const text of ['28.11.2026 10:30', '28. 11. 2026 10:30']) {
+      expect(ymdhm(parse(text, locale.dateTimeFormat)), text).toEqual([2026, 11, 28, 10, 30]);
+    }
+    expect(parse('28.11.202')).toBeNull();
+    expect(parse('31.02.2026')).toBeNull();
+    expect(parse('28112026')).toBeNull();
+  });
+
+  it('accepts the Korean and Hungarian order without spaces or the last dot', () => {
+    const ko = createLocale('ko-KR');
+    for (const text of ['2026.11.28', '2026. 11. 28', '2026.11.28.']) {
+      expect(ymd(parseWithFallbacks(adapter, text, ko.dateFormat, ko)), text).toEqual([2026, 11, 28]);
+    }
+  });
+
+  it('accepts a month or year field without the last dot', () => {
+    const ko = createLocale('ko-KR');
+    const base = new Date(2026, 0, 1);
+    expect(ymd(parseWithFallbacks(adapter, '2026.11', 'yyyy. MM.', ko, { base }))).toEqual([2026, 11, 1]);
+    expect(ymd(parseWithFallbacks(adapter, '2026', 'yyyy.', ko, { base }))).toEqual([2026, 1, 1]);
+  });
+
+  it('needs no interchangeable separators for the pattern’s own one', () => {
+    const cs = createLocale('cs-CZ');
+    expect(ymd(parseWithFallbacks(adapter, '28.11.2026', cs.dateFormat, cs, { separators: '' }))).toEqual([2026, 11, 28]);
+    expect(parseWithFallbacks(adapter, '28-11-2026', cs.dateFormat, cs, { separators: '' })).toBeNull();
+  });
+
+  it('keeps the space that separates the fields of other patterns', () => {
+    expect(parseWithFallbacks(adapter, '28nov2026', 'd MMM yyyy', ES_ES_LOCALE)).toBeNull();
+    expect(parseWithFallbacks(adapter, '28/11/202610:30', 'dd/MM/yyyy HH:mm', ES_ES_LOCALE)).toBeNull();
+  });
+});
+
+describe('AM/PM typed the way keyboards allow', () => {
+  const base = new Date(2026, 10, 28);
+
+  it.each(['es-CO', 'es-AR', 'es-PE', 'es-VE', 'es-MX'])('%s', (code) => {
+    const locale = createLocale(code);
+    const parse = (text: string) => ymdhm(parseWithFallbacks(adapter, text, 'hh:mm a', locale, { base }));
+    for (const marker of ['p. m.', 'p.\u00a0m.', 'p.\u202fm.', 'p.m.', 'p.m', 'p m', 'pm', 'PM', 'P. M.']) {
+      expect(parse(`03:05 ${marker}`), marker).toEqual([2026, 11, 28, 15, 5]);
+    }
+    expect(parse('03:05 a. m.')).toEqual([2026, 11, 28, 3, 5]);
+    expect(parse('03:05 am')).toEqual([2026, 11, 28, 3, 5]);
+    expect(parse('03:05 p')).toBeNull();
+    expect(parse('03:05 x. m.')).toBeNull();
+    expect(parse('03:05')).toEqual([2026, 11, 28, 3, 5]); // ISO time
+  });
+
+  it('works after a date, also with another separator', () => {
+    const co = createLocale('es-CO');
+    for (const text of ['28/11/2026 03:05 p. m.', '28-11-2026 03:05 p. m.', '28.11.2026 3:05 pm']) {
+      expect(ymdhm(parseWithFallbacks(adapter, text, co.dateTimeFormat, co)), text).toEqual([2026, 11, 28, 15, 5]);
+    }
+  });
+
+  it('works in English too', () => {
+    for (const text of ['3:05 pm', '3:05 p.m.', '3:05 PM']) {
+      expect(ymdhm(parseWithFallbacks(adapter, text, 'hh:mm a', EN_US_LOCALE, { base })), text).toEqual([2026, 11, 28, 15, 5]);
+    }
   });
 });
 

@@ -134,8 +134,9 @@ export function validateTime<TDate>(
 
 /**
  * The first day after `from` (start of day) for which `isDisabled` returns `true`, scanning day by
- * day. Stops before `until` (exclusive) when given, and after `maxDays` days (default 3660, about
- * ten years) so open-ended scans stay bounded. Returns `null` when none is found.
+ * day. Stops before `until` (exclusive) when given, and after `maxDays` days: by default 3660, about
+ * ten years, so a calendar looking ahead stays fast. Pass `Infinity` with `until` to check a whole range.
+ * Returns `null` when none is found.
  */
 export function firstDisabledAfter<TDate>(
   adapter: DateAdapter<TDate>,
@@ -147,7 +148,8 @@ export function firstDisabledAfter<TDate>(
   const maxDays = options.maxDays ?? 3660;
   let day = adapter.startOfDay(from);
   for (let i = 0; i < maxDays; i++) {
-    day = adapter.addDays(day, 1);
+    // Back to the start of the day: where clocks change at midnight, `addDays` would stay at 01:00 from then on.
+    day = adapter.startOfDay(adapter.addDays(day, 1));
     if (until && adapter.compare(day, until) >= 0) {
       return null;
     }
@@ -182,17 +184,20 @@ export function validateRange<TDate>(
   if (adapter.compare(adapter.startOfDay(end), adapter.startOfDay(start)) < 0) {
     return { mtrRangeOrder: { start, end } };
   }
+  const length = rangeLengthInDays(adapter, start, end);
+  const tooLong = rules.maxLength != null && length > rules.maxLength;
   if (rules.allowDisabledInRange === false && rules.isDisabled) {
-    const date = firstDisabledAfter(adapter, start, rules.isDisabled, { until: end });
+    // A range that is too long is invalid anyway: no need to check thousands of years for a mistyped one.
+    const maxDays = tooLong ? undefined : Infinity;
+    const date = firstDisabledAfter(adapter, start, rules.isDisabled, { until: end, maxDays });
     if (date) {
       return { mtrRangeIncludesDisabled: { start, end, date } };
     }
   }
-  const length = rangeLengthInDays(adapter, start, end);
   if (rules.minLength != null && length < rules.minLength) {
     return { mtrMinRangeLength: { min: rules.minLength, actual: length } };
   }
-  if (rules.maxLength != null && length > rules.maxLength) {
+  if (tooLong) {
     return { mtrMaxRangeLength: { max: rules.maxLength, actual: length } };
   }
   return null;

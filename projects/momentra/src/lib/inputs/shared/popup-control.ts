@@ -1,3 +1,4 @@
+import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import { Directive, Injector, afterNextRender, booleanAttribute, computed, inject, input, model, output, viewChild } from '@angular/core';
 import { MomentraTextControl } from './text-control';
 import { MtrFieldShell } from './field-shell.component';
@@ -44,6 +45,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
   readonly closed = output<void>();
 
   protected readonly shell = viewChild.required(MtrFieldShell);
+  private readonly overlay = viewChild(CdkConnectedOverlay);
   private readonly popupInjector = inject(Injector);
   protected readonly popupId = `${this.uid}-popup`;
 
@@ -60,6 +62,7 @@ export abstract class MomentraPopupControl<TDate> extends MomentraTextControl<TD
     afterClose: () => this.afterPopupClose(),
     restoreFocus: () => this.focusInput(),
     focusPopup: () => this.focusPopup(),
+    reposition: () => this.overlay()?.overlayRef?.updatePosition(),
   });
 
   /** The popup's actual state. */

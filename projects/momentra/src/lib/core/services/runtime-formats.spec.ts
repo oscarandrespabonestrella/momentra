@@ -4,7 +4,9 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CalendarComponent } from '../../calendar/calendar/calendar.component';
 import { DateInputComponent } from '../../inputs/date-input/date-input.component';
 import { DateTimeInputComponent } from '../../inputs/datetime-input/datetime-input.component';
+import { DatePickerComponent } from '../../inputs/date-picker/date-picker.component';
 import { DateTimePickerComponent } from '../../inputs/datetime-picker/datetime-picker.component';
+import { DateRangePickerComponent } from '../../ranges/date-range-picker/date-range-picker.component';
 import { provideMomentra } from '../config/momentra-config';
 import { clickEl, createHost, overlay, settle } from '../../testing/test-helpers';
 import { MomentraSettings } from './momentra-settings';
@@ -40,6 +42,18 @@ class Host {
 class PickerHost {
   at = new FormControl<Date | null>(new Date(2026, 10, 28, 14, 5));
 }
+
+@Component({
+  imports: [DatePickerComponent, DateTimePickerComponent, DateRangePickerComponent],
+  template: `
+    <mtr-date-picker id="date" [firstDayOfWeek]="1" />
+    <mtr-datetime-picker id="split" [firstDayOfWeek]="1" />
+    <mtr-datetime-picker id="tabs" layout="tabs" [firstDayOfWeek]="1" />
+    <mtr-date-range-picker id="range" [firstDayOfWeek]="1" />
+    <mtr-date-picker id="inherits" />
+  `,
+})
+class FirstDayHost {}
 
 const firstWeekday = (el: HTMLElement, id: string) => el.querySelector(`#${id} .mtr-weekday`)!.getAttribute('abbr');
 const field = (el: HTMLElement, id: string) => el.querySelector<HTMLInputElement>(`#${id} input`)!;
@@ -87,6 +101,21 @@ describe('runtime global formats and first day of the week', () => {
     expect(firstWeekday(el, 'pinned')).toBe('Monday'); // an explicit firstDayOfWeek input wins
     expect(field(el, 'due').value).toBe('11/28/2026');
     expect(field(el, 'at').value).toBe('11/28/2026 02:05 PM');
+  });
+
+  it('shows the picker’s own first day in its popup, not the global one', async () => {
+    TestBed.configureTestingModule({ providers: [provideMomentra({ firstDayOfWeek: 6 })] });
+    const fixture = await createHost(FirstDayHost);
+    const el = fixture.nativeElement as HTMLElement;
+    const shown: Record<string, string[]> = {};
+    for (const id of ['date', 'split', 'tabs', 'range', 'inherits']) {
+      const toggle = el.querySelector(`#${id} .mtr-toggle`);
+      await clickEl(fixture, toggle);
+      const calendars = overlay().querySelectorAll('mtr-calendar, mtr-infinite-calendar');
+      shown[id] = Array.from(calendars, (c) => c.querySelector('.mtr-weekday')!.textContent!.trim());
+      await clickEl(fixture, toggle);
+    }
+    expect(shown).toEqual({ date: ['Mo'], split: ['Mo'], tabs: ['Mo'], range: ['Mo', 'Mo'], inherits: ['Sa'] });
   });
 
   it('seeds the signals from provideMomentra', async () => {

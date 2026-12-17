@@ -1,11 +1,11 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay } from '@angular/cdk/overlay';
-import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, viewChild } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
+import { shiftTime } from '../../core/utils/shift-time';
 import {
   clampTime,
-  fromSeconds,
   normalizeStep,
   resolveTimePattern,
   snapToSteps,
@@ -14,6 +14,7 @@ import { validateTime } from '../../core/validators/validation';
 import { patternHasSeconds, patternUses12Hours } from '../../formatting/format-pattern';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import { MtrFieldShell } from '../shared/field-shell.component';
+import { hourFormatAttribute } from '../shared/hour-format';
 import { MomentraPopupControl } from '../shared/popup-control';
 import { MtrTimeSelector } from '../shared/time-selector.component';
 
@@ -44,9 +45,13 @@ export class TimePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
   /** Explicit time pattern, e.g. `'HH:mm'` or `'h:mm a'`. Overrides `hourFormat` and `showSeconds`. */
   readonly format = input<string | null | undefined>(undefined);
   /** `12` or `24`. Defaults to the locale's clock. */
-  readonly hourFormat = input<12 | 24 | null | undefined>(undefined);
+  readonly hourFormat = input<12 | 24 | undefined, 12 | 24 | '12' | '24' | null | undefined>(undefined, {
+    transform: hourFormatAttribute,
+  });
   /** Shows seconds. Defaults to whatever the pattern shows. */
-  readonly showSeconds = input<boolean | null | undefined>(undefined);
+  readonly showSeconds = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
   /** Interval between selectable hours, e.g. `2`. */
   readonly hourStep = input(1);
   /** Interval between selectable minutes, e.g. `15`. */
@@ -100,14 +105,12 @@ export class TimePickerComponent<TDate = Date> extends MomentraPopupControl<TDat
     return kind === 'hour24' || kind === 'hour12' ? steps.hour : kind === 'minute' ? steps.minute : kind === 'second' ? steps.second : 1;
   }
 
-  /** `ArrowUp`/`ArrowDown` step minutes (`Shift`: hours, `Ctrl`: seconds), wrapping within the day's bounds. */
+  /** `ArrowUp`/`ArrowDown` step minutes (`Shift`: hours, `Ctrl`: seconds), stopping at either end of the day. */
   protected override stepValue(direction: 1 | -1, event: KeyboardEvent): TDate {
     const base = this.value() ?? this.baseDate() ?? this.adapter.today();
     const steps = this.steps();
     const unit = event.shiftKey ? steps.hour * 3600 : event.ctrlKey || event.metaKey ? steps.second : steps.minute * 60;
-    const current = this.value() ? this.adapter.secondsOfDay(base) : 0;
-    const next = fromSeconds(Math.max(0, Math.min(86399, current + direction * unit)));
-    return this.adapter.withTime(base, next.hours, next.minutes, next.seconds);
+    return shiftTime(this.adapter, this.value() ? base : this.adapter.startOfDay(base), direction * unit, 'clamp');
   }
 
   protected override clampToBounds(date: TDate): TDate {

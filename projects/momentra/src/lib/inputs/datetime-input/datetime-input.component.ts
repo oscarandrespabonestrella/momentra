@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
 import type { ValidationErrors } from '@angular/forms';
 import { provideMomentraControl } from '../../core/forms/momentra-form-control';
 import type { LocaleOverrides } from '../../core/services/momentra-settings';
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
+import { shiftTime } from '../../core/utils/shift-time';
 import { globalDateTimePattern, normalizeStep, resolveTimePattern } from '../../core/utils/time-engine';
 import { validateDate } from '../../core/validators/validation';
 import { MtrThemeDirective } from '../../theming/theme.directive';
 import { MtrFieldShell } from '../shared/field-shell.component';
+import { hourFormatAttribute } from '../shared/hour-format';
 import { MomentraTextControl } from '../shared/text-control';
 
 /**
@@ -34,8 +36,12 @@ export class DateTimeInputComponent<TDate = Date> extends MomentraTextControl<TD
   readonly dateFormat = input<string | null | undefined>(undefined);
   readonly timeFormat = input<string | null | undefined>(undefined);
   /** `12` or `24`. Defaults to the time pattern's clock. */
-  readonly hourFormat = input<12 | 24 | null | undefined>(undefined);
-  readonly showSeconds = input<boolean | null | undefined>(undefined);
+  readonly hourFormat = input<12 | 24 | undefined, 12 | 24 | '12' | '24' | null | undefined>(undefined, {
+    transform: hourFormatAttribute,
+  });
+  readonly showSeconds = input<boolean | null | undefined, unknown>(undefined, {
+    transform: (v) => (v == null ? undefined : booleanAttribute(v)),
+  });
   readonly minuteStep = input(1);
   readonly hourStep = input(1);
   readonly disabledDates = input<DisabledDates<TDate> | null | undefined>(null);
@@ -82,9 +88,6 @@ export class DateTimeInputComponent<TDate = Date> extends MomentraTextControl<TD
     }
     const ctrl = event.ctrlKey || event.metaKey;
     const minutes = ctrl ? normalizeStep(this.hourStep(), 24) * 60 : normalizeStep(this.minuteStep(), 60);
-    const total = a.secondsOfDay(base) + direction * minutes * 60;
-    const dayShift = Math.floor(total / 86400);
-    const inDay = total - dayShift * 86400;
-    return a.withTime(a.addDays(base, dayShift), Math.floor(inDay / 3600), Math.floor((inDay % 3600) / 60), inDay % 60);
+    return shiftTime(a, base, direction * minutes * 60, 'carry');
   }
 }
