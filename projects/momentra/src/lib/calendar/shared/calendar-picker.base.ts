@@ -17,6 +17,7 @@ export const CALENDAR_PICKER_TEMPLATE = `
   [firstDayOfWeek]="firstDayOfWeek()"
   [theme]="effectiveTheme()"
   [ariaLabel]="ariaLabel()"
+  [ariaLabelledby]="ariaLabelledby()"
   [showToday]="showToday()"
   (dateSelect)="onSelect($event)"
 />`;

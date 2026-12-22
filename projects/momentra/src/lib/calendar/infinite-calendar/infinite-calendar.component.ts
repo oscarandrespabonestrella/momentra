@@ -293,17 +293,23 @@ export class InfiniteCalendarComponent<TDate = Date> extends MomentraFormControl
     return (a.getYear(to) - a.getYear(from)) * 12 + a.getMonth(to) - a.getMonth(from);
   }
 
+  /** Scrolls to a month. `smooth` glides there, unless the user asked their system for less motion. */
   private scrollToMonth(index: number, smooth: boolean): void {
     const el = this.scroller().nativeElement;
     const section = el.querySelector<HTMLElement>(`section[data-i="${index}"]`);
     if (section) {
       this.topMonth.set(index);
-      if (smooth && typeof el.scrollTo === 'function') {
+      if (smooth && typeof el.scrollTo === 'function' && !this.prefersReducedMotion()) {
         el.scrollTo({ top: section.offsetTop, behavior: 'smooth' });
       } else {
         el.scrollTop = section.offsetTop; // also works in jsdom, which has no `scrollTo` on elements
       }
     }
+  }
+
+  private prefersReducedMotion(): boolean {
+    const view = this.scroller().nativeElement.ownerDocument.defaultView;
+    return typeof view?.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   protected cellContext(cell: CalendarCell<TDate>): MtrCellContext<TDate> {

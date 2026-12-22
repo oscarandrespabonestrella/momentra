@@ -197,10 +197,17 @@ describe('CalendarComponent', () => {
 
       fixture.componentInstance.min.set(d(2026, 9, 1));
       fixture.detectChanges();
-      expect(prev.disabled).toBe(true);
+      expect(prev.getAttribute('aria-disabled')).toBe('true');
+      expect(next.getAttribute('aria-disabled')).toBeNull();
       fixture.componentInstance.max.set(d(2026, 9, 31));
       fixture.detectChanges();
-      expect(next.disabled).toBe(true);
+      expect(next.getAttribute('aria-disabled')).toBe('true');
+
+      // Still focusable, so the keyboard user who reached the limit keeps their place.
+      expect([prev.disabled, next.disabled]).toEqual([false, false]);
+      await click(fixture, prev);
+      await click(fixture, next);
+      expect(title(el)).toBe('October 2026');
     });
 
     it('drills up to months, years and decades and back down by picking', async () => {
@@ -333,7 +340,9 @@ describe('CalendarComponent', () => {
 
       fixture.componentInstance.min.set(d(2025, 0, 1));
       fixture.detectChanges();
-      expect(years()[0].disabled).toBe(true);
+      expect(years()[0].getAttribute('aria-disabled')).toBe('true');
+      await click(fixture, years()[0]);
+      expect(title(el)).toBe('November 2025');
 
       await click(fixture, el.querySelector<HTMLButtonElement>('.mtr-title')!);
       expect(years()).toEqual([]);

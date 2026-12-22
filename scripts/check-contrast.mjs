@@ -1,23 +1,33 @@
 #!/usr/bin/env node
 /**
- * Computes WCAG 2.x contrast ratios for the default light and dark palettes
- * (projects/momentra/src/lib/theming/_tokens.scss). Run: `npm run check:contrast`.
+ * Computes WCAG 2.x contrast ratios for the default light and dark palettes, read from
+ * projects/momentra/src/lib/theming/_tokens.scss. Run: `npm run check:contrast`.
  * Text needs >= 4.5:1 (AA); UI components and focus indicators need >= 3:1.
  */
-const light = {
-  primary: '#3b5bdb', primaryContrast: '#ffffff', primarySoft: '#e7ecff', surface: '#ffffff', surfaceAlt: '#f4f5f8',
-  surfaceHover: '#eceef4', text: '#1c2033', textMuted: '#5f6680', border: '#cfd3e1', borderStrong: '#8189a5',
-  danger: '#c92a2a', focusRing: '#3b5bdb',
-};
-const dark = {
-  primary: '#7c93ff', primaryContrast: '#0f1226', primarySoft: '#252c58', surface: '#1b1e2e', surfaceAlt: '#242840',
-  surfaceHover: '#2d3250', text: '#eceef8', textMuted: '#a6abc6', border: '#3a4064', borderStrong: '#6b74a6',
-  danger: '#ff8787', focusRing: '#9db0ff',
-};
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../projects/momentra/src/lib/theming/_tokens.scss', import.meta.url), 'utf8');
+
+/** The `--_mtr-<name>: var(--mtr-<name>, <default>)` defaults of a token mixin. */
+function palette(mixin) {
+  const body = source.match(new RegExp(`@mixin ${mixin} \\{([^}]*)\\}`))?.[1];
+  if (!body) {
+    throw new Error(`No "@mixin ${mixin}" in _tokens.scss`);
+  }
+  const tokens = Object.fromEntries(
+    [...body.matchAll(/--_mtr-([\w-]+):\s*var\(--mtr-[\w-]+,\s*(#[0-9a-f]{6})\)/gi)].map(([, name, color]) => [name, color]),
+  );
+  return (name) => {
+    if (!tokens[name]) {
+      throw new Error(`Token "${name}" of ${mixin} is missing or not a #rrggbb colour`);
+    }
+    return tokens[name];
+  };
+}
 
 const channel = (v) => {
   const c = v / 255;
-  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 const luminance = (hex) => {
   const n = parseInt(hex.slice(1), 16);
@@ -28,30 +38,46 @@ const ratio = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const checks = (t) => [
-  ['text on surface', t.text, t.surface, 4.5],
-  ['text on hover', t.text, t.surfaceHover, 4.5],
-  ['text on surface-alt (read-only)', t.text, t.surfaceAlt, 4.5],
-  ['muted text on surface (weekdays, placeholder)', t.textMuted, t.surface, 4.5],
-  ['muted text on range fill (adjacent-month days in range)', t.textMuted, t.primarySoft, 4.5],
-  ['text on range fill', t.text, t.primarySoft, 4.5],
-  ['selected text on primary', t.primaryContrast, t.primary, 4.5],
-  ['primary text on surface (Today button, active preset)', t.primary, t.surface, 4.5],
-  ['primary text on primary-soft (active preset)', t.primary, t.primarySoft, 4.5],
-  ['error text on surface', t.danger, t.surface, 4.5],
-  ['input border on surface (non-text)', t.borderStrong, t.surface, 3],
-  ['focus ring on surface (non-text)', t.focusRing, t.surface, 3],
-  ['today ring (primary) on surface (non-text)', t.primary, t.surface, 3],
+const TEXT = 4.5;
+const NON_TEXT = 3;
+/** What is drawn, its colour token, the token behind it, and the minimum ratio. */
+const CHECKS = [
+  ['text', 'text', 'surface', TEXT],
+  ['text on hover', 'text', 'surface-hover', TEXT],
+  ['text of a read-only field', 'text', 'surface-alt', TEXT],
+  ['placeholder, icons, month titles', 'text-muted', 'surface', TEXT],
+  ['placeholder of a read-only field, month rail, tabs', 'text-muted', 'surface-alt', TEXT],
+  ['tab and icon on hover', 'text-muted', 'surface-hover', TEXT],
+  ['weekday headers, days of other months', 'text-subtle', 'surface', TEXT],
+  ['preset heading', 'text-subtle', 'surface-alt', TEXT],
+  ['days in a range', 'range-text', 'range', TEXT],
+  ['selected day, primary button', 'primary-contrast', 'primary', TEXT],
+  ['Today button', 'primary-text', 'surface', TEXT],
+  ['Today button on hover', 'primary-text', 'surface-hover', TEXT],
+  ['active preset, selected time, toggle icon', 'primary-text', 'primary-soft', TEXT],
+  ['Now button in the footer', 'primary-text', 'surface-alt', TEXT],
+  ['error message', 'danger', 'surface', TEXT],
+  ['field border', 'border-strong', 'surface', NON_TEXT],
+  ['border of a read-only field', 'border-strong', 'surface-alt', NON_TEXT],
+  ['border of an invalid field', 'danger', 'surface-alt', NON_TEXT],
+  ['border of a focused field', 'primary', 'surface', NON_TEXT],
+  ['focus outline', 'focus-ring', 'surface', NON_TEXT],
+  ['focus outline in the footer, presets and tabs', 'focus-ring', 'surface-alt', NON_TEXT],
+  ['focus outline next to days in a range', 'focus-ring', 'range', NON_TEXT],
+  ['focus outline on the toggle button', 'focus-ring', 'primary-soft', NON_TEXT],
+  ['dot that marks today', 'today', 'surface', NON_TEXT],
+  ['dot that marks today in a range', 'today', 'range', NON_TEXT],
 ];
 
 let failed = 0;
-for (const [name, theme] of [['light', light], ['dark', dark]]) {
-  console.log(`\n${name} theme`);
-  for (const [label, fg, bg, min] of checks(theme)) {
-    const r = ratio(fg, bg);
+for (const theme of ['light', 'dark']) {
+  console.log(`\n${theme} theme`);
+  const color = palette(`${theme}-tokens`);
+  for (const [label, front, back, min] of CHECKS) {
+    const r = ratio(color(front), color(back));
     const ok = r >= min;
     if (!ok) failed++;
-    console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${r.toFixed(2)}:1 (need ${min}:1)  ${label}  ${fg} on ${bg}`);
+    console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${r.toFixed(2)}:1 (need ${min}:1)  ${label}: ${front} ${color(front)} on ${back} ${color(back)}`);
   }
 }
 if (failed) {

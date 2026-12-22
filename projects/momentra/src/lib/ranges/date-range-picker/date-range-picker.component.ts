@@ -14,6 +14,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -35,8 +36,9 @@ import { emptyRange, type DateRange, type DateRangePreset } from '../../core/mod
 import { createDisabledPredicate, type DisabledDates } from '../../core/utils/disabled-dates';
 import { isSameRange, pickRangeDate, resolvePreset } from '../../core/utils/range-utils';
 import { readDateValue, writeDateValue, type DateValueFormat } from '../../core/forms/date-value';
-import { firstDisabledAfter, validateRange } from '../../core/validators/validation';
+import { firstDisabledAfter, validateDate, validateRange } from '../../core/validators/validation';
 import { MtrFieldShell } from '../../inputs/shared/field-shell.component';
+import { dateFieldOf, segmentAtCaret, stepDateField, textSegments } from '../../inputs/shared/text-segments';
 import { canTypeMoreDigits, parseWithFallbacks } from '../../core/utils/parse-text';
 import { PopupController, type MtrPopupOpenOn, type MtrTouchUi } from '../../inputs/shared/popup-controller';
 import { MtrThemeDirective } from '../../theming/theme.directive';
@@ -347,6 +349,38 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     allowDisabledInRange: this.allowDisabledInRange(),
   }));
 
+  /** Which ends are `aria-invalid`: the wrong one, or both when the error is about the range. Frozen while typing, like the errors. */
+  protected readonly invalidEdges = linkedSignal<{ edges: Record<Edge, boolean>; editing: boolean }, Record<Edge, boolean>>({
+    source: () => ({ edges: this.invalid() ? this.findInvalidEdges() : { start: false, end: false }, editing: this.editing() }),
+    computation: ({ edges, editing }, previous) => (editing && previous ? previous.value : edges),
+  });
+
+  private findInvalidEdges(): Record<Edge, boolean> {
+    const edges = { start: false, end: false };
+    const mark = (start: boolean, end: boolean) => {
+      const both = !start && !end;
+      edges.start ||= start || both;
+      edges.end ||= end || both;
+    };
+    const own = this.currentErrors();
+    const { start, end } = this.value();
+    if (this.startFailed() || this.endFailed()) {
+      mark(this.startFailed(), this.endFailed());
+    } else if (own && 'mtrRangeIncomplete' in own) {
+      mark(start === null, end === null);
+    } else if (own) {
+      const rules = this.rangeRules();
+      mark(validateDate(this.adapter, start, rules) !== null, validateDate(this.adapter, end, rules) !== null);
+    }
+    // Errors of other validators: on the end's own control (`[formGroup]`), else on the whole range.
+    for (const key of Object.keys(this.displayErrors() ?? {})) {
+      if (!own || !(key in own)) {
+        mark(!!this.group?.get('start')?.hasError(key), !!this.group?.get('end')?.hasError(key));
+      }
+    }
+    return edges;
+  }
+
   constructor() {
     super();
     inject(DestroyRef).onDestroy(() => this.unbindGroup());
@@ -595,12 +629,47 @@ export class DateRangePickerComponent<TDate = Date> extends MomentraFormControl<
     }
   }
 
-  protected onInputKeydown(event: KeyboardEvent): void {
+  protected onInputKeydown(event: KeyboardEvent, edge: Edge): void {
     if (this.popup.handleFieldKeydown(event)) {
       return;
     }
     if (event.key === 'Enter') {
       this.commitText();
+    } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !event.altKey && this.isInteractive()) {
+      event.preventDefault();
+      this.stepEdge(edge, event.key === 'ArrowUp' ? 1 : -1, event);
+    }
+  }
+
+  /**
+   * `ArrowUp` / `ArrowDown` in one input: steps the part of its date under the caret and keeps it selected,
+   * as in `mtr-date-input` (`Shift`: month, `Ctrl`: year). An empty end starts from the other one.
+   */
+  private stepEdge(edge: Edge, direction: 1 | -1, event: KeyboardEvent): void {
+    this.commitText(); // step from the date the user typed, not the previous value
+    const a = this.adapter;
+    const input = event.target as HTMLInputElement;
+    const segments = () =>
+      textSegments(a, this.value()[edge], this.pattern(), this.effectiveLocale(), (edge === 'start' ? this.startText : this.endText)());
+    const segment = event.shiftKey || event.ctrlKey || event.metaKey ? null : segmentAtCaret(input, segments());
+    const { start, end } = this.value();
+    const base = (edge === 'start' ? (start ?? end) : (end ?? start)) ?? a.today();
+    const stepped = stepDateField(a, base, segment?.kind ?? dateFieldOf(event), direction) ?? base;
+    const [min, max] = [this.min(), this.max()];
+    const date = a.startOfDay(a.clamp(stepped, min && a.isValid(min) ? min : null, max && a.isValid(max) ? max : null));
+    (edge === 'start' ? this.startFailed : this.endFailed).set(false);
+    this.commitEdge(edge, date);
+    this.syncText();
+    if (segment) {
+      afterNextRender(
+        () => {
+          const next = segments()?.find((s) => s.index === segment.index);
+          if (next) {
+            input.setSelectionRange(next.start, next.end);
+          }
+        },
+        { injector: this.injector },
+      );
     }
   }
 

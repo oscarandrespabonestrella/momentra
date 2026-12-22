@@ -256,13 +256,20 @@ export class CalendarComponent<TDate = Date> extends MomentraFormControl<TDate, 
     this.dateSelect.emit(date);
   }
 
+  /** A header arrow. At `min` / `max` it is only `aria-disabled`, so it keeps keyboard focus, and does nothing. */
   protected shift(direction: 1 | -1): void {
+    if (this.pageOutOfBounds(direction)) {
+      return;
+    }
     this.activeDate.set(shiftView(this.adapter, this.view(), this.focusDate(), direction));
     this.activeDateChange.emit(this.activeDate());
   }
 
   /** Moves the day view by a year (the month view pages by year). */
   protected shiftYear(direction: 1 | -1): void {
+    if (this.pageOutOfBounds(direction, true)) {
+      return;
+    }
     this.activeDate.set(shiftView(this.adapter, 'month', this.focusDate(), direction));
     this.activeDateChange.emit(this.activeDate());
   }

@@ -162,6 +162,8 @@ Each typed or picked end is written to its own control (only that control become
 
 Selecting: the first click sets `start` (the value becomes an **incomplete range**, reported as `mtrRangeIncomplete`); the second click on or after `start` completes it; a click before `start` restarts it; a click after a complete range starts a new one. Hovering or keyboard-focusing days previews the range. While the end is chosen, days that would break the length limits are disabled.
 
+Keyboard in the inputs: `↑`/`↓` step the part of the date under the caret (`Shift` month, `Ctrl` year) within `min` and `max`. An empty end starts from the other one.
+
 Helpers: `pickRangeDate`, `isSameRange`, `createPreset`, `lastDaysRange(adapter, n)`, `thisWeekRange(adapter, firstDayOfWeek)`, `thisMonthRange`, `lastMonthRange`, `resolvePreset`, `emptyRange`, `isCompleteRange`.
 
 ## `mtr-multiview-calendar`
