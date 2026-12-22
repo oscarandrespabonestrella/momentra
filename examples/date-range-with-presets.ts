@@ -18,23 +18,20 @@ const adapter = new NativeDateAdapter();
   imports: [ReactiveFormsModule, DateRangePickerComponent],
   template: `
     <mtr-date-range-picker
-      ariaLabel="Stay"
-      [formControl]="stay"
+      ariaLabel="Report period"
+      [formControl]="period"
       [presets]="presets"
       [minRangeLength]="2"
-      [maxRangeLength]="30"
-      [min]="today"
+      [maxRangeLength]="31"
     />
   `,
 })
 export class DateRangeWithPresetsExample {
-  readonly today = new Date();
-
   readonly presets: DateRangePreset<Date>[] = [
     createPreset('Last 7 days', () => lastDaysRange(adapter, 7)),
     createPreset('Last 30 days', () => lastDaysRange(adapter, 30)),
     createPreset('This month', () => thisMonthRange(adapter)),
   ];
 
-  readonly stay = new FormControl<DateRange<Date> | null>(null, MomentraValidators.dateRange({ required: true }));
+  readonly period = new FormControl<DateRange<Date> | null>(null, MomentraValidators.dateRange({ required: true }));
 }

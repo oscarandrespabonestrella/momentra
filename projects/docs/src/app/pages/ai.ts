@@ -16,7 +16,7 @@ import { Component } from '@angular/core';
     </table>
 
     <h2>In your own app</h2>
-    <p>The npm package ships both files, so point your assistant at the copy in <code>node_modules</code>: it always matches the version you installed. The site always describes the latest release. For example, in your app's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>
+    <p>The npm package ships both files, so point your assistant at the copy in <code>node_modules</code>: it always matches the version you installed. The site follows the <code>main</code> branch, so it can describe changes that are not released yet. For example, in your app's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>
     <pre><code>{{ appRule }}</code></pre>
     <p>Or in a chat, paste the contents of <code>node_modules/@momentra/angular/llms-full.txt</code> before your question.</p>
   `,

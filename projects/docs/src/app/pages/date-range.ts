@@ -21,9 +21,9 @@ const adapter = new NativeDateAdapter();
       <span output>{{ range().start?.toDateString() ?? '—' }} → {{ range().end?.toDateString() ?? '—' }}</span>
     </doc-demo>
 
-    <h2>Presets and length limits (2–30 days)</h2>
+    <h2>Presets and length limits (2–31 days)</h2>
     <doc-demo [code]="presetsCode">
-      <mtr-date-range-picker ariaLabel="Stay" [presets]="presets" [minRangeLength]="2" [maxRangeLength]="30" />
+      <mtr-date-range-picker ariaLabel="Report period" [presets]="presets" [minRangeLength]="2" [maxRangeLength]="31" />
     </doc-demo>
 
     <h2>Bounds</h2>
@@ -59,7 +59,7 @@ export class DateRangePage {
   ];
   readonly basic = `<mtr-date-range-picker [(value)]="range" />`;
   readonly presetsCode = `presets = [createPreset('Last 7 days', () => lastDaysRange(adapter, 7))];
-<mtr-date-range-picker [presets]="presets" [minRangeLength]="2" [maxRangeLength]="30" />`;
+<mtr-date-range-picker [presets]="presets" [minRangeLength]="2" [maxRangeLength]="31" />`;
   readonly bounds = `<mtr-date-range-picker [min]="today" [closeOnSelect]="false" />`;
   /** Two booked nights a few days from now, and one more a week later. */
   readonly booked = (d: Date) => [4, 5, 12].includes(Math.round((adapter.startOfDay(d).getTime() - adapter.today().getTime()) / 86_400_000));

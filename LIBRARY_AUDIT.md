@@ -103,6 +103,8 @@ The infinite calendar starts with 1,096 day buttons [R2], never recycles them, a
 
 ## 3. Developer experience
 
+**Status, 2026-12-22:** the documentation errors are corrected. The API points are settled: `DateValueFormat` is exported, the changelog no longer announces helpers that are internal, `createLocale` accepts partial strings, `DateAdapter.invalid()` stays because an adapter can return a sentinel (`core/adapters/sentinel-adapter.spec.ts` proves it), and `CalendarDate.month` and the current names stay as they are. CI runs `verify:package`, also on Angular 22.0.0, and a release needs the browser tests. Still open: compiling the code blocks of the Markdown docs, a `Temporal` adapter, and the feature gaps.
+
 **Fix now, because people copy these:**
 
 - The README range example sets `[min]="today"` with past presets, so "Last 7 days" and "Last 30 days" are always disabled (`examples/date-range-with-presets.ts:24`).

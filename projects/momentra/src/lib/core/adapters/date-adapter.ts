@@ -44,7 +44,11 @@ export abstract class DateAdapter<TDate> {
   /** Returns a copy of the date. */
   abstract clone(date: TDate): TDate;
 
-  /** Returns an invalid date value. */
+  /**
+   * Returns an invalid date: any value for which {@link isValid} is `false`. A date type that has no
+   * such value (`Temporal` throws instead) can return one constant object made for this purpose.
+   * Momentra passes invalid dates to nothing but `isValid`.
+   */
   abstract invalid(): TDate;
 
   /** `true` when `date` is a usable date of this adapter's type. */

@@ -462,6 +462,14 @@ export interface MomentraUiStrings {
   readonly validationMessages?: Partial<MomentraValidationMessages>;
 }
 
+/**
+ * What {@link createLocale} lets you change. `labels` and `validationMessages` may be partial: the
+ * strings you leave out stay as bundled for the language, else English.
+ */
+export interface MomentraLocaleOverrides
+  extends Partial<Omit<MomentraLocale, 'labels' | 'validationMessages'>>,
+    MomentraUiStrings {}
+
 /** Bundled UI strings by language subtag; `createLocale` picks them for any region of that language. */
 const UI_STRINGS: Readonly<Record<string, UiStrings>> = {
   en: { labels: EN_LABELS, validationMessages: EN_VALIDATION_MESSAGES },
@@ -607,10 +615,10 @@ function deriveFirstDayOfWeek(code: string): number {
  * Builds a locale from `Intl`: month/weekday names, default formats, the word order of long dates
  * and calendar titles, meridiem and first day of week are derived from the platform. UI strings
  * come from the bundled pack for the language (`en`, `es`, `fr`, `de`, `it`, `pt`; see
- * {@link hasUiStrings}), else English; `overrides` wins over both. Month names are those of the Gregorian
+ * {@link hasUiStrings}), else English; `overrides` wins over both, string by string. Month names are those of the Gregorian
  * calendar, the only one Momentra shows. `en_US` is read as `en-US`; an empty or malformed code gives `en-US`.
  */
-export function createLocale(localeCode: string, overrides: Partial<MomentraLocale> = {}): MomentraLocale {
+export function createLocale(localeCode: string, overrides: MomentraLocaleOverrides = {}): MomentraLocale {
   const code = intlLocaleCode(localeCode) ?? 'en-US';
   const monthDate = (i: number) => new Date(Date.UTC(2033, i, 15));
   // 2033-01-02 is a Sunday.
@@ -636,7 +644,14 @@ export function createLocale(localeCode: string, overrides: Partial<MomentraLoca
     labels: strings.labels,
     validationMessages: strings.validationMessages,
   };
-  return { ...base, ...overrides };
+  return {
+    ...base,
+    ...overrides,
+    labels: overrides.labels ? { ...base.labels, ...overrides.labels } : base.labels,
+    validationMessages: overrides.validationMessages
+      ? { ...base.validationMessages, ...overrides.validationMessages }
+      : base.validationMessages,
+  };
 }
 
 /** Built-in default locale. Static (not Intl-derived) so output is identical on every platform. */
@@ -667,6 +682,4 @@ export const ES_ES_LOCALE: MomentraLocale = createLocale('es-ES', {
   dateFormat: 'dd/MM/yyyy',
   timeFormat: 'HH:mm',
   dateTimeFormat: 'dd/MM/yyyy HH:mm',
-  labels: ES_LABELS,
-  validationMessages: ES_VALIDATION_MESSAGES,
 });

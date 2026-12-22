@@ -1,15 +1,10 @@
 import { ApplicationConfig } from '@angular/core';
-import { EN_LABELS, createLocale, provideMomentra } from '@momentra/angular';
+import { createLocale, provideMomentra } from '@momentra/angular';
 
-/** A custom locale: Intl-derived names and formats, with the UI strings translated. */
+/** A custom locale: Intl-derived names and formats and the bundled Portuguese strings, with two changes. */
 export const PORTUGUESE = createLocale('pt-BR', {
   firstDayOfWeek: 0,
-  labels: {
-    ...EN_LABELS, // start from a complete set of labels, then translate what you need
-    today: 'Hoje',
-    clear: 'Limpar',
-    done: 'Concluir',
-  },
+  labels: { done: 'OK' }, // the other labels stay as bundled
 });
 
 export const appConfig: ApplicationConfig = {

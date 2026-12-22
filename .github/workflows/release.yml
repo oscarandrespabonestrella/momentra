@@ -11,7 +11,14 @@ permissions:
   id-token: write # OIDC for trusted publishing and provenance
 
 jobs:
+  # Every CI check on the tagged commit: unit tests, time zones, contrast, SSR, package and browsers.
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -23,9 +30,8 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - run: npm ci
+      # Again here, because this job builds the package that is published.
       - run: npm run check
-      - run: npm run test:tz
-      - run: npm run check:contrast
       - run: npm run check:ssr
 
       # Trusted publishing needs npm >= 11.5.1; pinned so releases are reproducible.

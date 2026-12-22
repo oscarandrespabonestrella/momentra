@@ -1,4 +1,4 @@
-import { createLocale, NativeDateAdapter, type MomentraLocale } from '@momentra/angular';
+import { createLocale, NativeDateAdapter, type MomentraLocale, type MomentraLocaleOverrides } from '@momentra/angular';
 import {
   addDays,
   addMonths,
@@ -142,7 +142,7 @@ function toMomentraPattern(pattern: string): string {
 export function momentraLocaleFromDateFns(
   code: string,
   locale: Locale,
-  overrides: Partial<MomentraLocale> = {},
+  overrides: MomentraLocaleOverrides = {},
 ): MomentraLocale {
   const month = (i: number, width: 'wide' | 'abbreviated') => locale.localize.month(i as Month, { width });
   const day = (i: number, width: 'wide' | 'abbreviated' | 'narrow') => locale.localize.day(i as Day, { width });
@@ -152,8 +152,7 @@ export function momentraLocaleFromDateFns(
   const timeFormat = locale.formatLong.time({ width: 'short' });
   const datePattern = dateFormat ? toMomentraPattern(dateFormat) : base.dateFormat;
   const timePattern = timeFormat ? toMomentraPattern(timeFormat) : base.timeFormat;
-  return {
-    ...base,
+  return createLocale(code, {
     monthNames: range(12, (i) => month(i, 'wide')),
     monthNamesShort: range(12, (i) => month(i, 'abbreviated')),
     weekdayNames: range(7, (i) => day(i, 'wide')),
@@ -164,5 +163,5 @@ export function momentraLocaleFromDateFns(
     timeFormat: timePattern,
     dateTimeFormat: `${datePattern} ${timePattern}`,
     ...overrides,
-  };
+  });
 }

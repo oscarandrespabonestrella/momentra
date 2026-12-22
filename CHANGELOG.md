@@ -22,6 +22,8 @@ Fixes for the defects found in a full audit before 1.0. These can be visible to 
 
 ### Added
 
+- **Partial strings in `createLocale()` and `momentraLocaleFromDateFns()`.** `labels` and `validationMessages` may hold only the strings you change; the rest stay as bundled for the language. Full sets work as before. New type `MomentraLocaleOverrides`.
+- **Exported types** that public signatures already used: `DateValueFormat`, `PatternLocale`, `CalendarWeekday` and `NavigationKey`.
 - **`↑` and `↓` work in the range picker's inputs**, as in `mtr-date-input`: they step the day, month or year under the caret (`Shift`: month, `Ctrl`: year) and stay within `min` and `max`.
 
 ### Fixed
@@ -100,7 +102,7 @@ Since 0.2.0-alpha.0 the library is also tested in real browsers (Chromium, Firef
 
 - **SSR and hydration smoke test** (`npm run check:ssr`, in CI and the Release workflow). It server-renders every component from the built package with `@angular/platform-server` and hydrates the HTML, failing on any error or hydration mismatch. No library changes were needed.
 - **Real-browser smoke tests** (`npm run e2e`, Playwright, in CI): keyboard, focus return, popups, typing, RTL and axe with colour contrast in both themes, in Chromium, Firefox and WebKit, plus the `touchUi` bottom sheet on emulated Android and iOS phones. They run against the docs app.
-- **Runtime global formats and first day of the week.** `MomentraSettings.dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` are writable signals (like `locale` and `theme`). Each starts with the value passed to `provideMomentra()`, or `undefined`. Setting one updates every component without its own input for that option, and `undefined` returns to the locale's value. An out-of-range `firstDayOfWeek` (not an integer from 0 to 6) is ignored, with a dev-mode warning. New `globalDateTimePattern()` helper.
+- **Runtime global formats and first day of the week.** `MomentraSettings.dateFormat`, `timeFormat`, `dateTimeFormat` and `firstDayOfWeek` are writable signals (like `locale` and `theme`). Each starts with the value passed to `provideMomentra()`, or `undefined`. Setting one updates every component without its own input for that option, and `undefined` returns to the locale's value. An out-of-range `firstDayOfWeek` (not an integer from 0 to 6) is ignored, with a dev-mode warning.
 
 ### Fixed
 
@@ -109,7 +111,7 @@ Since 0.2.0-alpha.0 the library is also tested in real browsers (Chromium, Firef
 - **The global `dateTimeFormat` now applies to `mtr-datetime-input` and `mtr-datetime-picker`.** It was documented but ignored: both built their pattern from the date and time patterns. It applies when the component sets none of `format`, `dateFormat`, `timeFormat`, `hourFormat` or `showSeconds`.
 - **The time lists of `mtr-datetime-picker` follow the pattern in use.** With a `format` (or global `dateTimeFormat`) such as `yyyy-MM-dd HH:mm`, the lists showed the locale's 12-hour clock while the text used 24 hours. They now follow the pattern's clock and seconds.
 - **`showToday` on `mtr-month-picker`, `mtr-year-picker` and `mtr-decade-picker` accepts the static attribute form** (`showToday`, `showToday="false"`), like the other components. Strict templates used to reject it.
-- **Typing a date no longer hands the form the dates it passes through.** Typing `2026-11-28` key by key used to emit 2 November first. While typing, the text, date-time and range fields now emit a date only when no further digit at the caret could change it. Otherwise they emit it on blur, on `Enter`, when the popup opens, or before arrow-key stepping. Unparsable text still emits `null` and `mtrInvalidDate` at once. New `canTypeMoreDigits()` helper.
+- **Typing a date no longer hands the form the dates it passes through.** Typing `2026-11-28` key by key used to emit 2 November first. While typing, the text, date-time and range fields now emit a date only when no further digit at the caret could change it. Otherwise they emit it on blur, on `Enter`, when the popup opens, or before arrow-key stepping. Unparsable text still emits `null` and `mtrInvalidDate` at once.
 
 ## [0.2.0-alpha.0] — 2026-11-29
 
@@ -142,7 +144,7 @@ The fixes and features from the date picker audit (`DATEPICKER_AUDIT.md`), PRs #
 - **`focus()` / `blur()`** on every text control and picker; `focusEnd()`, `focus()` (same as `focusStart()`) and `blur()` on the range picker.
 - **`allowDisabledInRange` on `mtr-multiview-calendar`** (`range` mode), with the same behaviour as on the range picker: after a start is picked the days past the next disabled one are disabled, and a value that crosses a disabled day reports `mtrRangeIncludesDisabled`.
 - **Runtime global locale.** `MomentraSettings.locale` is a writable signal (like `theme`): `settings.locale.set('fr-FR')` switches every component without its own `locale` input, reformatting text and placeholders.
-- **`valueFormat`** on the date-only controls (`mtr-date-input`, `mtr-date-picker`, `mtr-calendar`, `mtr-date-range-picker`) and globally: `'date'` (default), `'iso'` (`yyyy-MM-dd` strings to the form) or `'utc-date'` (`Date` at UTC midnight; incoming instants read by their UTC day). `MomentraValidators` accept ISO strings. New `readDateValue` / `writeDateValue` helpers.
+- **`valueFormat`** on the date-only controls (`mtr-date-input`, `mtr-date-picker`, `mtr-calendar`, `mtr-date-range-picker`) and globally: `'date'` (default), `'iso'` (`yyyy-MM-dd` strings to the form) or `'utc-date'` (`Date` at UTC midnight; incoming instants read by their UTC day). `MomentraValidators` accept ISO strings.
 - **`allowDisabledInRange`** on `mtr-date-range-picker` (default `true`). With `false`, a range cannot contain a disabled day, e.g. an already booked night: after the start is picked, the calendar disables every day past the next disabled one; typed ranges that cross one report the new `mtrRangeIncludesDisabled` error (`{ start, end, date }`, `date` being the first disabled day), with a message in all bundled languages; and presets that would cross one are disabled. The same rule is available as `RangeRules.allowDisabledInRange` in `validateRange` and `MomentraValidators.dateRange`. Apps that define complete `MomentraValidationMessages` objects must add the new `mtrRangeIncludesDisabled` key.
 - **French, German, Italian and Portuguese UI strings** (`FR_*`, `DE_*`, `IT_*`, `PT_*` labels and validation messages), picked by language for any region (`fr-CA`, `pt-BR`, `de-AT`…). Spanish now also applies to every `es-*` locale, not only `es-ES`. These packs are first drafts pending native-speaker review. New `hasUiStrings(code)`, and a one-time dev-mode warning when a locale falls back to English.
 - **`provideMomentra({ uiStrings })`** adds languages or corrects bundled strings. Entries are keyed by language (`ja`, for every `ja-*` locale) or full code (`pt-PT`) and layered over the bundled pack or English, so partial entries work. They apply to derived and built-in locales. New `MomentraUiStrings` type and `localeLanguage()` helper. In dev mode, a partially supplied language gets a warning listing the strings still in English.
