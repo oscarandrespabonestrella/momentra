@@ -13,7 +13,7 @@ Momentra is a modern, extensible Angular date and time component library providi
 - **No UI framework dependency.** Momentra owns its components and styling. It needs only Angular and the Angular CDK (overlay and a11y utilities).
 - **Bring your own date library.** The core talks to a `DateAdapter<TDate>`; native `Date` is the default, with optional date-fns and Luxon adapters in separate entry points.
 
-> **Status: 1.0.0-beta.1, beta** (on both the `latest` and `next` dist-tags: `npm i @momentra/angular`). The public API is frozen until 1.0.0, except for breaking changes needed to fix bugs, each listed in the [changelog](CHANGELOG.md). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), but not yet with real screen readers — see [Known limitations](#known-limitations) before using it in production.
+> **Status: 1.0.0-beta.1, beta** (`npm i @momentra/angular@next`). The public API is frozen until 1.0.0, except for breaking changes needed to fix bugs, each listed in the [changelog](CHANGELOG.md). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), and with NVDA through an automated run, but no person has tested it with a screen reader yet — see [Known limitations](#known-limitations) before using it in production.
 
 ## Features
 
@@ -45,10 +45,10 @@ Across the library:
 ## Installation
 
 ```bash
-npm install @momentra/angular @angular/cdk
+npm install @momentra/angular@next @angular/cdk
 ```
 
-Momentra is in beta: `@next` installs the newest version (1.0.0-beta.1). Without a tag, npm installs the `latest` dist-tag, which still points to the older 0.1.0-alpha.1 until 1.0.0 is released.
+Momentra is in beta: `@next` installs the newest version. Without a tag, npm installs the `latest` dist-tag, which can be an older pre-release until 1.0.0 is out.
 
 Peer dependencies: `@angular/core`, `@angular/common`, `@angular/forms` and `@angular/cdk` (all `^22.0.0`). `date-fns` and `luxon` are **optional** peers, needed only if you import `@momentra/angular/date-fns` or `@momentra/angular/luxon`.
 
@@ -93,8 +93,8 @@ readonly form = new FormGroup({
 A date range with presets (`examples/date-range-with-presets.ts`):
 
 ```html
-<mtr-date-range-picker ariaLabel="Stay" [formControl]="stay" [presets]="presets"
-                       [minRangeLength]="2" [maxRangeLength]="30" [min]="today" />
+<mtr-date-range-picker ariaLabel="Report period" [formControl]="period" [presets]="presets"
+                       [minRangeLength]="2" [maxRangeLength]="31" />
 ```
 
 > Give every control an accessible name: either a visible `<label for>` pointing at `inputId`, or `ariaLabel` / `ariaLabelledby`.
@@ -194,7 +194,7 @@ The workflow publishes with npm [trusted publishing](https://docs.npmjs.com/trus
 
 ## Known limitations
 
-- **Not yet verified with screen readers.** Automated checks (axe-core, keyboard and ARIA assertions) run in jsdom, and Playwright smoke tests run in Chromium, Firefox and WebKit, but no assistive technology has been tried.
+- **Not yet tested by a person with a screen reader.** An automated NVDA run in Chrome and Firefox found four problems, all fixed in 1.0.0-beta.1. JAWS, VoiceOver and TalkBack have not been tried. axe-core, keyboard and ARIA checks run in jsdom and, through Playwright, in Chromium, Firefox and WebKit.
 - The French, German, Italian and Portuguese UI strings are drafts pending native-speaker review.
 - While the end of a range is being chosen, days that would break `minRangeLength`/`maxRangeLength` are disabled; to restart with a later day, clear the range or edit the start input.
 - Popups render in the CDK overlay container, so theme variables must be set on `:root`/`body`, not on an arbitrary ancestor.

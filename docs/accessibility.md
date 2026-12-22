@@ -6,7 +6,9 @@ Accessibility is built into the components rather than added on top. This page l
 
 - **Automated**: the test suite runs [axe-core](https://github.com/dequelabs/axe-core) over every component at rest, with validation errors, with each popup open, and in the month/year/decade views, and asserts keyboard and focus behaviour (`projects/momentra/src/lib/testing/a11y.spec.ts` and the per-component specs). axe found and we fixed one real problem during development (`role="alert"` on a list).
 - **Contrast of the default palette**: `npm run check:contrast` reads the default light and dark palettes from `theming/_tokens.scss` and computes WCAG 2.x ratios for the pairs the components use (text ≥ 4.5:1; field borders, focus outlines and the today dot ≥ 3:1). All pass. Browser tests also measure the rendered field border and focus outline in both themes (`e2e/visual-accessibility.spec.ts`). Custom palettes are yours to check.
-- **Not verified**: axe's `color-contrast` rule is disabled in the tests (jsdom has no rendering), and **no testing with real screen readers** (NVDA, JAWS, VoiceOver, TalkBack) or in real browsers has been done yet. Treat the markup as following the WAI-ARIA Authoring Practices patterns, not as certified.
+- **Real browsers**: Playwright tests (`e2e/`) run keyboard, focus, popup and layout checks, and axe with `color-contrast` (which the jsdom tests disable, as jsdom has no rendering), in Chromium, Firefox and WebKit.
+- **NVDA, automated**: a scripted run in Chrome and Firefox found four problems, fixed in 1.0.0-beta.1.
+- **Not verified**: no person has tested the components with a screen reader, and JAWS, VoiceOver and TalkBack have not been tried at all. Treat the markup as following the WAI-ARIA Authoring Practices patterns, not as certified.
 
 ## Labelling
 
@@ -57,4 +59,4 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 
 ## Known gaps
 
-No screen-reader testing (the selection and range semantics above follow the ARIA spec but have not been confirmed with NVDA, JAWS or VoiceOver); rendered contrast not verified; right-to-left support is verified in jsdom and Chromium only; the AM/PM and hour lists are `listbox`es whose selection follows focus, which some screen readers announce verbosely.
+No screen-reader testing by a person (the selection and range semantics above follow the ARIA spec but have not been confirmed with JAWS, VoiceOver or TalkBack); the AM/PM and hour lists are `listbox`es whose selection follows focus, which some screen readers announce verbosely.

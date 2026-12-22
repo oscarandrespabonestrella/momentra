@@ -58,7 +58,7 @@ A shared contract suite (`testing/adapter-contract.ts`) runs against every adapt
 
 On top of it, `MomentraTextControl` adds text ⇄ value synchronisation, and `MomentraPopupControl` adds the overlay popup. Components register themselves with `provideMomentraControl(() => Component)`, which provides both `NG_VALUE_ACCESSOR` and `NG_VALIDATORS`.
 
-Decision: the components **provide validators themselves** rather than injecting `NgControl`. Injecting `NgControl` into a value accessor is circular with `NG_VALIDATORS`; providing the validator avoids it, and means validation works identically for `formControl`, `formControlName` and `ngModel`. The trade-off is that a component cannot see validators attached to the *control* (for example `Validators.required` on the `FormControl`) when deciding whether to display an error message; it shows messages for its own rules (`required` input, `min`, `max`, …). Use the `required` input when you want the message displayed.
+Decision: the components **provide validators themselves** rather than injecting `NgControl`. Injecting `NgControl` into a value accessor is circular with `NG_VALIDATORS`; providing the validator avoids it, and means validation works identically for `formControl`, `formControlName` and `ngModel`. For display only, the component looks up the bound `NgControl` lazily, after both exist, and follows its touched state and errors. So the messages of validators attached to the *control* (for example `Validators.required` on the `FormControl`) are shown too, next to those of the component's own rules (`required` input, `min`, `max`, …).
 
 ## Configuration and state
 
