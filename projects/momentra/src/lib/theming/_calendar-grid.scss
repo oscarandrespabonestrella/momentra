@@ -12,8 +12,7 @@
     color: var(--_mtr-text);
 
     &:focus-visible {
-      outline: 2px solid transparent; // forced-colors mode drops shadows but paints this
-      box-shadow: 0 0 0 3px var(--_mtr-ring);
+      @include mtr.focus-ring;
     }
 
     &:disabled,
@@ -45,11 +44,12 @@
       }
     }
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
       background: var(--_mtr-surface-hover);
     }
 
-    &:disabled {
+    &:disabled,
+    &[aria-disabled='true'] {
       color: var(--_mtr-text-disabled);
     }
   }
@@ -147,7 +147,7 @@
     }
 
     &:focus-visible {
-      border-color: var(--_mtr-primary);
+      z-index: 1; // the outline stays above the neighbouring cells
     }
 
     &.mtr-outside {
@@ -177,11 +177,13 @@
     }
 
     &.mtr-range-start {
-      border-radius: var(--_mtr-radius) 0 0 var(--_mtr-radius);
+      border-start-start-radius: var(--_mtr-radius);
+      border-end-start-radius: var(--_mtr-radius);
     }
 
     &.mtr-range-end {
-      border-radius: 0 var(--_mtr-radius) var(--_mtr-radius) 0;
+      border-start-end-radius: var(--_mtr-radius);
+      border-end-end-radius: var(--_mtr-radius);
     }
 
     &.mtr-range-start.mtr-range-end {

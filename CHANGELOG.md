@@ -15,9 +15,23 @@ Fixes for the defects found in a full audit before 1.0. These can be visible to 
 - A range with `allowDisabledInRange: false` that spans more than ten years can now report `mtrRangeIncludesDisabled` where it was accepted before.
 - A locale code that is not valid (`'english!'`) no longer throws: English is used and dev mode logs a warning. An empty code counts as not set, and `'en_US'` means `en-US`.
 - A picker's own `firstDayOfWeek` now applies in its popup, also where a global value hid it before.
+- **Field borders are darker**, in both themes. Fields now use `--mtr-border-strong` at rest, as documented, instead of `--mtr-border`. If you recoloured field borders with `--mtr-border`, set `--mtr-border-strong`.
+- **Keyboard focus in calendars, popup buttons and tabs is a solid outline** in `--mtr-focus-ring` instead of a pale halo in `--mtr-ring`. If you use a brand colour, set `--mtr-focus-ring` too. `--mtr-ring` now only colours the halo of a focused field.
+- Calendar header arrows that reach `min` or `max` have `aria-disabled="true"` instead of `disabled`. App tests that look for `disabled` on them should look for `aria-disabled`.
+- In `mtr-date-range-picker`, `aria-invalid` and the link to the error message are set only on the end that is wrong. Both ends keep them when the error is about the range.
+
+### Added
+
+- **`↑` and `↓` work in the range picker's inputs**, as in `mtr-date-input`: they step the day, month or year under the caret (`Shift`: month, `Ctrl`: year) and stay within `min` and `max`.
 
 ### Fixed
 
+- **Colours that were too faint.** The field border had a contrast of 1.4:1 and is now at least 3:1 (WCAG 1.4.11). The focus mark of header, footer and tab buttons was 1.6:1 in light and 2:1 in dark and is now a 3:1 outline. The presets heading, at 4.3:1 in light, now passes 4.5:1 through a slightly darker `--mtr-text-subtle`.
+- **Header arrows keep keyboard focus at `min` and `max`.** They became `disabled`, which dropped focus to the page.
+- **Range ends are rounded on their outer side in right-to-left layouts.**
+- **`mtr-infinite-calendar` fits a 320 px wide screen** (WCAG 1.4.10). Its last columns were cut off.
+- **`mtr-infinite-calendar` jumps instead of gliding** when the system asks for reduced motion.
+- **`ariaLabelledby` names `mtr-month-picker`, `mtr-year-picker` and `mtr-decade-picker`.** It was ignored, so they were announced as "Calendar".
 - **Validators check the type of their bound.** `minDate('2030-01-01')` compiled and then accepted every date. See the note above.
 - **Readable weekday headers.** Names were always cut to two letters, which gave `ال` seven times in Arabic, `יו` six times in Hebrew, `Th` six times in Vietnamese, and `se` and `qu` twice in Portuguese. Every locale now shows seven different headers.
 - **Korean and Hungarian month and year fields accept their own text.** `2026. 11.` did not parse back, so the field became invalid on blur.

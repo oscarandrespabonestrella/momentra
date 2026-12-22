@@ -5,7 +5,7 @@ Accessibility is built into the components rather than added on top. This page l
 ## Verification status
 
 - **Automated**: the test suite runs [axe-core](https://github.com/dequelabs/axe-core) over every component at rest, with validation errors, with each popup open, and in the month/year/decade views, and asserts keyboard and focus behaviour (`projects/momentra/src/lib/testing/a11y.spec.ts` and the per-component specs). axe found and we fixed one real problem during development (`role="alert"` on a list).
-- **Contrast of the default palette**: `npm run check:contrast` computes WCAG 2.x ratios for the default light and dark colour pairs (text ≥ 4.5:1, input borders, focus ring and today ring ≥ 3:1). All pass; the script found three failures during development (input borders in both themes, the active preset in dark) that were fixed. This checks the *token values*, not rendered pixels, and custom palettes are yours to check.
+- **Contrast of the default palette**: `npm run check:contrast` reads the default light and dark palettes from `theming/_tokens.scss` and computes WCAG 2.x ratios for the pairs the components use (text ≥ 4.5:1; field borders, focus outlines and the today dot ≥ 3:1). All pass. Browser tests also measure the rendered field border and focus outline in both themes (`e2e/visual-accessibility.spec.ts`). Custom palettes are yours to check.
 - **Not verified**: axe's `color-contrast` rule is disabled in the tests (jsdom has no rendering), and **no testing with real screen readers** (NVDA, JAWS, VoiceOver, TalkBack) or in real browsers has been done yet. Treat the markup as following the WAI-ARIA Authoring Practices patterns, not as certified.
 
 ## Labelling
@@ -31,16 +31,16 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 | Popup | `role="dialog"`, `aria-modal="true"`, labelled; `cdkTrapFocus` keeps Tab inside |
 | Calendar grid | `<table role="grid">` named by its title; `<th scope="col" abbr>` weekday headers with the full name as label; each day is a `<button role="gridcell">` (its `<td>` is `role="none"`) with a full-date label ("Monday, November 23, 2026"), `aria-selected` for the selection, `aria-current="date"` for today, `aria-disabled` for unavailable days. Focus lands on the gridcell itself, so screen readers such as NVDA switch to focus mode and the arrow keys reach the grid |
 | Range selection (`mtr-date-range-picker`) | In both popup months, every day of the committed range is `aria-selected`; the ends are named "…, Start date" / "…, End date"; the hover/focus preview is visual only. The popup's live footer says "Select the end date" while choosing, then the range and its length ("Nov 18 – Dec 3, 2026 · 16 days"). `mtr-multiview-calendar` exposes its `single`, `multiple` and `range` selections the same way (`aria-selected`, start/end names, preview visual only); `mtr-infinite-calendar` sets `aria-selected` on the selected day. |
-| Calendar header | Previous/next buttons with specific labels ("Previous month", "Next decade", …); the title is a button announcing the view change (`aria-live="polite"`) |
+| Calendar header | Previous/next buttons with specific labels ("Previous month", "Next decade", …), `aria-disabled` at `min` / `max` so they keep focus; the title is a button announcing the view change (`aria-live="polite"`) |
 | Time lists | `role="listbox"` per column (named Hours, Minutes, …) with `role="option"`, `aria-selected`, `aria-disabled`; roving `tabindex` |
-| Validation messages | `role="alert"` region linked with `aria-describedby`, shown after the control is touched (including `markAllAsTouched()`); `aria-invalid` also reflects validators attached to the form control |
+| Validation messages | `role="alert"` region linked with `aria-describedby`, shown after the control is touched (including `markAllAsTouched()`); `aria-invalid` also reflects validators attached to the form control. In the range picker, only the end that is wrong is `aria-invalid` and linked to the message; both are when the error is about the range (order, length) |
 | Range hint | `aria-live="polite"` region announcing "Select the end date" |
 
 ## Keyboard
 
 | Where | Keys |
 | --- | --- |
-| Field | `Alt+↓` opens the popup (or moves focus into it when it is open) · `Esc` or `Alt+↑` closes it · `↑`/`↓` step the value · `Enter` normalizes the text · `Tab` moves on |
+| Field | `Alt+↓` opens the popup (or moves focus into it when it is open) · `Esc` or `Alt+↑` closes it · `↑`/`↓` step the value (in the range picker, the date of that input) · `Enter` normalizes the text · `Tab` moves on |
 | Calendar | `←` `→` previous/next day (mirrored in RTL: `←` is the next day) · `↑` `↓` previous/next week · `PageUp`/`PageDown` previous/next month (`Shift`: year) · `Home`/`End` start/end of the week · `Enter`/`Space` select · `Ctrl+↑` coarser view |
 | Month / year / decade views | arrows move by 1 and by a row, `PageUp`/`PageDown` by the next unit, `Home`/`End` start/end of the period |
 | Time lists | `↑` `↓` change and select · `Home`/`End` first/last · `←` `→` between lists (mirrored in RTL) · `Tab` leaves the lists |
@@ -52,7 +52,8 @@ The range picker exposes a `group` named "Date range" (or your `ariaLabel`) cont
 - Closing with `Esc` or after a selection returns focus to the input. In the range picker, that is the input the user was last in (start or end).
 - Clicking outside closes the popup. If focus was inside the popup and the click lands on plain content (focus would fall to `<body>`, or to a container such as `<main tabindex="-1">`), focus returns to the input instead, so keyboard and screen-reader users keep their place. If the click lands on something focusable (another field, a button), focus stays there. When focus was in the input rather than the popup, or the popup is a bottom sheet (`touchUi`), the click does not move focus. On touch screens, refocusing would bring up the on-screen keyboard.
 - The control is marked touched when the popup closes or the field blurs without a popup open, so focus moving *into* the popup does not trigger validation messages.
-- Focus rings use `:focus-visible` with a configurable colour and a forced-colors fallback.
+- Focus rings use `:focus-visible` with a 2px outline in `--mtr-focus-ring`, which forced-colors mode keeps.
+- Programmatic scrolling in `mtr-infinite-calendar` is instant under `prefers-reduced-motion: reduce`.
 
 ## Known gaps
 

@@ -31,16 +31,16 @@ Override any of these on `:root` (or `body`):
 | `--mtr-surface-hover` | `#eef0f5` | `#232836` | Hover background |
 | `--mtr-text` | `#151922` | `#e9ebf1` | Text |
 | `--mtr-text-muted` | `#555d6e` | `#a1a8b8` | Placeholders, secondary text |
-| `--mtr-text-subtle` | `#6f7685` | `#8e95a6` | Weekday headers, captions |
+| `--mtr-text-subtle` | `#6b7280` | `#8e95a6` | Weekday headers, captions |
 | `--mtr-text-disabled` | `#a6acb8` | `#565d6e` | Disabled text |
 | `--mtr-border` | `#d5d9e1` | `#2c3242` | Dividers |
-| `--mtr-border-strong` | `#b4bac7` | `#454d62` | Field border |
+| `--mtr-border-strong` | `#848b9b` | `#6b748e` | Field border |
 | `--mtr-danger` | `#c2342b` | `#f2766b` | Invalid state and error messages |
 | `--mtr-today` | `#b45309` | `#f2b544` | Today marker |
 | `--mtr-range` | `#e6e9fc` | `#21264a` | Days inside a selected range |
 | `--mtr-range-text` | `#232a6b` | `#d6daff` | Text on `--mtr-range` |
-| `--mtr-ring` | `rgba(76,91,212,.32)` | `rgba(127,140,255,.4)` | Focus halo |
-| `--mtr-focus-ring` | `#4c5bd4` | `#7f8cff` | Keyboard focus outline |
+| `--mtr-ring` | `rgba(76,91,212,.32)` | `rgba(127,140,255,.4)` | Halo around a focused field |
+| `--mtr-focus-ring` | `#4c5bd4` | `#7f8cff` | Keyboard focus outline of days, buttons, tabs and lists |
 | `--mtr-shadow` | soft two-layer shadow | stronger | Popup elevation |
 | `--mtr-shadow-sm` | `0 1px 2px …` | stronger | Field elevation |
 | `--mtr-radius` | `8px` | | Fields and popups |
@@ -72,7 +72,7 @@ A value you set applies to **both** light and dark; scope it yourself if you wan
 
 ## How it works
 
-`theming/_tokens.scss` defines, per component host, private `--_mtr-*` aliases that each fall back from the public property to a theme default (`--_mtr-primary: var(--mtr-primary, #3b5bdb)`), plus dark defaults under `[data-mtr-theme='dark']` and `@media (prefers-color-scheme: dark)` for `auto`. Because the public property is read with a fallback, your override wins in either theme.
+`theming/_tokens.scss` defines, per component host, private `--_mtr-*` aliases that each fall back from the public property to a theme default (`--_mtr-primary: var(--mtr-primary, #4c5bd4)`), plus dark defaults under `[data-mtr-theme='dark']` and `@media (prefers-color-scheme: dark)` for `auto`. Because the public property is read with a fallback, your override wins in either theme.
 
 ## States
 

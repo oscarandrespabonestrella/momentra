@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
     <table>
       <thead><tr><th>Control</th><th>Key</th><th>Action</th></tr></thead>
       <tbody>
-        <tr><td>Date input</td><td><code>↑ ↓</code> (+<code>Shift</code>/<code>Ctrl</code>)</td><td>Step day / month / year</td></tr>
+        <tr><td>Date and range inputs</td><td><code>↑ ↓</code> (+<code>Shift</code>/<code>Ctrl</code>)</td><td>Step day / month / year</td></tr>
         <tr><td>Date input</td><td><code>Enter</code></td><td>Normalise typed text</td></tr>
         <tr><td>Pickers</td><td><code>Alt+↓</code></td><td>Open popup</td></tr>
         <tr><td>Pickers</td><td><code>Escape</code></td><td>Close, focus back to input</td></tr>

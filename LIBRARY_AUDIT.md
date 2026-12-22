@@ -68,6 +68,8 @@ The date core is sound and well separated. The defects are concentrated in three
 
 ### Accessibility and UX
 
+**Status, 2026-12-17:** all nine were reproduced and are fixed, each with a test. The table describes the library before those fixes. The two items below the table are still open.
+
 | Problem | Evidence |
 | --- | --- |
 | **The contrast check in CI tests old colours.** `scripts/check-contrast.mjs` hard-codes `#3b5bdb`; the tokens use `#4c5bd4`. "All contrast checks passed" says nothing about the shipped palette. Parse `_tokens.scss` instead. | [R2] |

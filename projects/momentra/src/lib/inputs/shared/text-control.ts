@@ -19,14 +19,7 @@ import { MomentraFormControl } from '../../core/forms/momentra-form-control';
 import { canTypeMoreDigits, parseWithFallbacks } from '../../core/utils/parse-text';
 import { shiftTime } from '../../core/utils/shift-time';
 import { tokenizePattern } from '../../formatting/format-pattern';
-
-/** A field of the pattern (year, month, hour, ...) and where it sits in the displayed text. */
-interface TextSegment {
-  index: number;
-  kind: string;
-  start: number;
-  end: number;
-}
+import { dateFieldOf, segmentAtCaret, stepDateField, textSegments, type TextSegment } from './text-segments';
 
 /**
  * Shared behaviour of the text-based controls (date input, date/time/time pickers): the text the
@@ -274,10 +267,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
   /** Computes the value after `ArrowUp`/`ArrowDown`. Date inputs step by day (Shift: month, Ctrl: year). */
   protected stepValue(direction: 1 | -1, event: KeyboardEvent): TDate {
     const base = this.value() ?? this.adapter.today();
-    if (event.ctrlKey || event.metaKey) {
-      return this.adapter.addYears(base, direction);
-    }
-    return event.shiftKey ? this.adapter.addMonths(base, direction) : this.adapter.addDays(base, direction);
+    return stepDateField(this.adapter, base, dateFieldOf(event), direction)!;
   }
 
   /** Increment for one step of a segment (`hour`, `minute`, `second`...). Time controls override it. */
@@ -287,39 +277,13 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
 
   /** The pattern's fields with their positions in the current text; null while the text is not canonical. */
   private segments(): TextSegment[] | null {
-    const value = this.value();
-    if (value == null || !this.adapter.isValid(value) || this.formatDate(value) !== this.text()) {
-      return null;
-    }
-    const out: TextSegment[] = [];
-    let pos = 0;
-    tokenizePattern(this.pattern()).forEach((token, index) => {
-      const length =
-        token.kind === 'literal' ? token.text.length : this.adapter.format(value, token.text, this.effectiveLocale()).length;
-      if (token.kind !== 'literal') {
-        out.push({ index, kind: token.kind, start: pos, end: pos + length });
-      }
-      pos += length;
-    });
-    return out;
+    return textSegments(this.adapter, this.value(), this.pattern(), this.effectiveLocale(), this.text());
   }
 
   /** The segment under the caret, only while the input has focus. */
   private activeSegment(): TextSegment | null {
     const el = this.fieldEl()?.nativeElement;
-    if (!el || el.ownerDocument.activeElement !== el) {
-      return null;
-    }
-    const segments = this.segments();
-    if (!segments?.length) {
-      return null;
-    }
-    const caret = el.selectionStart ?? 0;
-    return (
-      segments.find((s) => caret >= s.start && caret <= s.end) ??
-      [...segments].reverse().find((s) => s.end <= caret) ??
-      segments[0]
-    );
+    return el ? segmentAtCaret(el, this.segments()) : null;
   }
 
   /** Moves the value by `seconds`, carrying into the day only when the pattern shows a date. */
@@ -333,13 +297,6 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
     const base = this.value() ?? a.now();
     const n = direction * this.unitStep(kind);
     switch (kind) {
-      case 'year':
-        return a.addYears(base, n);
-      case 'month':
-        return a.addMonths(base, n);
-      case 'day':
-      case 'weekday':
-        return a.addDays(base, n);
       case 'hour24':
       case 'hour12':
         return this.shiftSeconds(base, n * 3600);
@@ -350,7 +307,7 @@ export abstract class MomentraTextControl<TDate> extends MomentraFormControl<TDa
       case 'meridiem':
         return this.shiftSeconds(base, direction * 43200);
       default:
-        return base;
+        return stepDateField(a, base, kind, n) ?? base;
     }
   }
 
