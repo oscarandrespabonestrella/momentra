@@ -28,10 +28,10 @@ Releases run from the **Release** workflow (`.github/workflows/release.yml`). It
 1. **Bump the version** in `projects/momentra/package.json` (semver: breaking public API → major; features → minor; fixes → patch; while `0.x`, breaking changes bump the minor).
 2. **Update `CHANGELOG.md`**: move *Unreleased* entries under the new version and date.
 3. **Merge to `main`**, then tag that commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. **Run the workflow from the tag**: `gh workflow run release.yml --ref vX.Y.Z`. It refuses to publish if the tag does not match the package version, then runs `npm run check`, `test:tz`, `check:contrast` and `check:ssr` before `npm publish`.
+4. **Run the workflow from the tag**: `gh workflow run release.yml --ref vX.Y.Z`. It runs the whole CI workflow on the tag (see [Continuous integration](#continuous-integration)), including the browser tests and the package check, then builds the package and refuses to publish it if the tag does not match its version.
 5. **Create the GitHub release** from the tag with the changelog entry, and smoke test: `npm i @momentra/angular@<version>` in a fresh app (what `npm run verify:package` does with the local tarball).
 
-Before a release that changes public API, packaging or styles, also run `npm run verify:package` locally (pack → fresh Angular app → install → build).
+To check the package locally (pack → fresh Angular app → install → build), run `npm run verify:package`. Add `-- --angular=22.0.0` to use one exact Angular version.
 
 ## First publish (one time)
 
@@ -54,9 +54,11 @@ Trusted publishing is configured in the package's settings on npmjs.com, so the 
 
 - Momentra `1.x` supports Angular `^22.0.0`. When a new Angular major ships, widen the peer range only after running the test suite and `verify:package` against it.
 - Public API = everything exported from `public-api.ts` of each entry point, the `mtr-*` selectors, their inputs/outputs, the `--mtr-*` CSS custom properties and the error keys (`mtr*`). Internal class names in styles and DOM structure are not public.
+- `MomentraLabels`, `MomentraValidationMessages` and `MomentraLocale` can gain members in a minor version, because every new UI string needs one. Apps that customise strings through `createLocale`, `uiStrings`, `validationMessages` or `errorMessages` are not affected: all of them accept partial sets.
+- A new abstract member of `DateAdapter` is a breaking change; a new member with a default implementation is not.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` (tests, examples, library build), `test:tz`, `check:contrast`, `check:ssr` (server render and hydration of the built package), packs the library (uploaded as the `momentra-package` artifact) and builds the docs app. A second job, `browsers`, runs the Playwright smoke tests (`npm run e2e`) in Chromium, Firefox, WebKit and two emulated phones.
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` (tests, examples, library build), `test:tz`, `check:contrast`, `check:ssr` (server render and hydration of the built package), packs the library (uploaded as the `momentra-package` artifact) and builds the docs app. The `package` job runs `verify:package` on the newest Angular 22 and on 22.0.0, the lowest version supported. The `browsers` job runs the Playwright smoke tests (`npm run e2e`) in Chromium, Firefox, WebKit and two emulated phones.
 
 `.github/workflows/docs.yml` deploys the docs app to GitHub Pages on every push to `main`: <https://oscarandrespabonestrella.github.io/momentra/>. The published package is <https://www.npmjs.com/package/@momentra/angular>.

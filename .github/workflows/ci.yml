@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The Release workflow runs all of this before it publishes.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -49,6 +51,30 @@ jobs:
 
       - name: Build docs app
         run: npm run docs:build
+
+  package:
+    # Installs the packed library into a fresh app: on the newest Angular 22 and on the lowest one supported.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: newest
+            args: ''
+          - name: lowest
+            args: --angular=22.0.0
+    name: package (${{ matrix.name }} Angular)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run verify:package -- --skip-build ${{ matrix.args }}
 
   browsers:
     # Real-browser smoke tests against the docs app: Chromium, Firefox, WebKit and two emulated phones.

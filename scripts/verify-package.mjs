@@ -8,7 +8,10 @@
  *  4. installs the generated tarball (plus the optional peer dependencies) into it,
  *  5. compiles an app that uses every public component and both optional adapters.
  *
- * Usage: `npm run verify:package` (add `-- --keep` to keep the temporary app for inspection).
+ * Usage: `npm run verify:package`, with these options after `--`:
+ *   --angular=22.0.0  use exactly this Angular version in the app (default: the workspace's range)
+ *   --skip-build      check the existing dist/momentra instead of building it
+ *   --keep            keep the temporary app for inspection
  */
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,6 +21,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const keep = process.argv.includes('--keep');
+const skipBuild = process.argv.includes('--skip-build');
+const exactAngular = process.argv.find((arg) => arg.startsWith('--angular='))?.slice('--angular='.length);
+if (exactAngular !== undefined && !/^\d+\.\d+\.\d+$/.test(exactAngular)) {
+  throw new Error(`--angular needs an exact version such as 22.0.0, got "${exactAngular}"`);
+}
 
 function run(command, args, cwd) {
   console.log(`\n$ ${command} ${args.join(' ')}   (in ${cwd})`);
@@ -30,7 +38,9 @@ function run(command, args, cwd) {
 const work = mkdtempSync(join(tmpdir(), 'momentra-verify-'));
 try {
   // 1. build
-  run('npx', ['ng', 'build', 'momentra'], root);
+  if (!skipBuild) {
+    run('npx', ['ng', 'build', 'momentra'], root);
+  }
   const dist = join(root, 'dist', 'momentra');
 
   // 2. pack
@@ -43,7 +53,7 @@ try {
   }
 
   // 3. fresh consumer app
-  const ngVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies['@angular/core'];
+  const ngVersion = exactAngular ?? JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies['@angular/core'];
   run(
     'npx',
     [
@@ -61,6 +71,18 @@ try {
   );
   const app = join(work, 'consumer');
 
+  if (exactAngular) {
+    // `ng new` writes ranges, which would install the newest 22.x.
+    const manifestPath = join(app, 'package.json');
+    const appManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    for (const group of [appManifest.dependencies, appManifest.devDependencies]) {
+      for (const name of Object.keys(group).filter((n) => n.startsWith('@angular/'))) {
+        group[name] = exactAngular;
+      }
+    }
+    writeFileSync(manifestPath, JSON.stringify(appManifest, null, 2));
+  }
+
   // 4. install the tarball and the optional peers
   run('npm', ['install', '--no-audit', '--no-fund', `"${join(packDir, tarball)}"`, '@angular/cdk@' + ngVersion, 'date-fns@4', 'luxon@3', '@types/luxon'], app);
 
@@ -77,7 +99,11 @@ try {
     throw new Error('momentra was not installed');
   }
   const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
-  console.log(`\nVerified @momentra/angular@${manifest.version}: installs, type-checks and builds in a fresh Angular app.`);
+  const angular = JSON.parse(readFileSync(join(app, 'node_modules', '@angular', 'core', 'package.json'), 'utf8')).version;
+  if (exactAngular && angular !== exactAngular) {
+    throw new Error(`Expected Angular ${exactAngular}, but ${angular} was installed`);
+  }
+  console.log(`\nVerified @momentra/angular@${manifest.version}: installs, type-checks and builds in a fresh Angular ${angular} app.`);
   writeFileSync(join(work, 'RESULT.txt'), 'ok');
 } finally {
   if (keep) {
