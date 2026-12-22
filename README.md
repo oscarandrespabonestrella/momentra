@@ -13,7 +13,7 @@ Momentra is a modern, extensible Angular date and time component library providi
 - **No UI framework dependency.** Momentra owns its components and styling. It needs only Angular and the Angular CDK (overlay and a11y utilities).
 - **Bring your own date library.** The core talks to a `DateAdapter<TDate>`; native `Date` is the default, with optional date-fns and Luxon adapters in separate entry points.
 
-> **Status: 1.0.0-beta.1, beta** (`npm i @momentra/angular@next`). The public API is frozen until 1.0.0, except for breaking changes needed to fix bugs, each listed in the [changelog](CHANGELOG.md). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), and with NVDA through an automated run, but no person has tested it with a screen reader yet — see [Known limitations](#known-limitations) before using it in production.
+> **Status: 1.0.0-beta.2, beta** (`npm i @momentra/angular@next`). The public API is frozen until 1.0.0, except for breaking changes needed to fix bugs, each listed in the [changelog](CHANGELOG.md). The library is feature-complete for the scope listed below, is covered by an automated test suite, and installs and builds from npm in a fresh Angular app. It is tested in jsdom and, through Playwright smoke tests, in Chromium, Firefox and WebKit (desktop and emulated phones), and with NVDA through an automated run, but no person has tested it with a screen reader yet — see [Known limitations](#known-limitations) before using it in production.
 
 ## Features
 

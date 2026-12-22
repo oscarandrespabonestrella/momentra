@@ -4,7 +4,9 @@ All notable changes to `@momentra/angular` are documented here. The format follo
 
 ## [Unreleased]
 
-Fixes for the defects found in a full audit before 1.0. These can be visible to apps:
+## [1.0.0-beta.2] — 2026-12-22
+
+Third beta, published to the `next` dist-tag. It fixes the defects found in a full audit before 1.0: Signal Forms, duplicate `valueChanges`, calendars that jumped when a day was picked, date parsing in several languages and time zones, and colours and focus marks that were too faint. These changes can be visible to apps:
 
 - Controls no longer emit `valueChanges` when they are created, nor a second time after each change.
 - With the default adapter, strings that are not ISO 8601 (`'May 5, 2026'`, `'hello 5'`) are read as `null` instead of whatever `Date.parse` makes of them. Parse such text yourself and pass a `Date`.
