@@ -23,13 +23,23 @@ The build uses `@angular/build:library` in `partial` compilation mode (the defau
 
 ## Releasing (GitHub Actions, trusted publishing)
 
-Releases run from the **Release** workflow (`.github/workflows/release.yml`). It publishes with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance, so no npm token is stored in the repository. Versions with a pre-release suffix (`-alpha.1`, `-rc.0`) go to the `next` dist-tag; the rest go to `latest`. While there is no stable release yet, move `latest` to the new pre-release by hand (`npm dist-tag add @momentra/angular@<version> latest`) so a plain `npm install` does not get an older one.
+Releases run from the **Release** workflow (`.github/workflows/release.yml`). It publishes with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance, so no npm token is stored in the repository. Versions with a pre-release suffix (`-alpha.1`, `-rc.0`) go to the `next` dist-tag; the rest go to `latest`. While there is no stable release yet, move `latest` to each new pre-release so a plain `npm install` does not get an older one: see [Moving `latest`](#moving-latest).
 
 1. **Bump the version** in `projects/momentra/package.json` (semver: breaking public API → major; features → minor; fixes → patch; while `0.x`, breaking changes bump the minor).
 2. **Update `CHANGELOG.md`**: move *Unreleased* entries under the new version and date.
 3. **Merge to `main`**, then tag that commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. **Run the workflow from the tag**: `gh workflow run release.yml --ref vX.Y.Z`. It runs the whole CI workflow on the tag (see [Continuous integration](#continuous-integration)), including the browser tests and the package check, then builds the package and refuses to publish it if the tag does not match its version.
 5. **Create the GitHub release** from the tag with the changelog entry, and smoke test: `npm i @momentra/angular@<version>` in a fresh app (what `npm run verify:package` does with the local tarball).
+
+### Moving `latest`
+
+Run the same workflow with the `move-latest` input set to a published version. It publishes nothing and skips CI; it checks that the version can be downloaded and moves the tag. It refuses to move `latest` from a stable version to a pre-release.
+
+```bash
+gh workflow run release.yml --ref main -f move-latest=1.0.0-beta.2
+```
+
+The trusted publisher on npmjs.com needs **Allow npm dist-tag**, which is off by default and separate from **npm publish**. Without it, use `npm dist-tag add @momentra/angular@<version> latest` from a computer logged in to npm.
 
 To check the package locally (pack → fresh Angular app → install → build), run `npm run verify:package`. Add `-- --angular=22.0.0` to use one exact Angular version.
 
@@ -46,7 +56,7 @@ Trusted publishing is configured in the package's settings on npmjs.com, so the 
    cd dist/momentra
    npm publish --access public --tag next
    ```
-4. On npmjs.com → **@momentra/angular** → **Settings** → **Trusted publishing**, add GitHub Actions with organization/user `oscarandrespabonestrella` (your personal GitHub account), repository `momentra`, workflow `release.yml`, and allow **npm publish** (configurations created after 3 Sep 2026 only allow `npm stage publish` unless you tick it).
+4. On npmjs.com → **@momentra/angular** → **Settings** → **Trusted publishing**, add GitHub Actions with organization/user `oscarandrespabonestrella` (your personal GitHub account), repository `momentra`, workflow `release.yml`, and allow **npm publish** (configurations created after 3 Sep 2026 only allow `npm stage publish` unless you tick it). Also allow **npm dist-tag**, so the workflow can move `latest`.
 5. A new trusted publisher configuration expires if it is not used for a successful publish within **2 days**. Add it right before the next release, or delete and recreate it if it expired.
 6. Optionally, in **Settings** → **Publishing access**, require 2FA and disallow tokens, so only the workflow can publish.
 
