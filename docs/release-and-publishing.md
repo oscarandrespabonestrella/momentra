@@ -59,6 +59,6 @@ Trusted publishing is configured in the package's settings on npmjs.com, so the 
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` (tests, examples, library build), `test:tz`, `check:contrast`, `check:ssr` (server render and hydration of the built package), packs the library (uploaded as the `momentra-package` artifact) and builds the docs app. The `package` job runs `verify:package` on the newest Angular 22 and on 22.0.0, the lowest version supported. The `browsers` job runs the Playwright smoke tests (`npm run e2e`) in Chromium, Firefox, WebKit and two emulated phones.
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: `npm run check` (tests, examples, library build), `test:tz`, `check:contrast`, `check:ssr` (server render and hydration of the built package), packs the library (uploaded as the `momentra-package` artifact) and builds the docs app. The `package` job runs `verify:package` on the newest Angular 22 and on 22.0.0, the lowest version supported. The `browsers` job runs the Playwright smoke tests (`npm run e2e`) in Chromium, Firefox, WebKit and two emulated phones. It uses Playwright's Docker image, so when you update `@playwright/test`, update the image version and digest in `ci.yml` too.
 
 `.github/workflows/docs.yml` deploys the docs app to GitHub Pages on every push to `main`: <https://oscarandrespabonestrella.github.io/momentra/>. The published package is <https://www.npmjs.com/package/@momentra/angular>.
