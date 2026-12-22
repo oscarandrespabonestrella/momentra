@@ -80,7 +80,9 @@ test.describe('tabbed date-time picker', () => {
     await page.keyboard.press('Enter');
     await expect(popup(page).getByRole('option').and(page.locator(':focus'))).toBeVisible();
     await page.keyboard.press('ArrowDown');
-    await popup(page).getByRole('button', { name: 'Set' }).press('Enter');
+    const set = popup(page).getByRole('button', { name: 'Set' });
+    await expect(set).toBeEnabled(); // on the render after a time is chosen; `press` does not wait for it
+    await set.press('Enter');
     await expect(popup(page)).toBeHidden();
     await expect(input).toBeFocused();
     await expect(input).not.toHaveValue('');

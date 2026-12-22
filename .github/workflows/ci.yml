@@ -99,7 +99,8 @@ jobs:
         run: npm run e2e
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: failure()
+        # Also when a test passed only on its retry: the report holds the trace of the failed try.
+        if: ${{ !cancelled() }}
         with:
           name: playwright-report
           path: playwright-report
