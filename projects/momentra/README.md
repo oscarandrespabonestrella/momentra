@@ -29,7 +29,7 @@ Optional entry points: `@momentra/angular/date-fns` and `@momentra/angular/luxon
 
 Peer dependencies: `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/cdk` (`^22.0.0`).
 
-Status: beta (1.0.0-beta.1), on the `next` dist-tag; without a tag, npm can install an older pre-release. The public API is frozen until 1.0.0. Tested in jsdom, in Chromium, Firefox and WebKit through Playwright, and with server-side rendering and hydration, and with NVDA through an automated run; not yet by a person with a screen reader.
+Status: beta (1.0.0-beta.2), on the `next` dist-tag; without a tag, npm can install an older pre-release. The public API is frozen until 1.0.0. Tested in jsdom, in Chromium, Firefox and WebKit through Playwright, and with server-side rendering and hydration, and with NVDA through an automated run; not yet by a person with a screen reader.
 
 - [Documentation site](https://oscarandrespabonestrella.github.io/momentra/) with live demos of every component
 - [Repository and full README](https://github.com/oscarandrespabonestrella/momentra#readme), including known limitations
