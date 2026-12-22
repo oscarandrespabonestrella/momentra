@@ -14,8 +14,14 @@ import {
   TimePickerComponent,
   YearPickerComponent,
   lastDaysRange,
+  createLocale,
   createPreset,
+  type CalendarWeekday,
   type DateRange,
+  type DateValueFormat,
+  type MomentraLocaleOverrides,
+  type NavigationKey,
+  type PatternLocale,
 } from '@momentra/angular';
 import { DateFnsDateAdapter } from '@momentra/angular/date-fns';
 import { LuxonDateAdapter } from '@momentra/angular/luxon';
@@ -23,6 +29,15 @@ import { LuxonDateAdapter } from '@momentra/angular/luxon';
 const adapter: DateAdapter<Date> = new NativeDateAdapter();
 // The optional adapters must be importable from their own entry points.
 export const optionalAdapters = [new DateFnsDateAdapter(), new LuxonDateAdapter({ zone: 'UTC' })];
+
+// Types that public signatures use must be importable, and custom strings may be partial.
+const partialStrings: MomentraLocaleOverrides = { labels: { today: 'Hoje!' } };
+export const publicTypes: { format: DateValueFormat; key: NavigationKey; names: PatternLocale; weekdays: CalendarWeekday[] } = {
+  format: 'iso',
+  key: 'ArrowUp',
+  names: createLocale('pt-BR', partialStrings),
+  weekdays: [],
+};
 
 @Component({
   selector: 'app-root',

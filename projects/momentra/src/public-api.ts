@@ -46,6 +46,8 @@ export {
   type CalendarCell,
   type CalendarViewModel,
   type CalendarContext,
+  type CalendarWeekday,
+  type NavigationKey,
 } from './lib/core/utils/calendar-engine';
 
 // Formatting & localization
@@ -55,6 +57,7 @@ export {
   MomentraPatternError,
   type DateTimeParts,
   type ParsedParts,
+  type PatternLocale,
 } from './lib/formatting/format-pattern';
 export * from './lib/localization/locale';
 
@@ -63,6 +66,7 @@ export { MtrThemeDirective } from './lib/theming/theme.directive';
 
 // Forms integration (for building custom controls on top of Momentra)
 export { MomentraFormControl, provideMomentraControl } from './lib/core/forms/momentra-form-control';
+export type { DateValueFormat } from './lib/core/forms/date-value';
 
 // Calendar
 export { CalendarComponent, type MtrCellContext } from './lib/calendar/calendar/calendar.component';

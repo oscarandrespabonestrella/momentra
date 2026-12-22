@@ -40,7 +40,7 @@ const french = momentraLocaleFromDateFns('fr-FR', fr);
 provideMomentraDateFns({ locale: french, locales: [french] });
 ```
 
-`momentraLocaleFromDateFns` takes month/weekday names, the first day of the week and the short date/time formats from the date-fns locale; UI strings stay English unless you pass `labels` in the third argument.
+`momentraLocaleFromDateFns` takes month/weekday names, the first day of the week and the short date/time formats from the date-fns locale; UI strings are the ones bundled for the language, else English. Change formats or single strings in the third argument, as with `createLocale`: `{ labels: { today: 'Auj.' } }`.
 
 ### Luxon zones
 
@@ -65,6 +65,7 @@ Months are **zero-based** (0 = January) and weekdays are 0 = Sunday … 6 = Satu
 Semantics worth knowing:
 
 - `create` **never rolls over**: `create(2026, 1, 30)` (30 February) or hour 24 returns an *invalid* date (`isValid` is `false`).
+- `invalid()` returns any value for which `isValid` is `false`. Momentra passes it to nothing but `isValid`, so a date type that has no invalid value (`Temporal` throws instead) can use one constant object made for this purpose.
 - `addMonths`/`addYears` **clamp**: 31 Jan + 1 month = 28/29 Feb.
 - `deserialize` interprets a bare `yyyy-MM-dd` string as that **calendar day in the adapter's zone**, never as a UTC instant, and returns `null` for impossible dates such as `2026-02-30`.
 - `parse` is strict: the text must match the pattern entirely, fields must be in range, and the date must exist. Missing date fields come from `base` (today if omitted); missing time fields are zero.

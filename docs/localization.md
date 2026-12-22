@@ -61,7 +61,7 @@ provideMomentra({
 
 - Entries are layered: the bundled pack for the language (or English), then the language entry, then the full-code entry, so partial entries are fine.
 - They apply to `Intl`-derived locales and to the built-in `en-US` and `es-ES`. Locale objects you register in `locales` are used as they are.
-- Type the full sets as `MomentraLabels` / `MomentraValidationMessages` so the compiler tells you when a string is missing. In dev mode, a language you supply only partly gets a one-time warning listing the strings still shown in English.
+- Type the full sets as `MomentraLabels` / `MomentraValidationMessages` so the compiler tells you when a string is missing, also after an update that adds one. For a type that accepts partial sets, use `MomentraUiStrings`. In dev mode, a language you supply only partly gets a one-time warning listing the strings still shown in English.
 - Message templates keep the `{min}`, `{max}` and `{n}` placeholders of the English strings.
 
 You can still register a complete locale object for one code (`provideMomentra({ locales: [createLocale('ja-JP', { labels, validationMessages })] })`) when you also need custom formats or names.
@@ -73,17 +73,17 @@ Because derived locales rely on the runtime's `Intl`, names and word order can d
 ## Defining a locale
 
 ```ts
-import { EN_LABELS, createLocale, provideMomentra } from '@momentra/angular';
+import { createLocale, provideMomentra } from '@momentra/angular';
 
 export const PORTUGUESE = createLocale('pt-BR', {
   firstDayOfWeek: 0,
-  labels: { ...EN_LABELS, today: 'Hoje', clear: 'Limpar', done: 'Concluir' },
+  labels: { done: 'OK' }, // the other labels stay as bundled for Portuguese
 });
 
 provideMomentra({ locale: 'pt-BR', locales: [PORTUGUESE] });
 ```
 
-`createLocale(code, overrides)` returns a complete `MomentraLocale`; you can also write the object by hand. Fields:
+`createLocale(code, overrides)` returns a complete `MomentraLocale`. `labels` and `validationMessages` may be partial: what you leave out stays as bundled for the language, else English. You can also write the whole object by hand, but then a new Momentra version that adds a string no longer compiles until you add it too. Fields:
 
 | Field | Description |
 | --- | --- |
